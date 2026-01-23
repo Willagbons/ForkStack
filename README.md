@@ -1,5 +1,5 @@
 Group Members:
 
-Agbonselobho, Will
-Haider, Hayyan
-Mohammadi, Amir
+ Will Agbonselobho
+Hayyan Haider 
+Amir Mohammadi 
