@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Recipe Collection System"
+rootProject.name = "ForkStack"
 include(":app")
  

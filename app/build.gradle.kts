@@ -3,14 +3,14 @@ plugins {
 }
 
 android {
-    namespace = "com.example.recipecollectionsystem"
+    namespace = "com.example.forkstack"
     compileSdk {
         version = release(36)
     }
 
     defaultConfig {
-        applicationId = "com.example.recipecollectionsystem"
-        minSdk = 34
+        applicationId = "com.example.forkstack"
+        minSdk = 36
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
@@ -34,12 +34,11 @@ android {
 }
 
 dependencies {
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.appcompat)
+    implementation(libs.appcompat)
     implementation(libs.material)
-    implementation(libs.androidx.activity)
-    implementation(libs.androidx.constraintlayout)
+    implementation(libs.activity)
+    implementation(libs.constraintlayout)
     testImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.ext.junit)
+    androidTestImplementation(libs.espresso.core)
 }
