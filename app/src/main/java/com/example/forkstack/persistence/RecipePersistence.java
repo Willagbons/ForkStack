@@ -11,4 +11,8 @@ public interface RecipePersistence {
 
     Recipe getRecipeById(String userId, int recipeId);
 
+    Recipe updateRecipe(Recipe recipe);
+    
+    boolean deleteRecipe(String userId, int recipeId);
+
 }
