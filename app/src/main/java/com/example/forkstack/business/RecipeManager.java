@@ -22,6 +22,28 @@ public class RecipeManager {
     }
 
     /**
+    * Retrieves a single recipe by its ID for a given user.
+    *
+    * @param userId the owner of the recipe
+    * @param recipeId the recipe's unique id
+    * @return the recipe if found
+    */
+public Recipe getRecipeById(String userId, int recipeId) {
+    validateUserId(userId);
+    if (recipeId <= 0) {
+        throw new IllegalArgumentException("recipeId must be > 0");
+    }
+
+    Recipe recipe = recipePersistence.getRecipeById(userId, recipeId);
+    if (recipe == null) {
+        throw new IllegalArgumentException("Recipe not found");
+    }
+
+    return recipe;
+}
+
+
+    /**
      * Retrieves all recipes for a given user.
      * 
      * @param userId  
