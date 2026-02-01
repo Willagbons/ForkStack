@@ -1,0 +1,126 @@
+package com.example.forkstack.business;
+
+import com.example.forkstack.models.Recipe;
+import com.example.forkstack.persistence.RecipePersistence;
+import com.example.forkstack.persistence.fake.RecipePersistenceStub;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+/**
+ * Unit tests for {@link RecipeManager}.
+ * 
+ * These tests verify that the RecipeManager correctly handles
+ * normal and exceptional cases for recipe CRUD.
+ *
+ */
+public class RecipeManagerTest {
+
+    private RecipeManager makeManager(){
+         RecipePersistence persistence = new RecipePersistenceStub();
+         return new RecipeManager(persistence);
+    }
+
+
+    // Read Tests
+    @Test
+    void getRecipesByUserRejectsBlankUserId() {
+        RecipeManager manager = makeManager();
+
+        assertThrows(IllegalArgumentException.class, () -> manager. getRecipesByUser(null));
+    }
+
+     @Test
+    void getRecipesByUserRejectsNullUserId() {
+        RecipeManager manager = makeManager();
+        assertThrows(IllegalArgumentException.class, () -> manager.getRecipesByUser(null));
+    }
+
+    // Create Tests
+    @Test
+    void createRecipeRejectsBlankName() {
+        RecipeManager manager = makeManager();
+
+        assertThrows(IllegalArgumentException.class, () -> manager.createRecipe("u1",null, 3));
+    }
+        
+    @Test 
+    void createRecipeRejectsInvalidServings() {
+        RecipeManager manager = makeManager();
+
+        assertThrows(IllegalArgumentException.class, () -> manager.createRecipe("u1", "Miso Soup", 0));
+        assertThrows(IllegalArgumentException.class, () -> manager.createRecipe("u1", "Miso Soup", -3));
+    }
+
+    @Test
+    void createRecipeThenReadShowsItForThatUser() {
+        RecipeManager manager = makeManager();
+
+        Recipe created = manager.createRecipe("u1", "Ratatouille", 2);
+
+        List<Recipe> u1Recipes = manager.getRecipesByUser("u1");
+        boolean found = false;
+        for (Recipe r : u1Recipes) {
+            if (r.getId() == created.getId()) {
+                found = true;
+                break;
+            }
+        }
+
+        assertTrue(found);
+    }
+
+
+    @Test
+    void createRecipeRejectsNullUserId() {
+        RecipeManager manager = makeManager();
+        assertThrows(IllegalArgumentException.class, () -> manager.createRecipe(null, "Ratatouille", 2));
+    }
+
+
+    // Delete Tests
+    @Test
+    void deleteRecipeRejectsNonPositiveId() {
+        RecipeManager manager = makeManager();
+
+        assertThrows(IllegalArgumentException.class, () -> manager.deleteRecipe("u1", 0));
+    }
+
+    @Test
+    void deleteRecipeThrowsIfNotFound() {
+        RecipeManager manager = makeManager();
+
+        assertThrows(IllegalArgumentException.class, () -> manager.deleteRecipe("u1", 9999));
+    }
+
+
+    // Update Tests
+    @Test
+    void updateRecipeChangesNameAndServings() {
+        RecipeManager manager = makeManager();
+
+        Recipe created = manager.createRecipe("u1", "Ratatouille", 2);
+
+        Recipe updated = manager.updateRecipe("u1", created.getId(), "Fake Ratatouille", 4);
+
+        assertEquals(created.getId(), updated.getId());
+        assertEquals("Fake Ratatouille", updated.getName());
+        assertEquals(4, updated.getServings());
+    }
+
+    @Test
+    void updateRecipeThrowsIfWrongUser() {
+        RecipeManager manager = makeManager();
+
+        Recipe created = manager.createRecipe("u1", "Ratatouille", 2);
+
+        assertThrows(IllegalArgumentException.class, () -> manager.updateRecipe("u2", created.getId(), "Hack", 1));
+    }
+
+    @Test
+    void updateRecipeRejectsNonPositiveId() {
+        RecipeManager manager = makeManager();
+        assertThrows(IllegalArgumentException.class, () -> manager.updateRecipe("u1", 0, "Rasta Pasta", 2));
+    }
+}

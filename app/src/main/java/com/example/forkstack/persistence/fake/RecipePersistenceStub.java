@@ -11,6 +11,8 @@ public class RecipePersistenceStub implements RecipePersistence{
 
     //stubbed list of recipes
     private List<Recipe> recipes;
+    private int nextId = 1;
+
 
     //intializer for the stubbed list
     public RecipePersistenceStub(){
@@ -25,6 +27,7 @@ public class RecipePersistenceStub implements RecipePersistence{
      */
     public List<Recipe> getRecipesByUser(String userId){
         List<Recipe> retVal = new ArrayList<>();
+       
 
         for(Recipe i : recipes){
             if(i.getUserId().equals(userId)){

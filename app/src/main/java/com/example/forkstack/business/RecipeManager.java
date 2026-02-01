@@ -27,7 +27,7 @@ public class RecipeManager {
      * @param userId  
      * @return a list of recipes owned by the user
      */
-    public List<Recipe> getRecipesForUser(String userId) {
+    public List<Recipe> getRecipesByUser(String userId) {
         validateUserId(userId);
         return recipePersistence.getRecipesByUser(userId);
     }
