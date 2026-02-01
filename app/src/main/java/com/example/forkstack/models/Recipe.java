@@ -18,7 +18,7 @@ public class Recipe {
         return id;
     }
 
-    public String getUserid() {
+    public String getUserId() {
         return userId;
     }
 
