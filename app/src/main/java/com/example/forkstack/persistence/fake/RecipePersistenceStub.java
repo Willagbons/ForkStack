@@ -27,7 +27,7 @@ public class RecipePersistenceStub implements RecipePersistence{
         List<Recipe> retVal = new ArrayList<>();
 
         for(Recipe i : recipes){
-            if(i.getUserid().equals(userId)){
+            if(i.getUserId().equals(userId)){
                 retVal.add(i);
             }
         }
@@ -37,12 +37,13 @@ public class RecipePersistenceStub implements RecipePersistence{
 
 
     /**
-     * inserts a recipe into the stubbed data base list.
+     * inserts a recipe into the stubbed data base list with a recipe ID.
      *
      * @param recipe the given recipe to be inserted into the stubbed list
      * @return the recipe that was just inserted.
      */
     public Recipe insertRecipe(Recipe recipe){
+        recipe.setId(nextId++);
         recipes.add(recipe);
         return recipe;
     }
@@ -59,7 +60,7 @@ public class RecipePersistenceStub implements RecipePersistence{
     public Recipe getRecipeById(String userId, int recipeId){
 
         for (Recipe currRecipe:recipes) {
-            if(currRecipe.getId() == recipeId && currRecipe.getUserid().equals(userId)){
+            if(currRecipe.getId() == recipeId && currRecipe.getUserId().equals(userId)){
                 return currRecipe;
             }
         }
@@ -77,7 +78,7 @@ public class RecipePersistenceStub implements RecipePersistence{
         for (int i = 0; i < recipes.size(); i++) {
             Recipe currRecipe = recipes.get(i);
 
-            if (currRecipe.getId() == recipe.getId() && currRecipe.getUserid().equals(recipe.getUserid())) {
+            if (currRecipe.getId() == recipe.getId() && currRecipe.getUserId().equals(recipe.getUserId())) {
                 recipes.set(i, recipe);
                 return recipe;
             }
@@ -97,7 +98,7 @@ public class RecipePersistenceStub implements RecipePersistence{
         for(int i = 0; i < recipes.size(); i++){
             Recipe currRecipe = recipes.get(i);
 
-            if(userID.equals(currRecipe.getUserid()) && recipeID == currRecipe.getId()){
+            if(userID.equals(currRecipe.getUserId()) && recipeID == currRecipe.getId()){
                 recipes.remove(currRecipe);
                 return true;
             }
