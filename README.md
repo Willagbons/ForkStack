@@ -1,119 +1,37 @@
-# Class Activity 4 - A01 G13
+# ForkStack
 
-## CheckoutWorkflow.java
+ForkStack is an innovative recipe collection system with AI-assisted features.
 
-- if (userId == null || userId.isBlank()) would be a better check, since userId should not be an empty string.
-- Instead of returning “ERROR” and “INVALID_ITEMS”, the code should throw an exception instead of returning some strange string.
-- The method should probably not return a string at all. Instead, the total int/double value should be returned since it is just calculating the total amount.
-- The method should not be called checkout. Instead, it should be called something like calculateTotal, since that’s what it is doing.
-- There should be a separate method getShippingCost to calculate the shipping cost.
-- A price argument instead of hardcoding itemCount \* 5.
-- Add a default false value to express so that a value doesn’t always have to be passed in the function call.
+## Group Members
 
-## CheckoutWorkflowTest.java
+* Will Agbonselobho
 
-- Add a failure test for a blank userId.
-- Add a failure test for a negative itemCount.
-- Add a test to assert shipping values based on the express boolean.
+* Hayyan Haider 
 
-  ```java
-  String result = wf.checkout("u1", 1, false)
-  assertEquals(15, result)
-  result = wf.checkout("u1", 1, false)
-  assertEquals(30, result)
-  ```
+* Amir Mohammadi
 
-- Add a test to assert subtotal and total values match.
+## Project Details
 
+[Work Agreement](docs/G13-work-agreement.pdf)
 
-## OrderService.java
+### Vision Statement
 
+ForkStack is a recipe collection system for individual users to create and manage personal recipes in one centralized place.
+It will allow authenticated users to create accounts and maintain their own private collections of recipes. Users will be able to manually create, update, delete, and view recipes, as well as adjust ingredient quantities by multiplying or dividing servings. Each recipe will store information, such as ingredients, preparation steps, servings, estimated calorie count, and cooking time. 
 
-- try/catch catches all exceptions and returns them into null. this is technical debt.
--  no input validation for e.g. order == null or order.getItems() == null.
-- discount should not be hardcoded (0.9). should assign it to a variable.
-- we could also break down the method calculateTotalWithDiscount() into totalCalculation() and applyDiscount()
+ForkStack will support recipe organization through tags and categories, including options such as vegetarian, vegan, keto, dessert, gluten-free, under 30 minutes, and high-calorie or low-fat meals. Users will be able to quickly filter and sort recipes using these classifications to find recipes that meet their needs.  As well as features like recipe duplication for creating variations, automatic difficulty estimation based on the complexity of the recipe, and a built-in timer to support active cooking within the app.
 
+Artificial intelligence features will be introduced incrementally to further reduce the effort involved in planning and creating meals. Users will be able to create recipes with AI assistance by providing prompts with desired ingredients and receive AI-suggested recipes based on their existing collection. ForkStack will also provide AI-assisted estimated nutritional breakdowns for recipes.
 
-## OrderServiceTest.java
+ForkStack is primarily designed for individual users such as home cooks, students, and anyone who meal preps, who want a centralized and efficient way of managing their recipes. Users will authenticate into the system and be able to browse their personal recipe collection, duplicate existing recipes to create variations, and use built-in tools such as a cooking timer while preparing meals. Recipes can be sorted and filtered based on attributes such as estimated calorie count and dietary categories.
 
-- No tests that covers null orders, empty orders, orders without discounts and Invalid item prices.
-- 
+With ForkStack, users will be able to replace informal recipe management methods such as handwritten notes, screenshots, or bookmarked webpages, which are difficult to organize and search, with a centralized and intelligent solution. By combining structured recipe management,  artificial intelligence assistance, and other cooking-focused tools into a single application, ForkStack removes the friction commonly associated with meal planning. Users will be able to perform quick check-ins to find, modify, or create recipes in minutes rather than spending time searching across multiple sources, giving more time to focus on actually cooking.
 
-```java
-    
-    void calculatesDiscountedTotal() {
-        OrderService service = new OrderService();
-        OrderService.Order order = new OrderService.Order(
-                List.of(new OrderService.Item(10), new OrderService.Item(5)),
-                true
-        );
+ForkStack will be considered successful if the following criteria are met:
 
-        Double total = service.calculateTotalWithDiscount(order);
+* All planned features operate correctly on supported Android versions.
 
-        assertEquals(13.5, total);
-    }
+* At least 70% of test users report that the system is easier to use than their previous recipe management methods, based on a survey.
 
-    
-    void calculatesTotalWithoutDiscount() {
-        OrderService service = new OrderService();
-        OrderService.Order order = new OrderService.Order(
-                List.of(new OrderService.Item(10), new OrderService.Item(5)),
-                false
-        );
+* During evaluation, users successfully create, modify, or delete at least 5 recipes in the system.
 
-        Double total = service.calculateTotalWithDiscount(order);
-
-        assertEquals(15.0, total);
-    }
-
-    
-    void emptyOrderReturnsZero() {
-        OrderService service = new OrderService();
-        OrderService.Order order = new OrderService.Order(List.of(), false);
-
-        Double total = service.calculateTotalWithDiscount(order);
-
-        assertEquals(0.0, total);
-    }
-
-```
-## TokenService.java
-
-- if (userId == null || userId.isBlank()) would be a better check, since userId should not be an empty string.
-
-## TokenServiceTest.java
-
- ```java
- 
-    void tokenStartsWithUserIdAndHasThreeParts() {
-        TokenService service = new TokenService();
-
-        String token = service.generateToken("abc");
-
-        String[] parts = token.split("-");
-        assertEquals(3, parts.length);
-        assertEquals("abc", parts[0]);
-    }
-
-    void tokenContainsNumericTimestampAndRandomPart() {
-        TokenService service = new TokenService();
-
-        String token = service.generateToken("abc");
-        String[] parts = token.split("-");
-
-        assertEquals(3, parts.length);
-
-        long timestamp = Long.parseLong(parts[1]);   
-        int n = Integer.parseInt(parts[2]);         
-
-        assertTrue(timestamp > 0);
-        assertTrue(n >= 0 && n < 100000);
-    }
- ```
-
-## UserRegistrationManager.java
-
-- Missing input validation. e.g. username == null || username.isBlank()
-- 
-- Inconsistent error handling: returns message instead of throwing 
