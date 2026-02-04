@@ -1,0 +1,183 @@
+package com.example.forkstack.presentation;
+
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.forkstack.R;
+import com.example.forkstack.application.AppServices;
+import com.example.forkstack.business.RecipeManager;
+import com.example.forkstack.models.Ingredient;
+import com.example.forkstack.models.InstructionStep;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class AddRecipeActivity extends AppCompatActivity {
+
+    private RecipeManager recipeManager;
+
+    private EditText nameInput;
+    private EditText servingsInput;
+    private Button saveButton;
+
+    private LinearLayout ingredientContainer;
+    private LinearLayout stepContainer;
+    private ImageButton btnAddIngredient;
+    private ImageButton btnAddStep;
+
+    private String userId;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_add_recipe);
+
+        recipeManager = AppServices.getRecipeManager();
+
+        nameInput = findViewById(R.id.input_recipe_name);
+        servingsInput = findViewById(R.id.input_servings);
+        saveButton = findViewById(R.id.btn_save_recipe);
+
+        ingredientContainer = findViewById(R.id.container_ingredients);
+        stepContainer = findViewById(R.id.container_steps);
+        btnAddIngredient = findViewById(R.id.btn_add_ingredient);
+        btnAddStep = findViewById(R.id.btn_add_step);
+
+        userId = getIntent().getStringExtra("USER_ID");
+        if (userId == null) userId = "u1";
+
+        btnAddIngredient.setOnClickListener(v -> addIngredientRow(null));
+        btnAddStep.setOnClickListener(v -> addStepRow(null));
+
+        // starts with one empty row for convenience
+        addIngredientRow(null);
+        addStepRow(null);
+
+        saveButton.setOnClickListener(v -> createRecipe());
+    }
+
+    private void addIngredientRow(Ingredient preset) {
+        View row = LayoutInflater.from(this).inflate(R.layout.row_ingredient, ingredientContainer, false);
+
+        EditText name = row.findViewById(R.id.ing_name);
+        EditText qty = row.findViewById(R.id.ing_qty);
+        EditText unit = row.findViewById(R.id.ing_unit);
+        ImageButton del = row.findViewById(R.id.btn_delete_ing);
+
+        if (preset != null) {
+            name.setText(preset.getName());
+            qty.setText(String.valueOf(preset.getQuantity()));
+            unit.setText(preset.getUnit());
+        }
+
+        del.setOnClickListener(v -> ingredientContainer.removeView(row));
+        ingredientContainer.addView(row);
+    }
+
+    private void addStepRow(InstructionStep preset) {
+        View row = LayoutInflater.from(this).inflate(R.layout.row_step, stepContainer, false);
+
+        EditText desc = row.findViewById(R.id.step_desc);
+        EditText minutes = row.findViewById(R.id.step_minutes);
+        ImageButton del = row.findViewById(R.id.btn_delete_step);
+
+        if (preset != null) {
+            desc.setText(preset.getDescription());
+            minutes.setText(String.valueOf(preset.getMinutes()));
+        }
+
+        del.setOnClickListener(v -> stepContainer.removeView(row));
+        stepContainer.addView(row);
+    }
+
+    private List<Ingredient> readIngredientsFromUI() {
+        List<Ingredient> result = new ArrayList<>();
+
+        for (int i = 0; i < ingredientContainer.getChildCount(); i++) {
+            View row = ingredientContainer.getChildAt(i);
+
+            EditText name = row.findViewById(R.id.ing_name);
+            EditText qty = row.findViewById(R.id.ing_qty);
+            EditText unit = row.findViewById(R.id.ing_unit);
+
+            String n = name.getText().toString().trim();
+            String u = unit.getText().toString().trim();
+            String qStr = qty.getText().toString().trim();
+
+            // allow completely empty rows to be ignored
+            if (n.isEmpty() && u.isEmpty() && qStr.isEmpty()) continue;
+
+            if (n.isEmpty()) throw new IllegalArgumentException("Ingredient name required");
+            if (u.isEmpty()) throw new IllegalArgumentException("Ingredient unit required");
+
+            double q;
+            try { q = Double.parseDouble(qStr); }
+            catch (Exception e) { throw new IllegalArgumentException("Ingredient quantity must be a number"); }
+            if (q <= 0) throw new IllegalArgumentException("Ingredient quantity must be > 0");
+
+            result.add(new Ingredient(n, q, u));
+        }
+
+        return result;
+    }
+
+    private List<InstructionStep> readStepsFromUI() {
+        List<InstructionStep> result = new ArrayList<>();
+
+        for (int i = 0; i < stepContainer.getChildCount(); i++) {
+            View row = stepContainer.getChildAt(i);
+
+            EditText desc = row.findViewById(R.id.step_desc);
+            EditText minutes = row.findViewById(R.id.step_minutes);
+
+            String d = desc.getText().toString().trim();
+            String mStr = minutes.getText().toString().trim();
+
+            if (d.isEmpty() && mStr.isEmpty()) continue;
+
+            if (d.isEmpty()) throw new IllegalArgumentException("Step description required");
+
+            int m;
+            try { m = Integer.parseInt(mStr); }
+            catch (Exception e) { throw new IllegalArgumentException("Step minutes must be a number"); }
+            if (m < 0) throw new IllegalArgumentException("Step minutes must be >= 0");
+
+            result.add(new InstructionStep(d, m));
+        }
+
+        return result;
+    }
+
+    private void createRecipe() {
+        String name = nameInput.getText().toString();
+        String servingsStr = servingsInput.getText().toString();
+
+        int servings;
+        try {
+            servings = Integer.parseInt(servingsStr.trim());
+        } catch (Exception e) {
+            servingsInput.setError("Enter a number");
+            return;
+        }
+
+        try {
+            List<Ingredient> ingredients = readIngredientsFromUI();
+            List<InstructionStep> steps = readStepsFromUI();
+
+            recipeManager.createRecipe(userId, name, servings, ingredients, steps);
+
+            Toast.makeText(this, "Recipe created!", Toast.LENGTH_SHORT).show();
+            finish();
+        } catch (IllegalArgumentException e) {
+            Toast.makeText(this, e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+}
