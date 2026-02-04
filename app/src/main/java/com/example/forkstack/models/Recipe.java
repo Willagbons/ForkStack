@@ -1,10 +1,16 @@
 package com.example.forkstack.models;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Recipe {
     private int id;
     private final String userId;
     private String name;
     private int servings;
+
+    private List<Ingredient> ingredients = new ArrayList<>();
+    private List<InstructionStep> steps = new ArrayList<>();
 
     public Recipe(int id, String userId, String name, int servings){
         this.id = id;
@@ -35,6 +41,22 @@ public class Recipe {
         return servings;
     }
 
+    public List<Ingredient> getIngredients() {
+        return ingredients;
+    }
+
+    public List<InstructionStep> getSteps() {
+        return steps;
+    }
+
+    public int getTotalCookMinutes() {
+        int total = 0;
+        for (InstructionStep s : steps) {
+            total += s.getMinutes();
+        }
+        return total;
+    }
+
     // Setters
     public void setName(String name) {
         this.name = name;
@@ -42,6 +64,14 @@ public class Recipe {
 
     public void setServings(int servings) {
         this.servings = servings;
+    }
+
+    public void setIngredients(List<Ingredient> ingredients) {
+        this.ingredients = ingredients;
+    }
+
+    public void setSteps(List<InstructionStep> steps) {
+        this.steps = steps;
     }
 
     // Temporary. Will remove once we dont need stubs anymore
