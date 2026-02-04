@@ -16,11 +16,11 @@ ForkStack is an innovative recipe collection system with AI-assisted features.
 
 ## User Stories
 
-[User stories] (https://code.cs.umanitoba.ca/comp3350-winter2026/A01-G13/-/issues?sort=created_date&state=opened&label_name%5B%5D=User%20Story&first_page_size=20)
+[User stories](https://code.cs.umanitoba.ca/comp3350-winter2026/A01-G13/-/issues?sort=created_date&state=opened&label_name%5B%5D=User%20Story&first_page_size=20)
 
 ## Features
 
-[Features] (https://code.cs.umanitoba.ca/comp3350-winter2026/A01-G13/-/issues?sort=created_date&state=opened&label_name%5B%5D=Feature&first_page_size=20)
+[Features](https://code.cs.umanitoba.ca/comp3350-winter2026/A01-G13/-/issues?sort=created_date&state=opened&label_name%5B%5D=Feature&first_page_size=20)
 
 
 ### Vision Statement
