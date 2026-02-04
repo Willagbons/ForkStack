@@ -62,15 +62,24 @@ public class RecipeManager {
      * @param servings the number of servings the recipe makes
      * @return the newly created recipe
      */
-    public Recipe createRecipe(String userId, String name, int servings) {
+    public Recipe createRecipe(String userId, String name, int servings,
+                               List<com.example.forkstack.models.Ingredient> ingredients,
+                               List<com.example.forkstack.models.InstructionStep> steps) {
         validateUserId(userId);
         validateRecipeName(name);
         validateServings(servings);
 
         Recipe recipe = new Recipe(userId, name.trim(), servings);
-        
+        recipe.setIngredients(ingredients);
+        recipe.setSteps(steps);
+
         return recipePersistence.insertRecipe(recipe);
     }
+
+    public Recipe createRecipe(String userId, String name, int servings) {
+        return createRecipe(userId, name, servings, List.of(), List.of());
+    }
+
 
     /**
      * Deletes a recipe belonging to a specific user.
@@ -102,31 +111,32 @@ public class RecipeManager {
      * @param servings the updated number of servings
      * @return the updated recipe
      */
-    public Recipe updateRecipe(String userId, int recipeId, String name, int servings) {
-        validateUserId(userId);
+    public Recipe updateRecipe(String userId, int recipeId, String name, int servings,
+                               List<com.example.forkstack.models.Ingredient> ingredients,
+                               List<com.example.forkstack.models.InstructionStep> steps) {
 
-        if (recipeId <=0) {
-            throw new IllegalArgumentException("recipeId must be > 0");
-        }
+        validateUserId(userId);
+        if (recipeId <= 0) throw new IllegalArgumentException("recipeId must be > 0");
         validateRecipeName(name);
         validateServings(servings);
 
-        Recipe existing = recipePersistence.getRecipeById(userId,recipeId);
-        if(existing ==null){
-            throw new IllegalArgumentException("Recipe not found");
-        }
+        Recipe existing = recipePersistence.getRecipeById(userId, recipeId);
+        if (existing == null) throw new IllegalArgumentException("Recipe not found");
 
         existing.setName(name.trim());
         existing.setServings(servings);
+        existing.setIngredients(ingredients);
+        existing.setSteps(steps);
 
         Recipe updated = recipePersistence.updateRecipe(existing);
-        if (updated == null) {
-            throw new IllegalStateException("Recipe update failed");
-        }
+        if (updated == null) throw new IllegalStateException("Recipe update failed");
 
         return updated;
     }
 
+    public Recipe updateRecipe(String userId, int recipeId, String name, int servings) {
+        return updateRecipe(userId, recipeId, name, servings, List.of(), List.of());
+    }
 
     // Validation helpers
 
