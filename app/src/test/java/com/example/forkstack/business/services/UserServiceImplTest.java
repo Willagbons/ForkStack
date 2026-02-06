@@ -1,29 +1,29 @@
 package com.example.forkstack.business.services;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.example.forkstack.business.validation.UserValidator;
 import com.example.forkstack.business.validation.ValidationException;
 import com.example.forkstack.models.User;
-import com.example.forkstack.models.dtos.LoginRequest;
 import com.example.forkstack.models.dtos.RegisterRequest;
+import com.example.forkstack.models.dtos.LoginRequest;
 import com.example.forkstack.persistence.fake.FakeUserRepository;
 
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.function.ThrowingRunnable;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class UserServiceImplTest {
     private FakeUserRepository repo;
     private UserServiceImpl service;
     private UserValidator validator;
 
-    @Before
+    @BeforeEach
     public void setup() {
         repo = new FakeUserRepository();
         validator = new UserValidator();
