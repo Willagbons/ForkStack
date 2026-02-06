@@ -31,10 +31,9 @@
             android:name=".presentation.EditRecipeActivity"
             android:exported="false" />
 
-        <!-- Keep for login integration -->
-        <activity
-            android:name=".presentation.MainActivity"
+        <activity android:name=".presentation.RecipeListActivity"
             android:exported="false" />
+
 
     </application>
 
