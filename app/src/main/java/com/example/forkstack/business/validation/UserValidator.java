@@ -54,7 +54,11 @@ public class UserValidator {
         } else if (password.length() < PASSWORD_MIN_LENGTH) {
             throw new ValidationException("Password must be more than " + PASSWORD_MIN_LENGTH + " characters long.");
         } else if (password.length() > PASSWORD_MAX_LENGTH) {
+<<<<<<< HEAD
+            throw new ValidationException("Email can not have more than " + PASSWORD_MAX_LENGTH + " characters.");
+=======
             throw new ValidationException("Password  can not have more than " + PASSWORD_MAX_LENGTH + " characters.");
+>>>>>>> develop
         }
     }
 }
