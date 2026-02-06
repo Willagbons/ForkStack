@@ -90,9 +90,12 @@ public class RegisterActivity extends AppCompatActivity {
             try {
                 // Login if successful.
                 userService.login(req);
+<<<<<<< HEAD
+=======
 
                 Intent intent = new Intent(this, RecipeListActivity.class);
                 startActivity(intent);
+>>>>>>> develop
             } catch (Exception e) {
                 // Show error on failure.
                 new AlertDialog.Builder(this)
