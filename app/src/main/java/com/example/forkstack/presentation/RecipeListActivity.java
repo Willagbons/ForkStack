@@ -21,7 +21,7 @@ import java.util.List;
 
 public class RecipeListActivity extends AppCompatActivity {
 
-    private static final String TEMP_USER_ID ="u1"; // temporary till we implement login
+    private static final String TEMP_USER_ID ="u1"; // temporary till we implement login then String userId = User.getCurrentUserId();
 
     private RecipeManager recipeManager;
     private ListView recipeListView;

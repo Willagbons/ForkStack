@@ -158,6 +158,10 @@ public class AddRecipeActivity extends AppCompatActivity {
 
     private void createRecipe() {
         String name = nameInput.getText().toString();
+        if (name.isEmpty()) {
+            nameInput.setError("Recipe name required");
+            return;
+        }
         String servingsStr = servingsInput.getText().toString();
 
         int servings;

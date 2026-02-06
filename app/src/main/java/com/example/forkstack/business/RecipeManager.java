@@ -2,6 +2,9 @@ package com.example.forkstack.business;
 
 import com.example.forkstack.models.Recipe;
 import  com.example.forkstack.persistence.RecipePersistence;
+import com.example.forkstack.business.validation.RecipeValidator;
+import com.example.forkstack.models.Ingredient;
+import com.example.forkstack.models.InstructionStep;
 
 import java.util.List;
 
@@ -11,14 +14,16 @@ import java.util.List;
 public class RecipeManager {
 
     private final RecipePersistence recipePersistence;
+    private final RecipeValidator recipeValidator;
 
     /**
      * Construct a RecipeManager with the persistence implementation.
      * 
      * @param recipePersistence the persistence layer used to store and retrieve recipes
      */
-    public RecipeManager(RecipePersistence recipePersistence) {
+    public RecipeManager(RecipePersistence recipePersistence, RecipeValidator recipeValidator) {
         this.recipePersistence = recipePersistence;
+        this.recipeValidator = recipeValidator;
     }
 
     /**
@@ -29,7 +34,8 @@ public class RecipeManager {
     * @return the recipe if found
     */
     public Recipe getRecipeById(String userId, int recipeId) {
-        validateUserId(userId);
+        recipeValidator.validateUserId(userId);
+        recipeValidator.validateRecipeId(recipeId);
         if (recipeId <= 0) {
             throw new IllegalArgumentException("recipeId must be > 0");
         }
@@ -46,11 +52,11 @@ public class RecipeManager {
     /**
      * Retrieves all recipes for a given user.
      * 
-     * @param userId  
+     * @param userId  of user
      * @return a list of recipes owned by the user
      */
     public List<Recipe> getRecipesByUser(String userId) {
-        validateUserId(userId);
+        recipeValidator.validateUserId(userId);
         return recipePersistence.getRecipesByUser(userId);
     }
 
@@ -65,9 +71,11 @@ public class RecipeManager {
     public Recipe createRecipe(String userId, String name, int servings,
                                List<com.example.forkstack.models.Ingredient> ingredients,
                                List<com.example.forkstack.models.InstructionStep> steps) {
-        validateUserId(userId);
-        validateRecipeName(name);
-        validateServings(servings);
+        recipeValidator.validateUserId(userId);
+        recipeValidator.validateRecipeName(name);
+        recipeValidator.validateServings(servings);
+        recipeValidator.validateIngredients(ingredients);
+        recipeValidator.validateSteps(steps);
 
         Recipe recipe = new Recipe(userId, name.trim(), servings);
         recipe.setIngredients(ingredients);
@@ -89,10 +97,8 @@ public class RecipeManager {
      * @return true if the recipe was successfully deleted
      */
     public boolean deleteRecipe(String userId, int recipeId) {
-        validateUserId(userId);
-        if (recipeId <= 0) {
-            throw new IllegalArgumentException("recipeId must be > 0");
-        }
+        recipeValidator.validateUserId(userId);
+        recipeValidator.validateRecipeId(recipeId);
 
         boolean deleted =  recipePersistence.deleteRecipe(userId, recipeId);
 
@@ -107,7 +113,7 @@ public class RecipeManager {
      * 
      * @param userId of the user attempting the user attempting the update 
      * @param recipeId of the recipe to update
-     * @param name   
+     * @param name   of recipe
      * @param servings the updated number of servings
      * @return the updated recipe
      */
@@ -115,10 +121,13 @@ public class RecipeManager {
                                List<com.example.forkstack.models.Ingredient> ingredients,
                                List<com.example.forkstack.models.InstructionStep> steps) {
 
-        validateUserId(userId);
-        if (recipeId <= 0) throw new IllegalArgumentException("recipeId must be > 0");
-        validateRecipeName(name);
-        validateServings(servings);
+        recipeValidator.validateUserId(userId);
+        recipeValidator.validateRecipeId(recipeId);
+        recipeValidator.validateRecipeName(name);
+        recipeValidator.validateServings(servings);
+        recipeValidator.validateIngredients(ingredients);
+        recipeValidator.validateSteps(steps);
+
 
         Recipe existing = recipePersistence.getRecipeById(userId, recipeId);
         if (existing == null) throw new IllegalArgumentException("Recipe not found");
@@ -138,43 +147,7 @@ public class RecipeManager {
         return updateRecipe(userId, recipeId, name, servings, List.of(), List.of());
     }
 
-    // Validation helpers
 
-    /**
-     * Validates that a userId is not null or blank.
-     * 
-     * @param userId to validate
-     * @throws IllegalArgumentException if the userId is null or blank
-     */
-   private void validateUserId(String userId) {
-        if (userId == null || userId.isBlank()) {
-            throw new IllegalArgumentException("userId required");
-        }
-    }
-
-    /**
-     * Validates that a recipe name is not null or blank.
-     * 
-     * @param name to validate
-     * @throws IllegalArgumentException if the recipe name is invalid
-     */
-    private void validateRecipeName(String name) {
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Recipe name required");
-        }
-    }
-
-    /**
-     * Validates that the number of servings is greater than zero.
-     * 
-     * @param servings the servings value to validate
-     * @throws IllegalArgumentException if servings is less than or equal to zero
-     */
-    private void validateServings(int servings) {
-        if (servings <= 0) {
-            throw new IllegalArgumentException("Servings must be > 0");
-        }
-    }
 
 }
 
