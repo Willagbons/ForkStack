@@ -90,6 +90,10 @@ public class RegisterActivity extends AppCompatActivity {
             try {
                 // Login if successful.
                 userService.login(req);
+
+                Intent intent = new Intent(this, DashboardActivity.class);
+                startActivity(intent);
+                finish();
             } catch (Exception e) {
                 // Show error on failure.
                 new AlertDialog.Builder(this)
