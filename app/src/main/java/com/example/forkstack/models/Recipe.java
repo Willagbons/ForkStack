@@ -1,5 +1,6 @@
 package com.example.forkstack.models;
 
+import java.sql.Time;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,6 +10,8 @@ public class Recipe {
     private String name;
     private int servings;
 
+    private TimeStamp timeStamp;
+
     private List<Ingredient> ingredients = new ArrayList<>();
     private List<InstructionStep> steps = new ArrayList<>();
 
@@ -17,6 +20,7 @@ public class Recipe {
         this.userId = userId;
         this.name = name;
         this.servings = servings;
+        this.timeStamp = new TimeStamp();
     }
 
     // Constructor for testing before persistence assigns id
@@ -77,5 +81,17 @@ public class Recipe {
     // Temporary. Will remove once we dont need stubs anymore
     public void setId(int id){
         this.id = id;
+    }
+
+    public TimeStamp getTimeStamp() {
+        return timeStamp;
+    }
+
+    public void markViewed(){
+        timeStamp.markViewed();
+    }
+
+    public void markUpdated(){
+        timeStamp.markUpdated();
     }
 }
