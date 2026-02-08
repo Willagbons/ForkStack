@@ -11,13 +11,13 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.ForkStack">
-
-        <!-- Launcher screen for Recipe List test -->
+        <activity android:name=".presentation.RegisterActivity"/>
         <activity
-            android:name=".presentation.RecipeListActivity"
+            android:name=".presentation.MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
@@ -31,9 +31,8 @@
             android:name=".presentation.EditRecipeActivity"
             android:exported="false" />
 
-        <!-- Keep for login integration -->
         <activity
-            android:name=".presentation.MainActivity"
+            android:name=".presentation.DashboardActivity"
             android:exported="false" />
 
     </application>
