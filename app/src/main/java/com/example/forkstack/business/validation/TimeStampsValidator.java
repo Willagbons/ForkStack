@@ -1,7 +1,7 @@
 package com.example.forkstack.business.validation;
-import com.example.forkstack.models.TimeStamp;
+import com.example.forkstack.models.Timestamps;
 public class TimeStampsValidator{
-    public void validate(TimeStamp timestamps){
+    public void validate(Timestamps timestamps){
         if (timestamps == null) {
             throw new IllegalArgumentException("Timestamps cannot be null");
         }

@@ -1,12 +1,12 @@
 package com.example.forkstack.models;
 import java.time.LocalDateTime;
 
-public class TimeStamp{
+public class Timestamps {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private LocalDateTime lastViewedAt;
 
-    public TimeStamp(){
+    public Timestamps() {
         LocalDateTime now = LocalDateTime.now();
         this.createdAt = now;
         this.updatedAt = now;
