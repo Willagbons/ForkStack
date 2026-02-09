@@ -2,12 +2,15 @@ package com.example.forkstack.models;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.sql.Time;
 
 public class Recipe {
     private int id;
     private final String userId;
     private String name;
     private int servings;
+
+    private TimeStamp timeStamp;
 
     private List<Ingredient> ingredients = new ArrayList<>();
     private List<InstructionStep> steps = new ArrayList<>();
@@ -17,6 +20,7 @@ public class Recipe {
         this.userId = userId;
         this.name = name;
         this.servings = servings;
+        this.timeStamp = new TimeStamp();
     }
 
     // Constructor for testing before persistence assigns id
@@ -78,4 +82,17 @@ public class Recipe {
     public void setId(int id){
         this.id = id;
     }
+
+    public TimeStamp getTimeStamp() {
+        return timeStamp;
+    }
+
+    public void markViewed(){
+        timeStamp.markViewed();
+    }
+
+    public void markUpdated(){
+        timeStamp.markUpdated();
+    }
+
 }

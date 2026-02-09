@@ -1,5 +1,6 @@
 package com.example.forkstack.business;
 
+import java.util.*;
 import com.example.forkstack.models.Recipe;
 import  com.example.forkstack.persistence.RecipePersistence;
 import com.example.forkstack.business.validation.RecipeValidator;
@@ -41,11 +42,12 @@ public class RecipeManager {
         }
 
         Recipe recipe = recipePersistence.getRecipeById(userId, recipeId);
+
         if (recipe == null) {
             throw new IllegalArgumentException("Recipe not found");
         }
-
-         return recipe;
+        recipe.markViewed();
+        return recipe;
     }
 
 
@@ -139,13 +141,48 @@ public class RecipeManager {
 
         Recipe updated = recipePersistence.updateRecipe(existing);
         if (updated == null) throw new IllegalStateException("Recipe update failed");
-
+        updated.markUpdated();
         return updated;
     }
 
     public Recipe updateRecipe(String userId, int recipeId, String name, int servings) {
         return updateRecipe(userId, recipeId, name, servings, List.of(), List.of());
     }
+
+    public Recipe previewScaledRecipe(String userId, int recipeId, double multiplier){
+        recipeValidator.validateUserId(userId);
+        recipeValidator.validateRecipeId(recipeId);
+
+        Recipe original = getRecipeById(userId, recipeId);
+
+        int newServings = ServingScaler.scaleServings(original.getServings(), multiplier);
+
+        Recipe scaled = new Recipe(original.getUserId(), original.getName(), newServings);
+
+
+        scaled.setSteps(original.getSteps());
+
+        List<Ingredient> scaledIngredients = new ArrayList<>();
+
+        for (Ingredient ingredient:original.getIngredients()){
+            double newQuantity = ServingScaler.scaleAmount(ingredient.getQuantity(), original.getServings(), newServings);
+
+            Ingredient scaledIngredient = new Ingredient(ingredient.getName(), newQuantity, ingredient.getUnit());
+
+            scaledIngredients.add(scaledIngredient);
+        }
+
+        scaled.setIngredients(scaledIngredients);
+
+        return scaled;
+    }
+
+
+    public Recipe saveScaledRecipe(String userId, int recipeId, double multiplier){
+        Recipe scaled = previewScaledRecipe(userId, recipeId, multiplier);
+        return recipePersistence.updateRecipe(scaled);
+    }
+
 
 
 
