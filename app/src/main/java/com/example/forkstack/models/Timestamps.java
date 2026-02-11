@@ -1,0 +1,37 @@
+package com.example.forkstack.models;
+import java.time.LocalDateTime;
+
+public class Timestamps {
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+    private LocalDateTime lastViewedAt;
+
+    public Timestamps() {
+        LocalDateTime now = LocalDateTime.now();
+        this.createdAt = now;
+        this.updatedAt = now;
+        this.lastViewedAt = null;
+    }
+
+    public LocalDateTime getCreatedAt(){
+        return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt(){
+        return updatedAt;
+    }
+
+    public LocalDateTime getLastViewedAt(){
+        return lastViewedAt;
+    }
+
+    public void markUpdated(){
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public void markViewed(){
+        this.lastViewedAt = LocalDateTime.now();
+    }
+
+
+}
