@@ -4,13 +4,13 @@ import com.example.forkstack.business.validation.UserValidator;
 import com.example.forkstack.models.User;
 import com.example.forkstack.models.dtos.LoginRequest;
 import com.example.forkstack.models.dtos.RegisterRequest;
-import com.example.forkstack.persistence.fake.FakeUserRepository;
+import com.example.forkstack.persistence.fake.UserPersistenceStub;
 
 public class UserServiceImpl implements UserService {
-    private final FakeUserRepository repo;
+    private final UserPersistenceStub repo;
     private final UserValidator userValidator;
 
-    public UserServiceImpl(FakeUserRepository repo, UserValidator userValidator) {
+    public UserServiceImpl(UserPersistenceStub repo, UserValidator userValidator) {
         this.repo = repo;
         this.userValidator = userValidator;
     }

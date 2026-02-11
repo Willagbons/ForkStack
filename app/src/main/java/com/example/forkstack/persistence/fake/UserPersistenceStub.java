@@ -1,11 +1,10 @@
 package com.example.forkstack.persistence.fake;
 
 import com.example.forkstack.models.User;
-import com.example.forkstack.persistence.UserPersistence;
 
 import java.util.HashMap;
 
-public class FakeUserRepository implements UserPersistence {
+public class UserPersistenceStub {
     // Users keyed by ID
     private final HashMap<String, User> usersById = new HashMap<>();
     // Users keyed by email
@@ -13,6 +12,10 @@ public class FakeUserRepository implements UserPersistence {
     // Users keyed by username
     private final HashMap<String, User> usersByUsername = new HashMap<>();
 
+    /**
+     * Creates a new user in the fake database.
+     * @param user - New user entity.
+     */
     public void createUser(User user) {
         if (usersById.containsKey(user.getId())) {
             // Should never happen (statistically).
@@ -24,6 +27,10 @@ public class FakeUserRepository implements UserPersistence {
         usersByEmail.put(user.getEmail(), user);
     }
 
+    /**
+     * Updates a user that already exists.
+     * @param user - User that already exists.
+     */
     public void updateUser(User user) {
         if (user.getId() == null || user.getId().isBlank()) {
             throw new IllegalArgumentException("User not found.");
@@ -33,6 +40,10 @@ public class FakeUserRepository implements UserPersistence {
         usersByEmail.put(user.getEmail(), user);
     }
 
+    /**
+     * Delete a user from the fake database using their ID.
+     * @param id - ID of the user that is to be deleted.
+     */
     public void deleteUser(String id) {
         User user = usersById.remove(id);
         // Delete the user if it exists.

@@ -13,9 +13,10 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
-import com.example.forkstack.business.RecipeManager;
+import com.example.forkstack.business.services.RecipeManager;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
+import com.example.forkstack.models.TimedInstructionStep;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +26,7 @@ public class AddRecipeActivity extends AppCompatActivity {
     private RecipeManager recipeManager;
 
     private EditText nameInput;
+    private EditText descriptionInput;
     private EditText servingsInput;
     private Button saveButton;
 
@@ -43,6 +45,7 @@ public class AddRecipeActivity extends AppCompatActivity {
         recipeManager = AppServices.getRecipeManager();
 
         nameInput = findViewById(R.id.input_recipe_name);
+        descriptionInput = findViewById(R.id.input_recipe_description);
         servingsInput = findViewById(R.id.input_servings);
         saveButton = findViewById(R.id.btn_save_recipe);
 
@@ -86,12 +89,15 @@ public class AddRecipeActivity extends AppCompatActivity {
         View row = LayoutInflater.from(this).inflate(R.layout.row_step, stepContainer, false);
 
         EditText desc = row.findViewById(R.id.step_desc);
-        EditText minutes = row.findViewById(R.id.step_minutes);
+        EditText minutes = row.findViewById(R.id.step_seconds);
         ImageButton del = row.findViewById(R.id.btn_delete_step);
 
         if (preset != null) {
             desc.setText(preset.getDescription());
-            minutes.setText(String.valueOf(preset.getMinutes()));
+
+            if (preset instanceof TimedInstructionStep) {
+                minutes.setText(String.valueOf(((TimedInstructionStep) preset).getSeconds() / 60));
+            }
         }
 
         del.setOnClickListener(v -> stepContainer.removeView(row));
@@ -136,21 +142,30 @@ public class AddRecipeActivity extends AppCompatActivity {
             View row = stepContainer.getChildAt(i);
 
             EditText desc = row.findViewById(R.id.step_desc);
-            EditText minutes = row.findViewById(R.id.step_minutes);
+            EditText secondsInput = row.findViewById(R.id.step_seconds);
 
-            String d = desc.getText().toString().trim();
-            String mStr = minutes.getText().toString().trim();
+            String description = desc.getText().toString().trim();
+            String secondsStr = secondsInput.getText().toString().trim();
 
-            if (d.isEmpty() && mStr.isEmpty()) continue;
+            // Skip completely empty rows
+            if (description.isEmpty() && secondsStr.isEmpty()) continue;
 
-            if (d.isEmpty()) throw new IllegalArgumentException("Step description required");
+            // Description is required
+            if (description.isEmpty()) throw new IllegalArgumentException("Step description required");
 
-            int m;
-            try { m = Integer.parseInt(mStr); }
-            catch (Exception e) { throw new IllegalArgumentException("Step minutes must be a number"); }
-            if (m < 0) throw new IllegalArgumentException("Step minutes must be >= 0");
+            if (secondsStr.isEmpty()) {
+                result.add(new InstructionStep(description));
+            } else {
+                int seconds;
+                try {
+                    seconds = Integer.parseInt(secondsStr);
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException("Step seconds must be a number");
+                }
+                if (seconds < 0) throw new IllegalArgumentException("Step seconds must be >= 0");
 
-            result.add(new InstructionStep(d, m));
+                result.add(new TimedInstructionStep(description, seconds));
+            }
         }
 
         return result;
@@ -159,6 +174,11 @@ public class AddRecipeActivity extends AppCompatActivity {
     private void createRecipe() {
         String name = nameInput.getText().toString();
         if (name.isEmpty()) {
+            nameInput.setError("Recipe name required");
+            return;
+        }
+        String description = descriptionInput.getText().toString();
+        if (description.isEmpty()) {
             nameInput.setError("Recipe name required");
             return;
         }
@@ -176,7 +196,7 @@ public class AddRecipeActivity extends AppCompatActivity {
             List<Ingredient> ingredients = readIngredientsFromUI();
             List<InstructionStep> steps = readStepsFromUI();
 
-            recipeManager.createRecipe(userId, name, servings, ingredients, steps);
+            recipeManager.createRecipe(userId, name, description, servings, ingredients, steps);
 
             Toast.makeText(this, "Recipe created!", Toast.LENGTH_SHORT).show();
             finish();

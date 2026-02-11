@@ -13,10 +13,11 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
-import com.example.forkstack.business.RecipeManager;
+import com.example.forkstack.business.services.RecipeManager;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
+import com.example.forkstack.models.TimedInstructionStep;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -120,12 +121,18 @@ public class EditRecipeActivity extends AppCompatActivity {
         View row = LayoutInflater.from(this).inflate(R.layout.row_step, stepContainer, false);
 
         EditText desc = row.findViewById(R.id.step_desc);
-        EditText minutes = row.findViewById(R.id.step_minutes);
+        EditText secondsInput = row.findViewById(R.id.step_seconds);
         ImageButton del = row.findViewById(R.id.btn_delete_step);
 
         if (preset != null) {
+            // Set description for all step types.
             desc.setText(preset.getDescription());
-            minutes.setText(String.valueOf(preset.getMinutes()));
+
+            // Prefill seconds only if it's a TimedInstructionStep.
+            if (preset instanceof TimedInstructionStep) {
+                int seconds = ((TimedInstructionStep) preset).getSeconds();
+                secondsInput.setText(String.valueOf(seconds));
+            }
         }
 
         del.setOnClickListener(v -> stepContainer.removeView(row));
@@ -169,21 +176,31 @@ public class EditRecipeActivity extends AppCompatActivity {
             View row = stepContainer.getChildAt(i);
 
             EditText desc = row.findViewById(R.id.step_desc);
-            EditText minutes = row.findViewById(R.id.step_minutes);
+            EditText secondsInput = row.findViewById(R.id.step_seconds);
 
             String d = desc.getText().toString().trim();
-            String mStr = minutes.getText().toString().trim();
+            String sStr = secondsInput.getText().toString().trim();
 
-            if (d.isEmpty() && mStr.isEmpty()) continue;
+            // Skip empty rows.
+            if (d.isEmpty() && sStr.isEmpty()) continue;
 
+            // Description is required.
             if (d.isEmpty()) throw new IllegalArgumentException("Step description required");
 
-            int m;
-            try { m = Integer.parseInt(mStr); }
-            catch (Exception e) { throw new IllegalArgumentException("Step minutes must be a number"); }
-            if (m < 0) throw new IllegalArgumentException("Step minutes must be >= 0");
+            if (sStr.isEmpty()) {
+                result.add(new InstructionStep(d));
+            } else {
+                // Parse seconds.
+                int s;
+                try {
+                    s = Integer.parseInt(sStr);
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException("Step seconds must be a number");
+                }
+                if (s < 0) throw new IllegalArgumentException("Step seconds must be >= 0");
 
-            result.add(new InstructionStep(d, m));
+                result.add(new TimedInstructionStep(d, s));
+            }
         }
 
         return result;
@@ -191,6 +208,7 @@ public class EditRecipeActivity extends AppCompatActivity {
 
     private void saveChanges() {
         String name = nameInput.getText().toString();
+        String description = ((EditText) findViewById(R.id.input_description)).getText().toString();
         String servingsStr = servingsInput.getText().toString();
 
         int servings;
@@ -205,7 +223,7 @@ public class EditRecipeActivity extends AppCompatActivity {
             List<Ingredient> ingredients = readIngredientsFromUI();
             List<InstructionStep> steps = readStepsFromUI();
 
-            recipeManager.updateRecipe(userId, recipeId, name, servings, ingredients, steps);
+            recipeManager.updateRecipe(userId, recipeId, name, description, servings, ingredients, steps);
 
             Toast.makeText(this, "Updated!", Toast.LENGTH_SHORT).show();
             finish();
