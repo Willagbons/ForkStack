@@ -44,28 +44,3 @@ ForkStack will be considered successful if the following criteria are met:
 
 * During evaluation, users successfully create, modify, or delete at least 5 recipes in the system.
 
----
-
-## Architecture
-
-[Architecture Markdown](docs/architecture.md)
-
-```
-com.example.forkstack
-│
-├── presentation/ // Android UI (Activities, Adapters, UI logic)
-│
-├── business/     // Domain logic, services, validation
-│
-├── persistence/  // Repository interfaces + implementations
-│ ├── fake/       // In-memory repositories (ArrayList, HashMaps)
-│ └── real/       // SQLite repositories
-│
-├── models/       // Plain data objects (User, Recipe, Ingredient, InstructionStep)
-│ ├── dtos/       // Incomplete models used for method parameters (RegisterRequest, LoginRequest)
-│
-└── application/  // Composition root (wiring dependencies)
-
-```
-
-[Architecture Image](docs/architecture-1.png)
