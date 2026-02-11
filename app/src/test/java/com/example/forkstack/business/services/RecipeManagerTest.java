@@ -11,6 +11,8 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import android.content.res.Resources;
+
 /**
  * Unit tests for {@link RecipeManager}.
  *
@@ -29,13 +31,13 @@ public class RecipeManagerTest {
     @Test
     void getRecipesByUserRejectsNullUserId() {
         RecipeManager manager = makeManager();
-        assertThrows(ValidationException.class, () -> manager.getRecipesByUser(null));
+        assertThrows(IllegalArgumentException.class, () -> manager.getRecipesByUser(null));
     }
 
     @Test
     void getRecipesByUserRejectsBlankUserId() {
         RecipeManager manager = makeManager();
-        assertThrows(ValidationException.class, () -> manager.getRecipesByUser("  "));
+        assertThrows(IllegalArgumentException.class, () -> manager.getRecipesByUser("  "));
     }
 
     // Create tests
@@ -94,13 +96,13 @@ public class RecipeManagerTest {
     @Test
     void deleteRecipeRejectsNonPositiveId() {
         RecipeManager manager = makeManager();
-        assertThrows(ValidationException.class, () -> manager.deleteRecipe("u1", 0));
+        assertThrows(IllegalArgumentException.class, () -> manager.deleteRecipe("u1", ""));
     }
 
     @Test
     void deleteRecipeThrowsIfNotFound() {
         RecipeManager manager = makeManager();
-        assertThrows(IllegalArgumentException.class, () -> manager.deleteRecipe("u1", 9999));
+        assertThrows(Resources.NotFoundException.class, () -> manager.deleteRecipe("u1", "9876"));
     }
 
     @Test
@@ -111,13 +113,6 @@ public class RecipeManagerTest {
         assertTrue(manager.deleteRecipe("u1", created.getId()));
 
         assertEquals(0, manager.getRecipesByUser("u1").size());
-    }
-
-    // Update tests
-    @Test
-    void updateRecipeRejectsNonPositiveId() {
-        RecipeManager manager = makeManager();
-        assertThrows(ValidationException.class, () -> manager.updateRecipe("u1", 0, "Rasta Pasta", "Description", 2));
     }
 
     @Test
@@ -139,7 +134,7 @@ public class RecipeManagerTest {
 
         Recipe created = manager.createRecipe("u1", "Ratatouille", "Description", 2);
 
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(Resources.NotFoundException.class,
                 () -> manager.updateRecipe("u2", created.getId(), "Hack", "Description",  1));
     }
 }

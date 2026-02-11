@@ -32,7 +32,6 @@ public class ViewRecipeActivity extends AppCompatActivity {
     private LinearLayout stepsList;
 
     private String userId;
-    private int recipeId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,8 +55,9 @@ public class ViewRecipeActivity extends AppCompatActivity {
         userId = getIntent().getStringExtra("USER_ID");
         if (userId == null) userId = "u1";
 
-        recipeId = getIntent().getIntExtra("RECIPE_ID", -1);
-        if (recipeId != -1) {
+        String recipeId;
+        recipeId = getIntent().getStringExtra("RECIPE_ID");
+        if (!recipeId.trim().isBlank()) {
             loadRecipe(recipeId);
         }
 
@@ -67,7 +67,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
         });
     }
 
-    private void loadRecipe(int recipeId) {
+    private void loadRecipe(String recipeId) {
         Recipe recipe = recipeManager.getRecipeById(userId, recipeId);
 
         if (recipe == null) {

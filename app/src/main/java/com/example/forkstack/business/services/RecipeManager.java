@@ -1,5 +1,7 @@
 package com.example.forkstack.business.services;
 
+import android.content.res.Resources;
+
 import java.util.*;
 
 import com.example.forkstack.models.Recipe;
@@ -38,17 +40,19 @@ public class RecipeManager {
     * @param recipeId the recipe's unique id
     * @return the recipe if found
     */
-    public Recipe getRecipeById(String userId, int recipeId) {
-        recipeValidator.validateUserId(userId);
-        recipeValidator.validateRecipeId(recipeId);
-        if (recipeId <= 0) {
-            throw new IllegalArgumentException("recipeId must be > 0");
+    public Recipe getRecipeById(String userId, String recipeId) {
+
+        if(userId == null || userId.trim().isBlank()){
+            throw new IllegalArgumentException("UserId is invalid.");
+        }
+        if(recipeId == null || recipeId.trim().isBlank()){
+            throw new IllegalArgumentException("UserId is invalid.");
         }
 
         Recipe recipe = recipePersistence.getRecipeById(userId, recipeId);
 
         if (recipe == null) {
-            throw new IllegalArgumentException("Recipe not found");
+            throw new Resources.NotFoundException("Recipe not found");
         }
         recipe.getTimestamps().markViewed();
         return recipe;
@@ -62,7 +66,10 @@ public class RecipeManager {
      * @return a list of recipes owned by the user
      */
     public List<Recipe> getRecipesByUser(String userId) {
-        recipeValidator.validateUserId(userId);
+        if(userId == null || userId.trim().isBlank()){
+            throw new IllegalArgumentException("UserId is invalid.");
+        }
+
         return recipePersistence.getRecipesByUser(userId);
     }
 
@@ -77,11 +84,7 @@ public class RecipeManager {
     public Recipe createRecipe(String userId, String name, String description, int servings,
                                List<com.example.forkstack.models.Ingredient> ingredients,
                                List<com.example.forkstack.models.InstructionStep> steps) {
-        recipeValidator.validateUserId(userId);
-        recipeValidator.validateRecipeName(name);
-        recipeValidator.validateServings(servings);
-        recipeValidator.validateIngredients(ingredients);
-        recipeValidator.validateSteps(steps);
+        recipeValidator.validate(userId, name, servings, ingredients, steps);
 
         Recipe recipe = new Recipe(userId, name.trim(), description.trim(), servings);
         recipe.setIngredients(ingredients);
@@ -97,14 +100,18 @@ public class RecipeManager {
      * @param recipeId of the recipe to delete
      * @return true if the recipe was successfully deleted
      */
-    public boolean deleteRecipe(String userId, int recipeId) {
-        recipeValidator.validateUserId(userId);
-        recipeValidator.validateRecipeId(recipeId);
+    public boolean deleteRecipe(String userId, String recipeId) {
+        if(userId == null || userId.trim().isBlank()){
+            throw new IllegalArgumentException("UserId is invalid.");
+        }
+        if(recipeId == null || recipeId.trim().isBlank()){
+            throw new IllegalArgumentException("UserId is invalid.");
+        }
 
         boolean deleted =  recipePersistence.deleteRecipe(userId, recipeId);
 
         if(!deleted) {
-            throw new IllegalArgumentException("Recipe not found");
+            throw new Resources.NotFoundException("Recipe not found");
         }
         return true;
     }
@@ -118,20 +125,16 @@ public class RecipeManager {
      * @param servings the updated number of servings
      * @return the updated recipe
      */
-    public Recipe updateRecipe(String userId, int recipeId, String name, String description, int servings,
+    public Recipe updateRecipe(String userId, String recipeId, String name, String description, int servings,
                                List<com.example.forkstack.models.Ingredient> ingredients,
                                List<com.example.forkstack.models.InstructionStep> steps) {
 
-        recipeValidator.validateUserId(userId);
-        recipeValidator.validateRecipeId(recipeId);
-        recipeValidator.validateRecipeName(name);
-        recipeValidator.validateServings(servings);
-        recipeValidator.validateIngredients(ingredients);
-        recipeValidator.validateSteps(steps);
+
+        recipeValidator.validate(userId, name, servings, ingredients, steps);
 
         // Check if the recipe exists.
         Recipe existing = recipePersistence.getRecipeById(userId, recipeId);
-        if (existing == null) throw new IllegalArgumentException("Recipe not found");
+        if (existing == null) throw new Resources.NotFoundException("Recipe not found");
 
         existing.setName(name.trim());
         existing.setServings(servings);
@@ -145,7 +148,7 @@ public class RecipeManager {
         return updated;
     }
 
-    public Recipe updateRecipe(String userId, int recipeId, String name, String description, int servings) {
+    public Recipe updateRecipe(String userId, String recipeId, String name, String description, int servings) {
         return updateRecipe(userId, recipeId, name, description, servings, List.of(), List.of());
     }
 
@@ -157,10 +160,14 @@ public class RecipeManager {
      * @param multiplier the amount to scale the recipe by
      * @return the scaled recipe
      */
-    public Recipe previewScaledRecipe(String userId, int recipeId, double multiplier){
+    public Recipe previewScaledRecipe(String userId, String recipeId, double multiplier){
         // Validate
-        recipeValidator.validateUserId(userId);
-        recipeValidator.validateRecipeId(recipeId);
+        if(userId == null || userId.trim().isBlank()){
+            throw new IllegalArgumentException("UserId is invalid.");
+        }
+        if(recipeId == null || recipeId.trim().isBlank()){
+            throw new IllegalArgumentException("UserId is invalid.");
+        }
 
         Recipe original = getRecipeById(userId, recipeId);
 
@@ -182,7 +189,7 @@ public class RecipeManager {
     }
 
     // Future-proof method.
-    public Recipe saveScaledRecipe(String userId, int recipeId, double multiplier){
+    public Recipe saveScaledRecipe(String userId, String recipeId, double multiplier){
         Recipe scaled = previewScaledRecipe(userId, recipeId, multiplier);
         return recipePersistence.updateRecipe(scaled);
     }

@@ -1,19 +1,3 @@
-package com.example.forkstack.models.dtos;
+package com.example.forkstack.models.dtos
 
-public class LoginRequest {
-    private String usernameOrEmail;
-    private String password;
-
-    public LoginRequest(String usernameOrEmail, String password) {
-        this.usernameOrEmail = usernameOrEmail;
-        this.password = password;
-    }
-
-    public String getUsernameOrEmail() {
-        return this.usernameOrEmail;
-    }
-
-    public String getPassword() {
-        return this.password;
-    }
-}
+class LoginRequest(val usernameOrEmail: String?, val password: String?)

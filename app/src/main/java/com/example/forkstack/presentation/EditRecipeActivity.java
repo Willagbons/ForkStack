@@ -36,7 +36,7 @@ public class EditRecipeActivity extends AppCompatActivity {
     private ImageButton btnAddStep;
 
     private String userId;
-    private int recipeId;
+    private String recipeId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,8 +57,8 @@ public class EditRecipeActivity extends AppCompatActivity {
         userId = getIntent().getStringExtra("USER_ID");
         if (userId == null) userId = "u1";
 
-        recipeId = getIntent().getIntExtra("RECIPE_ID", -1);
-        if (recipeId <= 0) {
+        recipeId = getIntent().getStringExtra("RECIPE_ID");
+        if (!recipeId.trim().isBlank()) {
             Toast.makeText(this, "Invalid recipe", Toast.LENGTH_SHORT).show();
             finish();
             return;
