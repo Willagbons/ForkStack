@@ -12,7 +12,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
-import com.example.forkstack.business.RecipeManager;
+
+import com.example.forkstack.business.services.RecipeManager;
 import com.example.forkstack.models.Recipe;
 
 import java.util.ArrayList;
