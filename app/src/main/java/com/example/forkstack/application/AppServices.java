@@ -1,6 +1,6 @@
 package com.example.forkstack.application;
 
-import com.example.forkstack.business.RecipeManager;
+import com.example.forkstack.business.services.RecipeManager;
 import com.example.forkstack.business.validation.RecipeValidator;
 import com.example.forkstack.persistence.RecipePersistence;
 import com.example.forkstack.persistence.fake.RecipePersistenceStub;

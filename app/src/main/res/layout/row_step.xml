@@ -13,11 +13,11 @@
         android:hint="Description" />
 
     <EditText
-        android:id="@+id/step_minutes"
+        android:id="@+id/step_seconds"
         android:layout_width="0dp"
         android:layout_weight="1"
         android:layout_height="wrap_content"
-        android:hint="Min"
+        android:hint="0s"
         android:inputType="number" />
 
     <ImageButton

@@ -1,6 +1,10 @@
 package com.example.forkstack.persistence.fake;
 
+import com.example.forkstack.R;
+import com.example.forkstack.models.Ingredient;
+import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
+import com.example.forkstack.models.TimedInstructionStep;
 import com.example.forkstack.persistence.RecipePersistence;
 
 import java.util.ArrayList;
@@ -14,7 +18,7 @@ public class RecipePersistenceStub implements RecipePersistence{
     private int nextId = 1;
 
 
-    //intializer for the stubbed list
+    // Initializer for the stubbed list.
     public RecipePersistenceStub(){
         this.recipes = new ArrayList<>();
     }

@@ -2,6 +2,7 @@ package com.example.forkstack.business.validation;
 
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
+import com.example.forkstack.models.TimedInstructionStep;
 
 import java.util.List;
 
@@ -83,8 +84,8 @@ public class RecipeValidator {
             if (step.getDescription() == null || step.getDescription().isBlank()) {
                 throw new ValidationException("Instruction description is required.");
             }
-            if (step.getMinutes() < 0) {
-                throw new ValidationException("Step time must be 0 minutes or more.");
+            if (step instanceof TimedInstructionStep && ((TimedInstructionStep)step).getSeconds() < 0) {
+                throw new ValidationException("Step time must be 0 seconds or more.");
             }
         }
     }

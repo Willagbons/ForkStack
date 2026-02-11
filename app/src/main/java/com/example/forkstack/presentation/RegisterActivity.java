@@ -16,10 +16,10 @@ import com.example.forkstack.business.services.UserServiceImpl;
 import com.example.forkstack.business.validation.UserValidator;
 import com.example.forkstack.models.dtos.LoginRequest;
 import com.example.forkstack.models.dtos.RegisterRequest;
-import com.example.forkstack.persistence.fake.FakeUserRepository;
+import com.example.forkstack.persistence.fake.UserPersistenceStub;
 
 public class RegisterActivity extends AppCompatActivity {
-    private final FakeUserRepository repo = new FakeUserRepository();
+    private final UserPersistenceStub repo = new UserPersistenceStub();
     private final UserValidator validator = new UserValidator();
     private final UserServiceImpl userService = new UserServiceImpl(repo, validator);
 
@@ -90,12 +90,10 @@ public class RegisterActivity extends AppCompatActivity {
             try {
                 // Login if successful.
                 userService.login(req);
-<<<<<<< HEAD
-=======
 
-                Intent intent = new Intent(this, RecipeListActivity.class);
+                Intent intent = new Intent(this, DashboardActivity.class);
                 startActivity(intent);
->>>>>>> develop
+                finish();
             } catch (Exception e) {
                 // Show error on failure.
                 new AlertDialog.Builder(this)

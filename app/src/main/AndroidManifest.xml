@@ -24,6 +24,10 @@
 
         <!-- Other screens -->
         <activity
+            android:name=".presentation.ViewRecipeActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".presentation.AddRecipeActivity"
             android:exported="false" />
 
@@ -31,9 +35,9 @@
             android:name=".presentation.EditRecipeActivity"
             android:exported="false" />
 
-        <activity android:name=".presentation.RecipeListActivity"
+        <activity
+            android:name=".presentation.DashboardActivity"
             android:exported="false" />
-
 
     </application>
 
