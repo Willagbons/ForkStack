@@ -1,0 +1,104 @@
+package com.example.forkstack.business.validation;
+
+import com.example.forkstack.models.Ingredient;
+import com.example.forkstack.models.InstructionStep;
+import com.example.forkstack.models.TimedInstructionStep;
+
+import java.util.List;
+
+public class RecipeValidator {
+
+     /**
+     * Validates that a userId is not null or blank.
+     * 
+     * @param userId to validate
+     * @throws ValidationException if the userId is null or blank
+     */
+   public void validateUserId(String userId) {
+        if (userId == null || userId.isBlank()) {
+            throw new ValidationException("User id required");
+        }
+    }
+
+    /**
+     * Validates that a recipe name is not null or blank.
+     * 
+     * @param name to validate
+     * @throws ValidationException if the recipe name is invalid
+     */
+    public void validateRecipeName(String name) {
+        if (name == null || name.isBlank()) {
+            throw new ValidationException("Recipe name required");
+        }
+    }
+
+    /**
+     * Validates that the number of servings is greater than zero.
+     * 
+     * @param servings the servings value to validate
+     * @throws ValidationException if servings is less than or equal to zero
+     */
+    public void validateServings(int servings) {
+        if (servings <= 0) {
+            throw new ValidationException("Servings must be > 0");
+        }
+    }
+
+     /**
+     * Validates ingredient entries. 
+     * Allows null/empty lists.
+      * @param ingredients list item for ingredients in a recipe.
+     */
+    public void validateIngredients(List<Ingredient> ingredients) {
+        if (ingredients == null) return;
+
+        for (Ingredient ing : ingredients) {
+            if (ing == null) {
+                throw new ValidationException("Ingredient entry is invalid.");
+            }
+            if (ing.getName() == null || ing.getName().isBlank()) {
+                throw new ValidationException("Ingredient name is required.");
+            }
+            if (ing.getQuantity() <= 0) {
+                throw new ValidationException("Ingredient quantity must be greater than 0.");
+            }
+            if (ing.getUnit() == null || ing.getUnit().isBlank()) {
+                throw new ValidationException("Ingredient unit is required.");
+            }
+        }
+    }
+
+    /**
+     * Validates instruction step entries.
+     * Allows null/empty lists.
+     * Minutes must be 0 or more.
+     * @param steps list item of instructions for a recipe.
+     */
+    public void validateSteps(List<InstructionStep> steps) {
+        if (steps == null) return;
+
+        for (InstructionStep step : steps) {
+            if (step == null) {
+                throw new ValidationException("Instruction step is invalid.");
+            }
+            if (step.getDescription() == null || step.getDescription().isBlank()) {
+                throw new ValidationException("Instruction description is required.");
+            }
+            if (step instanceof TimedInstructionStep && ((TimedInstructionStep)step).getSeconds() < 0) {
+                throw new ValidationException("Step time must be 0 seconds or more.");
+            }
+        }
+    }
+
+    /**
+     * Validates that a recipeId is not null or blank.
+     *
+     * @param recipeId to validate
+     * @throws ValidationException if the userId is null or blank
+     */
+    public void validateRecipeId(int recipeId) {
+        if (recipeId <= 0) {
+            throw new ValidationException("recipeId must be > 0");
+        }
+    }
+}
