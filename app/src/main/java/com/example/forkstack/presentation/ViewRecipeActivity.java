@@ -13,7 +13,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
-import com.example.forkstack.business.services.RecipeManager;
+import com.example.forkstack.business.services.RecipeManagerImpl;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
@@ -21,7 +21,7 @@ import com.example.forkstack.models.TimedInstructionStep;
 
 public class ViewRecipeActivity extends AppCompatActivity {
 
-    private RecipeManager recipeManager;
+    private RecipeManagerImpl recipeManager;
 
     private ImageView recipeImage;
     private TextView title;

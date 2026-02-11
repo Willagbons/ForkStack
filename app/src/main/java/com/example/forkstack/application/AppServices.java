@@ -1,6 +1,6 @@
 package com.example.forkstack.application;
 
-import com.example.forkstack.business.services.RecipeManager;
+import com.example.forkstack.business.services.RecipeManagerImpl;
 import com.example.forkstack.business.validation.RecipeValidator;
 import com.example.forkstack.persistence.RecipePersistence;
 import com.example.forkstack.persistence.fake.RecipePersistenceStub;
@@ -11,13 +11,13 @@ import com.example.forkstack.persistence.fake.RecipePersistenceStub;
  */
 public class AppServices {
 
-    private static RecipeManager recipeManager;
+    private static RecipeManagerImpl recipeManager;
 
-    public static RecipeManager getRecipeManager() {
+    public static RecipeManagerImpl getRecipeManager() {
         if (recipeManager == null) {
             RecipePersistence persistence = new RecipePersistenceStub();
             RecipeValidator validator = new RecipeValidator();
-            recipeManager = new RecipeManager(persistence,validator);
+            recipeManager = new RecipeManagerImpl(persistence,validator);
         }
         return recipeManager;
     }

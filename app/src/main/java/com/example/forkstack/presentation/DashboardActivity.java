@@ -11,7 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
-import com.example.forkstack.business.services.RecipeManager;
+import com.example.forkstack.business.services.RecipeManagerImpl;
 import com.example.forkstack.models.Recipe;
 
 import java.util.ArrayList;
@@ -21,7 +21,7 @@ public class DashboardActivity extends AppCompatActivity {
 
     private static final String TEMP_USER_ID ="u1"; // temporary until login is implemented
 
-    private RecipeManager recipeManager;
+    private RecipeManagerImpl recipeManager;
     private RecipeAdapter adapter;
 
     private List<Recipe> currentRecipes = new ArrayList<>();

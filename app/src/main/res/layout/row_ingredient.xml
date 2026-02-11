@@ -20,7 +20,7 @@
         android:hint="Qty"
         android:inputType="numberDecimal" />
 
-    <EditText
+    <Spinner
         android:id="@+id/ing_unit"
         android:layout_width="0dp"
         android:layout_weight="1"

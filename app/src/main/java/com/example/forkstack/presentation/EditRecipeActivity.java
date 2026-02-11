@@ -13,18 +13,19 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
-import com.example.forkstack.business.services.RecipeManager;
+import com.example.forkstack.business.services.RecipeManagerImpl;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.TimedInstructionStep;
+import com.example.forkstack.models.Unit;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class EditRecipeActivity extends AppCompatActivity {
 
-    private RecipeManager recipeManager;
+    private RecipeManagerImpl recipeManager;
 
     private EditText nameInput;
     private EditText servingsInput;
@@ -58,7 +59,7 @@ public class EditRecipeActivity extends AppCompatActivity {
         if (userId == null) userId = "u1";
 
         recipeId = getIntent().getStringExtra("RECIPE_ID");
-        if (!recipeId.trim().isBlank()) {
+        if (recipeId == null || recipeId.trim().isBlank()) {
             Toast.makeText(this, "Invalid recipe", Toast.LENGTH_SHORT).show();
             finish();
             return;
@@ -81,7 +82,6 @@ public class EditRecipeActivity extends AppCompatActivity {
             ingredientContainer.removeAllViews();
             stepContainer.removeAllViews();
 
-            // Populate existing ingredients/steps inline
             for (Ingredient ing : recipe.getIngredients()) {
                 addIngredientRow(ing);
             }
@@ -89,7 +89,6 @@ public class EditRecipeActivity extends AppCompatActivity {
                 addStepRow(step);
             }
 
-            // If none exist, add one empty row to help the user
             if (ingredientContainer.getChildCount() == 0) addIngredientRow(null);
             if (stepContainer.getChildCount() == 0) addStepRow(null);
 
@@ -110,7 +109,7 @@ public class EditRecipeActivity extends AppCompatActivity {
         if (preset != null) {
             name.setText(preset.getName());
             qty.setText(String.valueOf(preset.getQuantity()));
-            unit.setText(preset.getUnit());
+            unit.setText(preset.getUnit().name());
         }
 
         del.setOnClickListener(v -> ingredientContainer.removeView(row));
@@ -125,10 +124,8 @@ public class EditRecipeActivity extends AppCompatActivity {
         ImageButton del = row.findViewById(R.id.btn_delete_step);
 
         if (preset != null) {
-            // Set description for all step types.
             desc.setText(preset.getDescription());
 
-            // Prefill seconds only if it's a TimedInstructionStep.
             if (preset instanceof TimedInstructionStep) {
                 int seconds = ((TimedInstructionStep) preset).getSeconds();
                 secondsInput.setText(String.valueOf(seconds));
@@ -159,11 +156,22 @@ public class EditRecipeActivity extends AppCompatActivity {
             if (u.isEmpty()) throw new IllegalArgumentException("Ingredient unit required");
 
             double q;
-            try { q = Double.parseDouble(qStr); }
-            catch (Exception e) { throw new IllegalArgumentException("Ingredient quantity must be a number"); }
+            try {
+                q = Double.parseDouble(qStr);
+            } catch (Exception e) {
+                throw new IllegalArgumentException("Ingredient quantity must be a number");
+            }
+
             if (q <= 0) throw new IllegalArgumentException("Ingredient quantity must be > 0");
 
-            result.add(new Ingredient(n, q, u));
+            Unit unitEnum;
+            try {
+                unitEnum = Unit.valueOf(u.toUpperCase());
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException("Invalid unit. Example: GRAM, CUP, LITER");
+            }
+
+            result.add(new Ingredient(n, q, unitEnum));
         }
 
         return result;
@@ -181,22 +189,20 @@ public class EditRecipeActivity extends AppCompatActivity {
             String d = desc.getText().toString().trim();
             String sStr = secondsInput.getText().toString().trim();
 
-            // Skip empty rows.
             if (d.isEmpty() && sStr.isEmpty()) continue;
 
-            // Description is required.
             if (d.isEmpty()) throw new IllegalArgumentException("Step description required");
 
             if (sStr.isEmpty()) {
                 result.add(new InstructionStep(d));
             } else {
-                // Parse seconds.
                 int s;
                 try {
                     s = Integer.parseInt(sStr);
                 } catch (NumberFormatException e) {
                     throw new IllegalArgumentException("Step seconds must be a number");
                 }
+
                 if (s < 0) throw new IllegalArgumentException("Step seconds must be >= 0");
 
                 result.add(new TimedInstructionStep(d, s));

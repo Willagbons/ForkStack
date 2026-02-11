@@ -13,7 +13,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
 
-import com.example.forkstack.business.services.RecipeManager;
+import com.example.forkstack.business.services.RecipeManagerImpl;
 import com.example.forkstack.models.Recipe;
 
 import java.util.ArrayList;
@@ -24,7 +24,7 @@ public class RecipeListActivity extends AppCompatActivity {
 
     private static final String TEMP_USER_ID ="u1"; // temporary till we implement login then String userId = User.getCurrentUserId();
 
-    private RecipeManager recipeManager;
+    private RecipeManagerImpl recipeManager;
     private ListView recipeListView;
     private Button addRecipeButton;
 

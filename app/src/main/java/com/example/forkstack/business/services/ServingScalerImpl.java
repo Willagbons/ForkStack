@@ -8,7 +8,7 @@ package com.example.forkstack.business.services;
  * or commit changes. This is to avoid any permanant unwanted changes, likwise with recipe methods
  * the serving sizes can later be changed.
  */
-public class ServingScaler {
+public class ServingScalerImpl implements ServingScaler {
 
     /**calculates the new serving count by applying a multiplier to a base serving count
      *

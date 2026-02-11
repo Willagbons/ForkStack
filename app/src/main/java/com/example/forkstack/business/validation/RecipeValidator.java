@@ -12,9 +12,10 @@ public class RecipeValidator {
 
 
 
-    public void validate(String userId, String name, int servings, List<Ingredient> ingredients, List<InstructionStep> steps){
+    public void validate(String userId, String name, String description, int servings, List<Ingredient> ingredients, List<InstructionStep> steps){
         validateUserId(userId);
         validateRecipeName(name);
+        validateRecipeDescription(description);
         validateServings(servings);
         validateIngredients(ingredients);
         validateSteps(steps);
@@ -48,6 +49,18 @@ public class RecipeValidator {
     }
 
     /**
+     * Validates that a recipe description is not null or blank.
+     *
+     * @param description to validate
+     * @throws ValidationException if the recipe description is invalid
+     */
+    private void validateRecipeDescription(String description) {
+        if (description == null || description.trim().isBlank()) {
+            throw new ValidationException("Recipe description required");
+        }
+    }
+
+    /**
      * Validates that the number of servings is greater than zero.
      * 
      * @param servings the servings value to validate
@@ -77,7 +90,7 @@ public class RecipeValidator {
             if (ing.getQuantity() <= 0) {
                 throw new ValidationException("Ingredient quantity must be greater than 0.");
             }
-            if (ing.getUnit() == null || ing.getUnit().isBlank()) {
+            if (ing.getUnit() == null) {
                 throw new ValidationException("Ingredient unit is required.");
             }
         }
