@@ -51,8 +51,6 @@ public class UserServiceImpl implements UserService {
 
         User user = repo.getUserByUsernameOrEmail(usernameOrEmail);
         // If the user doesn't exist, or their password is wrong, throw an exception.
-        // This also promotes security, the user does not know whether it was the email
-        // or password that was wrong.
         if (user == null || !user.getPassword().equals(password)) {
             throw new IllegalArgumentException("Invalid username/email or password.");
         }

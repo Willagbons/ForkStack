@@ -11,19 +11,13 @@ import com.example.forkstack.models.Ingredient;
 
 import java.util.List;
 
-/**
-* Manages business logic to Recipe entities
-*/
+
 public class RecipeManagerImpl implements RecipeManager {
 
     private final RecipePersistence recipePersistence;
     private final RecipeValidator recipeValidator;
 
-    /**
-     * Construct a RecipeManagerImpl with the persistence implementation.
-     * 
-     * @param recipePersistence - The persistence layer used to store and retrieve recipes.
-     */
+
     public RecipeManagerImpl(RecipePersistence recipePersistence, RecipeValidator recipeValidator) {
         this.recipePersistence = recipePersistence;
         this.recipeValidator = recipeValidator;
@@ -33,13 +27,7 @@ public class RecipeManagerImpl implements RecipeManager {
         return createRecipe(userId, name, description, servings, List.of(), List.of());
     }
 
-    /**
-    * Retrieves a single recipe by its ID for a given user.
-    *
-    * @param userId the owner of the recipe
-    * @param recipeId the recipe's unique id
-    * @return the recipe if found
-    */
+
     public Recipe getRecipeById(String userId, String recipeId) {
 
         if(userId == null || userId.trim().isBlank()){
@@ -59,12 +47,7 @@ public class RecipeManagerImpl implements RecipeManager {
     }
 
 
-    /**
-     * Retrieves all recipes for a given user.
-     * 
-     * @param userId  of user
-     * @return a list of recipes owned by the user
-     */
+
     public List<Recipe> getRecipesByUser(String userId) {
         if(userId == null || userId.trim().isBlank()){
             throw new IllegalArgumentException("UserId is invalid.");
@@ -73,14 +56,7 @@ public class RecipeManagerImpl implements RecipeManager {
         return recipePersistence.getRecipesByUser(userId);
     }
 
-    /**
-     * Creates and stores a new recipe for a given user. 
-     * 
-     * @param userId of the user creating the recipe
-     * @param name the name of the recipe
-     * @param servings the number of servings the recipe makes
-     * @return the newly created recipe
-     */
+
     public Recipe createRecipe(String userId, String name, String description, int servings,
                                List<com.example.forkstack.models.Ingredient> ingredients,
                                List<com.example.forkstack.models.InstructionStep> steps) {
@@ -93,13 +69,7 @@ public class RecipeManagerImpl implements RecipeManager {
         return recipePersistence.insertRecipe(recipe);
     }
 
-    /**
-     * Deletes a recipe belonging to a specific user.
-     * 
-     * @param userId of the user attempting the deletion
-     * @param recipeId of the recipe to delete
-     * @return true if the recipe was successfully deleted
-     */
+
     public boolean deleteRecipe(String userId, String recipeId) {
         if(userId == null || userId.trim().isBlank()){
             throw new IllegalArgumentException("UserId is invalid.");
@@ -116,15 +86,7 @@ public class RecipeManagerImpl implements RecipeManager {
         return true;
     }
 
-    /**
-     * Updates an existing recipe belonging to a specific user
-     * 
-     * @param userId of the user attempting the user attempting the update 
-     * @param recipeId of the recipe to update
-     * @param name   of recipe
-     * @param servings the updated number of servings
-     * @return the updated recipe
-     */
+
     public Recipe updateRecipe(String userId, String recipeId, String name, String description, int servings,
                                List<com.example.forkstack.models.Ingredient> ingredients,
                                List<com.example.forkstack.models.InstructionStep> steps) {
@@ -153,14 +115,7 @@ public class RecipeManagerImpl implements RecipeManager {
         return updateRecipe(userId, recipeId, name, description, servings, List.of(), List.of());
     }
 
-    /**
-     * Scales a recipe by a given multiplier.
-     *
-     * @param userId of the user attempting the scaling
-     * @param recipeId of the recipe to scale
-     * @param multiplier the amount to scale the recipe by
-     * @return the scaled recipe
-     */
+
     public Recipe previewScaledRecipe(String userId, String recipeId, double multiplier){
         // Validate
         if(userId == null || userId.trim().isBlank()){
