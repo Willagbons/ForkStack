@@ -19,7 +19,10 @@ import java.util.List;
 
 public class DashboardActivity extends AppCompatActivity {
 
-    private static final String TEMP_USER_ID ="u1"; // temporary until login is implemented
+    private String userId;
+
+    public static final String EXTRA_USER_ID = "USER_ID";
+    public static final String EXTRA_RECIPE_ID = "RECIPE_ID";
 
     private RecipeManagerImpl recipeManager;
     private RecipeAdapter adapter;
@@ -30,6 +33,14 @@ public class DashboardActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_dashboard);
+
+        // Get user id.
+        userId = getIntent().getStringExtra(EXTRA_USER_ID);
+        if (userId == null || userId.isBlank()) {
+            Toast.makeText(this, "No user logged in.", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
 
         recipeManager = AppServices.getRecipeManager(); // Get recipe manager.
 
@@ -42,8 +53,8 @@ public class DashboardActivity extends AppCompatActivity {
             @Override
             public void onOpenRecipe(Recipe recipe) {
                 Intent intent = new Intent(DashboardActivity.this, ViewRecipeActivity.class);
-                intent.putExtra("USER_ID", TEMP_USER_ID);
-                intent.putExtra("RECIPE_ID", recipe.getId());
+                intent.putExtra(EXTRA_USER_ID, userId);
+                intent.putExtra(EXTRA_RECIPE_ID, recipe.getId());
                 startActivity(intent);
             }
 
@@ -51,8 +62,8 @@ public class DashboardActivity extends AppCompatActivity {
             public void onEditRecipe(Recipe recipe) {
                 // Open edit recipe activity.
                 Intent intent = new Intent(DashboardActivity.this, EditRecipeActivity.class);
-                intent.putExtra("USER_ID", TEMP_USER_ID);
-                intent.putExtra("RECIPE_ID", recipe.getId());
+                intent.putExtra(EXTRA_USER_ID, userId);
+                intent.putExtra(EXTRA_RECIPE_ID, recipe.getId());
                 startActivity(intent);
             }
 
@@ -67,7 +78,7 @@ public class DashboardActivity extends AppCompatActivity {
         // Floating action button.
         findViewById(R.id.add_recipe_button).setOnClickListener(v -> {
             Intent intent = new Intent(this, AddRecipeActivity.class);
-            intent.putExtra("USER_ID", TEMP_USER_ID);
+            intent.putExtra(EXTRA_USER_ID, userId);
             startActivity(intent);
         });
 
@@ -88,7 +99,7 @@ public class DashboardActivity extends AppCompatActivity {
     // Refreshes the recipe list.
     private void refreshList() {
         try {
-            currentRecipes = recipeManager.getRecipesByUser(TEMP_USER_ID);
+            currentRecipes = recipeManager.getRecipesByUser(userId);
             adapter.clearRecipes(); // Clears RecyclerView.
             adapter.setRecipes(currentRecipes); // Updates RecyclerView.
         } catch (Exception e) {
@@ -106,7 +117,7 @@ public class DashboardActivity extends AppCompatActivity {
                 .setMessage("Delete \"" + recipe.getName() + "\"?")
                 .setPositiveButton("Delete", (dialog, which) -> {
                     try {
-                        recipeManager.deleteRecipe(TEMP_USER_ID, recipe.getId());
+                        recipeManager.deleteRecipe(userId, recipe.getId());
                         Toast.makeText(this, "Deleted", Toast.LENGTH_SHORT).show();
                         refreshList();
                     } catch (Exception e) {

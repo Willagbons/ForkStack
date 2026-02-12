@@ -13,7 +13,7 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
 
         // Send the user straight to the register screen.
-        Intent intent = new Intent(this, DashboardActivity.class);
+        Intent intent = new Intent(this, RegisterActivity.class);
 
         startActivity(intent);
         finish();

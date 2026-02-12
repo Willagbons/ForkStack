@@ -55,10 +55,14 @@ public class EditRecipeActivity extends AppCompatActivity {
         btnAddIngredient = findViewById(R.id.btn_add_ingredient);
         btnAddStep = findViewById(R.id.btn_add_step);
 
-        userId = getIntent().getStringExtra("USER_ID");
-        if (userId == null) userId = "u1";
+        userId = getIntent().getStringExtra(DashboardActivity.EXTRA_USER_ID);
+        if (userId == null || userId.trim().isBlank()) {
+            Toast.makeText(this, "Missing user session. Please log in again.", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
 
-        recipeId = getIntent().getStringExtra("RECIPE_ID");
+        recipeId = getIntent().getStringExtra(DashboardActivity.EXTRA_RECIPE_ID);
         if (recipeId == null || recipeId.trim().isBlank()) {
             Toast.makeText(this, "Invalid recipe", Toast.LENGTH_SHORT).show();
             finish();

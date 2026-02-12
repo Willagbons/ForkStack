@@ -32,6 +32,8 @@ public class ViewRecipeActivity extends AppCompatActivity {
     private LinearLayout stepsList;
 
     private String userId;
+    private String recipeId;
+    private TextView totalTime;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,21 +50,32 @@ public class ViewRecipeActivity extends AppCompatActivity {
         ingredientsList = findViewById(R.id.ingredient_list);
         stepsList = findViewById(R.id.steps_list);
         editRecipeButton = findViewById(R.id.edit_recipe_button);
+        totalTime = findViewById(R.id.recipe_total_time);
 
         recipeManager = AppServices.getRecipeManager();
 
         // Get IDs from intent.
-        userId = getIntent().getStringExtra("USER_ID");
-        if (userId == null) userId = "u1";
+        userId = getIntent().getStringExtra(DashboardActivity.EXTRA_USER_ID);
+        if (userId == null || userId.isBlank()) {
+            Toast.makeText(this, "Missing user session. Please log in again.", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
 
         String recipeId;
-        recipeId = getIntent().getStringExtra("RECIPE_ID");
-        if (!recipeId.trim().isBlank()) {
-            loadRecipe(recipeId);
+        recipeId = getIntent().getStringExtra(DashboardActivity.EXTRA_RECIPE_ID);
+        if (recipeId == null || recipeId.isBlank()) {
+            Toast.makeText(this, "Invalid recipe.", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
         }
+
+        loadRecipe(recipeId);
 
         editRecipeButton.setOnClickListener(v -> {
             Intent intent = new Intent(this, EditRecipeActivity.class);
+            intent.putExtra(DashboardActivity.EXTRA_USER_ID, userId);
+            intent.putExtra(DashboardActivity.EXTRA_RECIPE_ID, recipeId);
             startActivity(intent);
         });
     }
@@ -109,5 +122,9 @@ public class ViewRecipeActivity extends AppCompatActivity {
             tv.setPadding(0, 8, 0, 8);
             stepsList.addView(tv);
         }
+
+        //total cook time.
+        int totalMinutes = recipe.getTotalCookMinutes();
+        totalTime.setText("Total cook time: " + totalMinutes + " min");
     }
 }

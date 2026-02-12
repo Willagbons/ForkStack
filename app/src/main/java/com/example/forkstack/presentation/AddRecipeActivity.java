@@ -57,8 +57,12 @@ public class AddRecipeActivity extends AppCompatActivity {
         btnAddIngredient = findViewById(R.id.btn_add_ingredient);
         btnAddStep = findViewById(R.id.btn_add_step);
 
-        userId = getIntent().getStringExtra("USER_ID");
-        if (userId == null) userId = "u1";
+        userId = getIntent().getStringExtra(DashboardActivity.EXTRA_USER_ID);
+        if (userId == null || userId.trim().isBlank()) {
+            Toast.makeText(this, "Missing user session. Please log in again.", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
 
         btnAddIngredient.setOnClickListener(v -> addIngredientRow(null));
         btnAddStep.setOnClickListener(v -> addStepRow(null));

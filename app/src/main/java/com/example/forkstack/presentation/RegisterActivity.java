@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.forkstack.R;
 import com.example.forkstack.business.services.UserServiceImpl;
 import com.example.forkstack.business.validation.UserValidator;
+import com.example.forkstack.models.User;
 import com.example.forkstack.models.dtos.LoginRequest;
 import com.example.forkstack.models.dtos.RegisterRequest;
 import com.example.forkstack.persistence.fake.UserPersistenceStub;
@@ -89,9 +90,11 @@ public class RegisterActivity extends AppCompatActivity {
 
             try {
                 // Login if successful.
-                userService.login(req);
+                User loggedIn = userService.login(req);
 
                 Intent intent = new Intent(this, DashboardActivity.class);
+                //Store userId under the key USER_ID
+                intent.putExtra(DashboardActivity.EXTRA_USER_ID,loggedIn.getId());
                 startActivity(intent);
                 finish();
             } catch (Exception e) {

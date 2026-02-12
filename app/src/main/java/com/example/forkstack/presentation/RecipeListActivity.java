@@ -22,7 +22,7 @@ import java.util.List;
 
 public class RecipeListActivity extends AppCompatActivity {
 
-    private static final String TEMP_USER_ID ="u1"; // temporary till we implement login then String userId = User.getCurrentUserId();
+    private  String userId;
 
     private RecipeManagerImpl recipeManager;
     private ListView recipeListView;
@@ -46,7 +46,7 @@ public class RecipeListActivity extends AppCompatActivity {
          // add
         addRecipeButton.setOnClickListener(v -> {
             Intent intent = new Intent(this, AddRecipeActivity.class);
-            intent.putExtra("USER_ID", TEMP_USER_ID);
+            intent.putExtra("USER_ID", userId);
             startActivity(intent);
         });
 
@@ -54,7 +54,7 @@ public class RecipeListActivity extends AppCompatActivity {
         recipeListView.setOnItemClickListener((parent, view, position, id) -> {
             Recipe selected = currentRecipes.get(position);
             Intent intent = new Intent(this, EditRecipeActivity.class);
-            intent.putExtra("USER_ID", TEMP_USER_ID);
+            intent.putExtra("USER_ID", userId);
             intent.putExtra("RECIPE_ID", selected.getId());
             startActivity(intent);
         });
@@ -74,7 +74,7 @@ public class RecipeListActivity extends AppCompatActivity {
 
     private void refreshList() {
         try {
-            currentRecipes = recipeManager.getRecipesByUser(TEMP_USER_ID);
+            currentRecipes = recipeManager.getRecipesByUser(userId);
 
             List<String> display = new ArrayList<>();
             for (Recipe r : currentRecipes) {
@@ -97,7 +97,7 @@ public class RecipeListActivity extends AppCompatActivity {
                 .setMessage("Delete \"" + recipe.getName() + "\"?")
                 .setPositiveButton("Delete", (dialog, which) -> {
                     try {
-                        recipeManager.deleteRecipe(TEMP_USER_ID, recipe.getId());
+                        recipeManager.deleteRecipe(userId, recipe.getId());
                         Toast.makeText(this, "Deleted", Toast.LENGTH_SHORT).show();
                         refreshList();
                     } catch (Exception e) {
