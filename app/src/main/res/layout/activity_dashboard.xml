@@ -18,12 +18,16 @@
                 android:layout_width="64dp"
                 android:layout_height="64dp"
                 android:src="@drawable/forkstack_logo"/>
-            <SearchView
-                android:layout_width="0dp"
+            <Space
+                android:layout_width="wrap_content"
                 android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:iconifiedByDefault="false"
-                android:queryHint="Search Recipes..."/>
+                android:layout_weight="1"/>
+<!--            <SearchView-->
+<!--                android:layout_width="0dp"-->
+<!--                android:layout_height="match_parent"-->
+<!--                android:layout_weight="1"-->
+<!--                android:iconifiedByDefault="false"-->
+<!--                android:queryHint="Search Recipes..."/>-->
             <ImageButton
                 android:id="@+id/account_button"
                 android:layout_width="64dp"

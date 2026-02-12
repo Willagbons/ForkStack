@@ -3,10 +3,12 @@ package com.example.forkstack.presentation;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
+import android.widget.Spinner;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -107,13 +109,23 @@ public class EditRecipeActivity extends AppCompatActivity {
 
         EditText name = row.findViewById(R.id.ing_name);
         EditText qty = row.findViewById(R.id.ing_qty);
-        EditText unit = row.findViewById(R.id.ing_unit);
+        Spinner unit = row.findViewById(R.id.ing_unit);
         ImageButton del = row.findViewById(R.id.btn_delete_ing);
+
+        ArrayAdapter<Unit> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                Unit.values()
+        );
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        unit.setAdapter(adapter);
 
         if (preset != null) {
             name.setText(preset.getName());
             qty.setText(String.valueOf(preset.getQuantity()));
-            unit.setText(preset.getUnit().name());
+
+            int pos = adapter.getPosition(preset.getUnit());
+            unit.setSelection(pos);
         }
 
         del.setOnClickListener(v -> ingredientContainer.removeView(row));

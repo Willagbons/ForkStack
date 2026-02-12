@@ -16,17 +16,24 @@ import com.example.forkstack.persistence.fake.UserPersistenceStub;
 public class AppServices {
 
     private static UserServiceImpl userService;
+    private static UserPersistence userPersistence;
     private static RecipeManagerImpl recipeManager;
 
     public static UserServiceImpl getUserService() {
         if (userService == null) {
-            UserPersistence persistence = new UserPersistenceStub();
+            userPersistence = getUserPersistence();
             UserValidator validator = new UserValidator();
-            userService = new UserServiceImpl(persistence, validator);
+            userService = new UserServiceImpl(userPersistence, validator);
 
         }
         return userService;
     }
+
+    public static UserPersistence getUserPersistence() {
+        if (userPersistence == null) return new UserPersistenceStub();
+        return userPersistence;
+    }
+
     public static RecipeManagerImpl getRecipeManager() {
         if (recipeManager == null) {
             RecipePersistence persistence = new RecipePersistenceStub();

@@ -2,6 +2,8 @@ package com.example.forkstack.presentation;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -40,8 +42,6 @@ public class ViewRecipeActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_view_recipe);
 
-        Button editRecipeButton;
-
         // Get UI elements.
         recipeImage = findViewById(R.id.recipe_image);
         title = findViewById(R.id.recipe_title);
@@ -49,7 +49,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
         servings = findViewById(R.id.recipe_servings_input);
         ingredientsList = findViewById(R.id.ingredient_list);
         stepsList = findViewById(R.id.steps_list);
-        editRecipeButton = findViewById(R.id.edit_recipe_button);
+        Button editRecipeButton = findViewById(R.id.edit_recipe_button);
         totalTime = findViewById(R.id.recipe_total_time);
 
         recipeManager = AppServices.getRecipeManager();
@@ -94,7 +94,35 @@ public class ViewRecipeActivity extends AppCompatActivity {
         title.setText(recipe.getName());
         description.setText(recipe.getDescription());
         servings.setText(String.valueOf(recipe.getServings()));
-        servings.setEnabled(false);
+
+        servings.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void afterTextChanged(Editable editable) {
+                String text = editable.toString().trim();
+                if (text.isEmpty()) return;
+
+                try {
+                    double newServings = Double.parseDouble(text);
+                    Recipe original = recipeManager.getRecipeById(userId, recipeId);
+                    double multiplier = newServings / original.getServings();
+
+                    Recipe scaled = recipeManager.previewScaledRecipe(userId, recipeId, multiplier);
+                    updateRecipeView(scaled);
+                } catch (NumberFormatException e) {
+                    Toast.makeText(ViewRecipeActivity.this, "Invalid number", Toast.LENGTH_SHORT).show();
+                } catch (Exception e) {
+                    Toast.makeText(ViewRecipeActivity.this, e.getMessage(), Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+        });
 
         // Ingredient list.
         ingredientsList.removeAllViews();
@@ -124,6 +152,22 @@ public class ViewRecipeActivity extends AppCompatActivity {
         }
 
         //total cook time.
+        int totalMinutes = recipe.getTotalCookMinutes();
+        totalTime.setText("Total cook time: " + totalMinutes + " min");
+    }
+
+    private void updateRecipeView(Recipe recipe) {
+        // clear and repopulate ingredients
+        ingredientsList.removeAllViews();
+        for (Ingredient ing : recipe.getIngredients()) {
+            TextView tv = new TextView(this);
+            tv.setText(ing.getQuantity() + " " + ing.getUnit() + " " + ing.getName());
+            tv.setTextSize(16);
+            tv.setPadding(0, 8, 0, 8);
+            ingredientsList.addView(tv);
+        }
+
+        // steps stay same, but total time might change if steps are timed
         int totalMinutes = recipe.getTotalCookMinutes();
         totalTime.setText("Total cook time: " + totalMinutes + " min");
     }

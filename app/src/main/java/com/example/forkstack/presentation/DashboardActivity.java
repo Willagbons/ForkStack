@@ -13,6 +13,8 @@ import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
 import com.example.forkstack.business.services.RecipeManagerImpl;
 import com.example.forkstack.models.Recipe;
+import com.example.forkstack.models.User;
+import com.example.forkstack.persistence.UserPersistence;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -130,20 +132,32 @@ public class DashboardActivity extends AppCompatActivity {
 
     // Prompts the user for the confirmation of logging out.
     private void confirmLogout() {
+        UserPersistence userPersistence = AppServices.getUserPersistence();
+        User user = userPersistence.getUserById(userId);
+
+        if (user == null) {
+            Toast.makeText(this, "User not found", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         new AlertDialog.Builder(this)
                 .setTitle("Logout?")
                 .setMessage("Are you sure you want to logout of your account?")
                 .setPositiveButton("Logout", (dialog, which) -> {
                     try {
-//                        user.setLoggedIn(false);
+                        user.setIsLoggedIn(false);
+                        userPersistence.updateUser(user);
+
                         Toast.makeText(this, "Logged out", Toast.LENGTH_SHORT).show();
                         Intent intent = new Intent(this, RegisterActivity.class);
+                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                         startActivity(intent);
                         finish();
                     } catch (Exception e) {
-                        throw new RuntimeException("Could not logout. " + e);
+                        Toast.makeText(this, "Could not logout: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                     }
-                }).setNegativeButton("Cancel", null)
+                })
+                .setNegativeButton("Cancel", null)
                 .show();
     }
 }
