@@ -18,6 +18,12 @@ import com.example.forkstack.persistence.UserPersistence;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+/**
+ * Unit tests for {@link UserServiceImpl}.
+ *
+ * These tests verify that the UserServiceImpl correctly handles
+ * user registration, login, logout, and validation logic.
+ */
 
 public class UserServiceTest {
     private UserServiceImpl service;

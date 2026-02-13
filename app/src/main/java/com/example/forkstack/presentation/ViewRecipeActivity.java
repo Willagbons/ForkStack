@@ -62,7 +62,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
             return;
         }
 
-        String recipeId;
+
         recipeId = getIntent().getStringExtra(DashboardActivity.EXTRA_RECIPE_ID);
         if (recipeId == null || recipeId.isBlank()) {
             Toast.makeText(this, "Invalid recipe.", Toast.LENGTH_SHORT).show();

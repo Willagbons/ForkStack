@@ -14,32 +14,39 @@ import com.example.forkstack.persistence.fake.UserPersistenceStub;
  * Keeps a single RecipePersistenceStub instance shared across activities.
  */
 public class AppServices {
-
     private static UserServiceImpl userService;
     private static UserPersistence userPersistence;
     private static RecipeManagerImpl recipeManager;
+    private static RecipePersistence recipePersistence;
+
+    public static UserPersistence getUserPersistence() {
+        if (userPersistence == null) {
+            userPersistence = new UserPersistenceStub();
+        }
+        return userPersistence;
+    }
 
     public static UserServiceImpl getUserService() {
         if (userService == null) {
-            userPersistence = getUserPersistence();
-            UserValidator validator = new UserValidator();
-            userService = new UserServiceImpl(userPersistence, validator);
-
+            userService = new UserServiceImpl(getUserPersistence(), new UserValidator());
         }
         return userService;
     }
 
-    public static UserPersistence getUserPersistence() {
-        if (userPersistence == null) return new UserPersistenceStub();
-        return userPersistence;
+    public static RecipePersistence getRecipePersistence() {
+        if (recipePersistence == null) {
+            recipePersistence = new RecipePersistenceStub();
+        }
+        return recipePersistence;
     }
 
     public static RecipeManagerImpl getRecipeManager() {
         if (recipeManager == null) {
-            RecipePersistence persistence = new RecipePersistenceStub();
-            RecipeValidator recipeValidator = new RecipeValidator();
-            UserValidator userValidator = new UserValidator();
-            recipeManager = new RecipeManagerImpl(persistence, recipeValidator, userValidator);
+            recipeManager = new RecipeManagerImpl(
+                    getRecipePersistence(),
+                    new RecipeValidator(),
+                    new UserValidator()
+            );
         }
         return recipeManager;
     }

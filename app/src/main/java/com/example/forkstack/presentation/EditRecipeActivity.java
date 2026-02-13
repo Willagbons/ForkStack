@@ -31,6 +31,7 @@ public class EditRecipeActivity extends AppCompatActivity {
 
     private EditText nameInput;
     private EditText servingsInput;
+    private EditText descriptionInput;
     private Button saveButton;
 
     private LinearLayout ingredientContainer;
@@ -47,7 +48,7 @@ public class EditRecipeActivity extends AppCompatActivity {
         setContentView(R.layout.activity_edit_recipe);
 
         recipeManager = AppServices.getRecipeManager();
-
+        descriptionInput = findViewById(R.id.input_description);
         nameInput = findViewById(R.id.input_recipe_name);
         servingsInput = findViewById(R.id.input_servings);
         saveButton = findViewById(R.id.btn_save_changes);
@@ -84,6 +85,7 @@ public class EditRecipeActivity extends AppCompatActivity {
 
             nameInput.setText(recipe.getName());
             servingsInput.setText(String.valueOf(recipe.getServings()));
+            descriptionInput.setText(recipe.getDescription());
 
             ingredientContainer.removeAllViews();
             stepContainer.removeAllViews();
@@ -225,9 +227,9 @@ public class EditRecipeActivity extends AppCompatActivity {
         String description = ((EditText) findViewById(R.id.input_description)).getText().toString();
         String servingsStr = servingsInput.getText().toString();
 
-        int servings;
+        double servings;
         try {
-            servings = Integer.parseInt(servingsStr.trim());
+            servings = Double.parseDouble(servingsStr.trim());
         } catch (Exception e) {
             servingsInput.setError("Enter a number");
             return;
@@ -241,7 +243,7 @@ public class EditRecipeActivity extends AppCompatActivity {
 
             Toast.makeText(this, "Updated!", Toast.LENGTH_SHORT).show();
             finish();
-        } catch (IllegalArgumentException e) {
+        } catch (Exception e) {
             Toast.makeText(this, e.getMessage(), Toast.LENGTH_SHORT).show();
         }
     }

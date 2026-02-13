@@ -10,6 +10,13 @@ import com.example.forkstack.models.Timestamps;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
+/**
+ * Unit tests for {@link Timestamps}.
+ *
+ * These tests verify that the Timestamps class correctly initializes
+ * and updates created, updated, and last viewed timestamps
+ * throughout a recipe's life.
+ */
 
 public class TimestampsTest {
     @Test

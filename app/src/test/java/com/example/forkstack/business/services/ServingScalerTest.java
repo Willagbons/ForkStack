@@ -3,6 +3,12 @@ package com.example.forkstack.business.services;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
+/**
+ * Unit tests for {@link ServingScaler}.
+ *
+ * These tests verify that the ServingScaler correctly scales
+ * serving counts and ingredient amounts.
+ */
 
 public class ServingScalerTest {
 
