@@ -7,24 +7,24 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.example.forkstack.application.AppServices;
 import com.example.forkstack.business.validation.UserValidator;
 import com.example.forkstack.business.validation.ValidationException;
 import com.example.forkstack.models.User;
 import com.example.forkstack.models.dtos.LoginRequest;
 import com.example.forkstack.models.dtos.RegisterRequest;
-import com.example.forkstack.persistence.fake.UserPersistenceStub;
+import com.example.forkstack.persistence.UserPersistence;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class UserServiceImplTest {
-    private UserPersistenceStub repo;
     private UserServiceImpl service;
     private UserValidator validator;
 
     @BeforeEach
     public void setup() {
-        repo = new UserPersistenceStub();
+        UserPersistence repo = AppServices.getUserPersistence();
         validator = new UserValidator();
         service = new UserServiceImpl(repo, validator);
     }
@@ -41,6 +41,21 @@ public class UserServiceImplTest {
         assertEquals("username", created.getUsername());
         assertEquals("example@email.com", created.getEmail());
         assertEquals("password", created.getPassword());
+    }
+
+    @Test
+    public void register_failsOnNullUsername() {
+        assertThrows(ValidationException.class, () -> validator.validateRegister(null, "email@example.com", "password"));
+    }
+
+    @Test
+    public void register_failsOnNullEmail() {
+        assertThrows(ValidationException.class, () -> validator.validateRegister("username", null, "password"));
+    }
+
+    @Test
+    public void register_failsOnNullPassword() {
+        assertThrows(ValidationException.class, () -> validator.validateRegister("username", "example@email.com", null));
     }
 
     @Test
@@ -76,6 +91,14 @@ public class UserServiceImplTest {
     @Test
     public void register_failsOnLongPassword() {
         assertThrows(ValidationException.class, () -> validator.validateRegister("username", "example@email.com", "p".repeat(51)));
+    }
+
+    @Test
+    public void register_failsOnDuplicateUsernameOrEmail() {
+        RegisterRequest req = new RegisterRequest("username", "example@email.com", "password");
+        service.register(req);
+
+        assertThrows(IllegalArgumentException.class, () -> service.register(req));
     }
 
     @Test
@@ -134,6 +157,11 @@ public class UserServiceImplTest {
         User loggedIn = service.login(loginRequest);
 
         assertTrue(loggedIn.getIsLoggedIn());
+    }
+
+    @Test
+    public void logout_failsIfUserDoesNotExist() {
+        assertThrows(IllegalArgumentException.class, () -> service.logout("0"));
     }
 
     @Test

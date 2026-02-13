@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
 
-public class TimeStampTest {
+public class TimestampsTest {
     @Test
     void constructorSetsCreatedAndUpdatedAt(){
         Timestamps timestamps = new Timestamps();
