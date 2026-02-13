@@ -152,7 +152,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
         }
 
         //total cook time.
-        int totalMinutes = recipe.getTotalCookMinutes();
+        int totalMinutes = recipeManager.getTotalCookMinutes(recipe);
         totalTime.setText("Total cook time: " + totalMinutes + " min");
     }
 
@@ -168,7 +168,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
         }
 
         // steps stay same, but total time might change if steps are timed
-        int totalMinutes = recipe.getTotalCookMinutes();
+        int totalMinutes = recipeManager.getTotalCookMinutes(recipe);
         totalTime.setText("Total cook time: " + totalMinutes + " min");
     }
 }

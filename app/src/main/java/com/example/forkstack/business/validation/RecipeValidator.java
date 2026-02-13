@@ -1,18 +1,19 @@
 package com.example.forkstack.business.validation;
 
-import com.example.forkstack.R;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
-import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.TimedInstructionStep;
 
 import java.util.List;
 
 public class RecipeValidator {
+    public void validateRecipeId(String id) {
+        if (id == null || id.isBlank()) {
+            throw new ValidationException("Invalid recipeId.");
+        }
+    }
 
-
-
-    public void validate(String userId, String name, String description, int servings, List<Ingredient> ingredients, List<InstructionStep> steps){
+    public void validate(String userId, String name, String description, double servings, List<Ingredient> ingredients, List<InstructionStep> steps){
         validateUserId(userId);
         validateRecipeName(name);
         validateRecipeDescription(description);
@@ -20,9 +21,6 @@ public class RecipeValidator {
         validateIngredients(ingredients);
         validateSteps(steps);
     }
-
-
-
 
      /**
      * Validates that a userId is not null or blank.
@@ -66,7 +64,7 @@ public class RecipeValidator {
      * @param servings the servings value to validate
      * @throws ValidationException if servings is less than or equal to zero
      */
-    private void validateServings(int servings) {
+    private void validateServings(double servings) {
         if (servings <= 0) {
             throw new ValidationException("Servings must be > 0");
         }

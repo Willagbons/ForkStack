@@ -8,42 +8,24 @@ import java.util.List;
 import java.util.UUID;
 
 public class Recipe {
-    private String id;
+    private final String id;
     private final String userId;
     private String name;
     private String description;
     private int imageResourceId; // Recipe image.
-    private int servings;
+    private double servings;
 
     private final Timestamps timestamps = new Timestamps();
 
     private List<Ingredient> ingredients = new ArrayList<>();
     private List<InstructionStep> steps = new ArrayList<>();
 
-    public Recipe(String userId, String name, String description, int servings){
+    public Recipe(String userId, String name, String description, double servings){
         this.id = String.valueOf(UUID.randomUUID());
         this.userId = userId;
         this.name = name;
         this.description = description;
         this.servings = servings;
-    }
-
-    public Recipe duplicate() {
-        Recipe clonedRecipe = new Recipe(this.userId, this.name, this.description, this.servings);
-        clonedRecipe.ingredients = new ArrayList<>(this.ingredients);
-        clonedRecipe.steps = new ArrayList<>(this.steps);
-        return clonedRecipe;
-    }
-
-    public int getTotalCookMinutes() {
-        int total = 0;
-        for (InstructionStep s : steps) {
-            if (s instanceof TimedInstructionStep) {
-                int minutes = ((TimedInstructionStep) s).getSeconds() / 60;
-                total += minutes;
-            }
-        }
-        return total;
     }
 
     // Getters
@@ -63,7 +45,7 @@ public class Recipe {
 
     public int getImageResourceId() { return this.imageResourceId; }
 
-    public int getServings() {
+    public double getServings() {
         return this.servings;
     }
 
@@ -86,9 +68,7 @@ public class Recipe {
 
     public void setDescription(String description) { this.description = description; }
 
-    public void setImageResourceId(int imageResourceId) { this.imageResourceId = imageResourceId; }
-
-    public void setServings(int servings) {
+    public void setServings(double servings) {
         if (servings < 0) throw new IllegalArgumentException("Servings must be non-negative");
         this.servings = servings;
     }
@@ -99,11 +79,5 @@ public class Recipe {
 
     public void setSteps(List<InstructionStep> steps) {
         this.steps = steps;
-    }
-
-    @NonNull
-    @Override
-    public String toString() {
-        return this.id + ": " + this.name + " - " + this.description;
     }
 }

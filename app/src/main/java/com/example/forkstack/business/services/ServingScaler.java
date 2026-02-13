@@ -8,7 +8,7 @@ public class ServingScaler {
      * @return scaled serving rounded to the nearest integer.
      * @throws IllegalArgumentException if multiplier is less than or equal to zero.
      */
-    public static int scaleServings(int baseServings, double multiplier) {
+    public static int scaleServings(double baseServings, double multiplier) {
         if (multiplier <= 0) {
             throw new IllegalArgumentException("Multipliers must be positive.");
         }
@@ -27,10 +27,10 @@ public class ServingScaler {
      * @return the scaled ingredient amount.
      * @throws IllegalArgumentException if any serving value is less than or equal to zero.
      */
-    public static double scaleAmount(double baseAmount, int baseServings, int targetServings) {
+    public static double scaleAmount(double baseAmount, double baseServings, double targetServings) {
         if (baseServings <= 0 || targetServings <= 0) {
             throw new IllegalArgumentException("Servings must be positive.");
         }
-        return baseAmount * ((double) targetServings / baseServings);
+        return baseAmount * targetServings / baseServings;
     }
 }

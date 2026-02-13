@@ -1,6 +1,8 @@
 package com.example.forkstack.business.services;
 
+import com.example.forkstack.business.validation.RecipeNotFoundException;
 import com.example.forkstack.business.validation.RecipeValidator;
+import com.example.forkstack.business.validation.UserValidator;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.persistence.RecipePersistence;
 import com.example.forkstack.persistence.fake.RecipePersistenceStub;
@@ -23,8 +25,9 @@ public class RecipeManagerTest {
 
     private RecipeManagerImpl makeManager() {
         RecipePersistence persistence = new RecipePersistenceStub();
-        RecipeValidator validator = new RecipeValidator();
-        return new RecipeManagerImpl(persistence, validator);
+        RecipeValidator recipeValidator = new RecipeValidator();
+        UserValidator userValidator = new UserValidator();
+        return new RecipeManagerImpl(persistence, recipeValidator, userValidator);
     }
 
     // Read tests
@@ -108,13 +111,13 @@ public class RecipeManagerTest {
     @Test
     void deleteRecipeRejectsNonPositiveId() {
         RecipeManagerImpl manager = makeManager();
-        assertThrows(IllegalArgumentException.class, () -> manager.deleteRecipe("u1", ""));
+        assertThrows(ValidationException.class, () -> manager.deleteRecipe("u1", ""));
     }
 
     @Test
     void deleteRecipeThrowsIfNotFound() {
         RecipeManagerImpl manager = makeManager();
-        assertThrows(Resources.NotFoundException.class, () -> manager.deleteRecipe("u1", "9876"));
+        assertThrows(RecipeNotFoundException.class, () -> manager.deleteRecipe("u1", "9876"));
     }
 
     @Test
@@ -146,7 +149,7 @@ public class RecipeManagerTest {
 
         Recipe created = manager.createRecipe("u1", "Ratatouille", "Description", 2);
 
-        assertThrows(Resources.NotFoundException.class,
+        assertThrows(RecipeNotFoundException.class,
                 () -> manager.updateRecipe("u2", created.getId(), "Hack", "Description",  1));
     }
 }

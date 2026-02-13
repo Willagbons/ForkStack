@@ -37,8 +37,9 @@ public class AppServices {
     public static RecipeManagerImpl getRecipeManager() {
         if (recipeManager == null) {
             RecipePersistence persistence = new RecipePersistenceStub();
-            RecipeValidator validator = new RecipeValidator();
-            recipeManager = new RecipeManagerImpl(persistence, validator);
+            RecipeValidator recipeValidator = new RecipeValidator();
+            UserValidator userValidator = new UserValidator();
+            recipeManager = new RecipeManagerImpl(persistence, recipeValidator, userValidator);
         }
         return recipeManager;
     }

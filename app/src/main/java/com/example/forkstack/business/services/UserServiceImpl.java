@@ -1,11 +1,11 @@
 package com.example.forkstack.business.services;
 
+import com.example.forkstack.business.validation.UserNotFoundException;
 import com.example.forkstack.business.validation.UserValidator;
 import com.example.forkstack.models.User;
 import com.example.forkstack.models.dtos.LoginRequest;
 import com.example.forkstack.models.dtos.RegisterRequest;
 import com.example.forkstack.persistence.UserPersistence;
-import com.example.forkstack.persistence.fake.UserPersistenceStub;
 
 public class UserServiceImpl implements UserService {
     private final UserPersistence repo;
@@ -52,7 +52,7 @@ public class UserServiceImpl implements UserService {
         User user = repo.getUserByUsernameOrEmail(usernameOrEmail);
         // If the user doesn't exist, or their password is wrong, throw an exception.
         if (user == null || !user.getPassword().equals(password)) {
-            throw new IllegalArgumentException("Invalid username/email or password.");
+            throw new UserNotFoundException("User not found.");
         }
 
         // Update user status and save.
@@ -65,7 +65,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public User logout(String id) {
         User user = repo.getUserById(id);
-        if (user == null) throw new IllegalArgumentException("User not found.");
+        if (user == null) throw new UserNotFoundException("User not found.");
 
         // Update user status and save.
         user.setIsLoggedIn(false);

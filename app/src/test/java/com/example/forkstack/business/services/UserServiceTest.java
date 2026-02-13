@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.example.forkstack.application.AppServices;
+import com.example.forkstack.business.validation.UserNotFoundException;
 import com.example.forkstack.business.validation.UserValidator;
 import com.example.forkstack.business.validation.ValidationException;
 import com.example.forkstack.models.User;
@@ -18,7 +19,7 @@ import com.example.forkstack.persistence.UserPersistence;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-public class UserServiceImplTest {
+public class UserServiceTest {
     private UserServiceImpl service;
     private UserValidator validator;
 
@@ -114,7 +115,7 @@ public class UserServiceImplTest {
     @Test
     public void login_ChecksUserExists() {
         LoginRequest req = new LoginRequest("user2", "password");
-        assertThrows(IllegalArgumentException.class, () -> service.login(req));
+        assertThrows(UserNotFoundException.class, () -> service.login(req));
     }
 
     @Test
@@ -145,7 +146,7 @@ public class UserServiceImplTest {
         service.register(registerRequest);
 
         LoginRequest loginRequest = new LoginRequest("example@email.com", "password1");
-        assertThrows(IllegalArgumentException.class, () -> service.login(loginRequest));
+        assertThrows(UserNotFoundException.class, () -> service.login(loginRequest));
     }
 
     @Test
@@ -161,7 +162,7 @@ public class UserServiceImplTest {
 
     @Test
     public void logout_failsIfUserDoesNotExist() {
-        assertThrows(IllegalArgumentException.class, () -> service.logout("0"));
+        assertThrows(UserNotFoundException.class, () -> service.logout("0"));
     }
 
     @Test

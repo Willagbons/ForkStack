@@ -1,6 +1,10 @@
 package com.example.forkstack.business.validation;
 
 public class UserValidator {
+    public void validateUserId(String id) {
+        if (id == null || id.isBlank()) throw new ValidationException("Invalid userId.");
+    }
+
     public void validateRegister(String username, String email, String password) {
         validateUsername(username);
         validateEmail(email);
