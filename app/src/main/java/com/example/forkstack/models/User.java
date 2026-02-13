@@ -4,12 +4,12 @@ import java.util.Random;
 import java.util.UUID;
 
 public class User {
-    private String id;
+    private final String id;
     // Username set by the user.
     // Unique to all users.
-    private String username;
-    private String email;
-    private String password;
+    private final String username;
+    private final String email;
+    private final String password;
     private boolean isLoggedIn;
 
     public User(String username, String email, String password) {

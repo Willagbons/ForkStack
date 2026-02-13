@@ -34,13 +34,13 @@ public class RecipeManagerTest {
     @Test
     void getRecipesByUserRejectsNullUserId() {
         RecipeManagerImpl manager = makeManager();
-        assertThrows(IllegalArgumentException.class, () -> manager.getRecipesByUser(null));
+        assertThrows(ValidationException.class, () -> manager.getRecipesByUser(null));
     }
 
     @Test
     void getRecipesByUserRejectsBlankUserId() {
         RecipeManagerImpl manager = makeManager();
-        assertThrows(IllegalArgumentException.class, () -> manager.getRecipesByUser("  "));
+        assertThrows(ValidationException.class, () -> manager.getRecipesByUser("  "));
     }
 
     // Create tests
