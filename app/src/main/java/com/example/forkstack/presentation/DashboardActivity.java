@@ -11,17 +11,22 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
-import com.example.forkstack.business.services.RecipeManager;
+import com.example.forkstack.business.services.RecipeManagerImpl;
 import com.example.forkstack.models.Recipe;
+import com.example.forkstack.models.User;
+import com.example.forkstack.persistence.UserPersistence;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class DashboardActivity extends AppCompatActivity {
 
-    private static final String TEMP_USER_ID ="u1"; // temporary until login is implemented
+    private String userId;
 
-    private RecipeManager recipeManager;
+    public static final String EXTRA_USER_ID = "USER_ID";
+    public static final String EXTRA_RECIPE_ID = "RECIPE_ID";
+
+    private RecipeManagerImpl recipeManager;
     private RecipeAdapter adapter;
 
     private List<Recipe> currentRecipes = new ArrayList<>();
@@ -30,6 +35,14 @@ public class DashboardActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_dashboard);
+
+        // Get user id.
+        userId = getIntent().getStringExtra(EXTRA_USER_ID);
+        if (userId == null || userId.isBlank()) {
+            Toast.makeText(this, "No user logged in.", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
 
         recipeManager = AppServices.getRecipeManager(); // Get recipe manager.
 
@@ -42,8 +55,8 @@ public class DashboardActivity extends AppCompatActivity {
             @Override
             public void onOpenRecipe(Recipe recipe) {
                 Intent intent = new Intent(DashboardActivity.this, ViewRecipeActivity.class);
-                intent.putExtra("USER_ID", TEMP_USER_ID);
-                intent.putExtra("RECIPE_ID", recipe.getId());
+                intent.putExtra(EXTRA_USER_ID, userId);
+                intent.putExtra(EXTRA_RECIPE_ID, recipe.getId());
                 startActivity(intent);
             }
 
@@ -51,8 +64,8 @@ public class DashboardActivity extends AppCompatActivity {
             public void onEditRecipe(Recipe recipe) {
                 // Open edit recipe activity.
                 Intent intent = new Intent(DashboardActivity.this, EditRecipeActivity.class);
-                intent.putExtra("USER_ID", TEMP_USER_ID);
-                intent.putExtra("RECIPE_ID", recipe.getId());
+                intent.putExtra(EXTRA_USER_ID, userId);
+                intent.putExtra(EXTRA_RECIPE_ID, recipe.getId());
                 startActivity(intent);
             }
 
@@ -67,7 +80,7 @@ public class DashboardActivity extends AppCompatActivity {
         // Floating action button.
         findViewById(R.id.add_recipe_button).setOnClickListener(v -> {
             Intent intent = new Intent(this, AddRecipeActivity.class);
-            intent.putExtra("USER_ID", TEMP_USER_ID);
+            intent.putExtra(EXTRA_USER_ID, userId);
             startActivity(intent);
         });
 
@@ -88,7 +101,7 @@ public class DashboardActivity extends AppCompatActivity {
     // Refreshes the recipe list.
     private void refreshList() {
         try {
-            currentRecipes = recipeManager.getRecipesByUser(TEMP_USER_ID);
+            currentRecipes = recipeManager.getRecipesByUser(userId);
             adapter.clearRecipes(); // Clears RecyclerView.
             adapter.setRecipes(currentRecipes); // Updates RecyclerView.
         } catch (Exception e) {
@@ -106,7 +119,7 @@ public class DashboardActivity extends AppCompatActivity {
                 .setMessage("Delete \"" + recipe.getName() + "\"?")
                 .setPositiveButton("Delete", (dialog, which) -> {
                     try {
-                        recipeManager.deleteRecipe(TEMP_USER_ID, recipe.getId());
+                        recipeManager.deleteRecipe(userId, recipe.getId());
                         Toast.makeText(this, "Deleted", Toast.LENGTH_SHORT).show();
                         refreshList();
                     } catch (Exception e) {
@@ -119,20 +132,32 @@ public class DashboardActivity extends AppCompatActivity {
 
     // Prompts the user for the confirmation of logging out.
     private void confirmLogout() {
+        UserPersistence userPersistence = AppServices.getUserPersistence();
+        User user = userPersistence.getUserById(userId);
+
+        if (user == null) {
+            Toast.makeText(this, "User not found", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         new AlertDialog.Builder(this)
                 .setTitle("Logout?")
                 .setMessage("Are you sure you want to logout of your account?")
                 .setPositiveButton("Logout", (dialog, which) -> {
                     try {
-//                        user.setLoggedIn(false);
+                        user.setIsLoggedIn(false);
+                        userPersistence.updateUser(user);
+
                         Toast.makeText(this, "Logged out", Toast.LENGTH_SHORT).show();
                         Intent intent = new Intent(this, RegisterActivity.class);
+                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                         startActivity(intent);
                         finish();
                     } catch (Exception e) {
-                        throw new RuntimeException("Could not logout. " + e);
+                        Toast.makeText(this, "Could not logout: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                     }
-                }).setNegativeButton("Cancel", null)
+                })
+                .setNegativeButton("Cancel", null)
                 .show();
     }
 }

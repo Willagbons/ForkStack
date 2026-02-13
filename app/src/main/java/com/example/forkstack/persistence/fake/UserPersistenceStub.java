@@ -1,10 +1,11 @@
 package com.example.forkstack.persistence.fake;
 
 import com.example.forkstack.models.User;
+import com.example.forkstack.persistence.UserPersistence;
 
 import java.util.HashMap;
 
-public class UserPersistenceStub {
+public class UserPersistenceStub implements UserPersistence {
     // Users keyed by ID
     private final HashMap<String, User> usersById = new HashMap<>();
     // Users keyed by email

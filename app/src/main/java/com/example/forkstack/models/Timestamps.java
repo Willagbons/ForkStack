@@ -2,7 +2,7 @@ package com.example.forkstack.models;
 import java.time.LocalDateTime;
 
 public class Timestamps {
-    private LocalDateTime createdAt;
+    private final LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private LocalDateTime lastViewedAt;
 

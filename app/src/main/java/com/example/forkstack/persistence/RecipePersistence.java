@@ -9,10 +9,10 @@ public interface RecipePersistence {
 
     Recipe insertRecipe(Recipe recipe);
 
-    Recipe getRecipeById(String userId, int recipeId);
+    Recipe getRecipeById(String userId, String recipeId);
 
     Recipe updateRecipe(Recipe recipe);
     
-    boolean deleteRecipe(String userId, int recipeId);
+    boolean deleteRecipe(String userId, String recipeId);
 
 }
