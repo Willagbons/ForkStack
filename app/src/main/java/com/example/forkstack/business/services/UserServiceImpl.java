@@ -1,16 +1,17 @@
 package com.example.forkstack.business.services;
 
+import com.example.forkstack.business.validation.UserNotFoundException;
 import com.example.forkstack.business.validation.UserValidator;
 import com.example.forkstack.models.User;
 import com.example.forkstack.models.dtos.LoginRequest;
 import com.example.forkstack.models.dtos.RegisterRequest;
-import com.example.forkstack.persistence.fake.UserPersistenceStub;
+import com.example.forkstack.persistence.UserPersistence;
 
 public class UserServiceImpl implements UserService {
-    private final UserPersistenceStub repo;
+    private final UserPersistence repo;
     private final UserValidator userValidator;
 
-    public UserServiceImpl(UserPersistenceStub repo, UserValidator userValidator) {
+    public UserServiceImpl(UserPersistence repo, UserValidator userValidator) {
         this.repo = repo;
         this.userValidator = userValidator;
     }
@@ -50,10 +51,8 @@ public class UserServiceImpl implements UserService {
 
         User user = repo.getUserByUsernameOrEmail(usernameOrEmail);
         // If the user doesn't exist, or their password is wrong, throw an exception.
-        // This also promotes security, the user does not know whether it was the email
-        // or password that was wrong.
         if (user == null || !user.getPassword().equals(password)) {
-            throw new IllegalArgumentException("Invalid username/email or password.");
+            throw new UserNotFoundException("User not found.");
         }
 
         // Update user status and save.
@@ -66,7 +65,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public User logout(String id) {
         User user = repo.getUserById(id);
-        if (user == null) throw new IllegalArgumentException("User not found.");
+        if (user == null) throw new UserNotFoundException("User not found.");
 
         // Update user status and save.
         user.setIsLoggedIn(false);

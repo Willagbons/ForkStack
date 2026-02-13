@@ -12,16 +12,17 @@ import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.forkstack.R;
+import com.example.forkstack.application.AppServices;
 import com.example.forkstack.business.services.UserServiceImpl;
 import com.example.forkstack.business.validation.UserValidator;
+import com.example.forkstack.models.User;
 import com.example.forkstack.models.dtos.LoginRequest;
 import com.example.forkstack.models.dtos.RegisterRequest;
 import com.example.forkstack.persistence.fake.UserPersistenceStub;
 
 public class RegisterActivity extends AppCompatActivity {
-    private final UserPersistenceStub repo = new UserPersistenceStub();
-    private final UserValidator validator = new UserValidator();
-    private final UserServiceImpl userService = new UserServiceImpl(repo, validator);
+
+    private UserServiceImpl userService;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,6 +30,7 @@ public class RegisterActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_register);
 
+        userService = AppServices.getUserService();
         // Get UI elements.
         LinearLayout registerForm = findViewById(R.id.register_form);
         LinearLayout loginForm = findViewById(R.id.login_form);
@@ -89,9 +91,11 @@ public class RegisterActivity extends AppCompatActivity {
 
             try {
                 // Login if successful.
-                userService.login(req);
+                User loggedIn = userService.login(req);
 
                 Intent intent = new Intent(this, DashboardActivity.class);
+                //Store userId under the key USER_ID
+                intent.putExtra(DashboardActivity.EXTRA_USER_ID,loggedIn.getId());
                 startActivity(intent);
                 finish();
             } catch (Exception e) {

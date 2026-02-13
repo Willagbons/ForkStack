@@ -1,6 +1,10 @@
 package com.example.forkstack.business.validation;
 
 public class UserValidator {
+    public void validateUserId(String id) {
+        if (id == null || id.isBlank()) throw new ValidationException("Invalid userId.");
+    }
+
     public void validateRegister(String username, String email, String password) {
         validateUsername(username);
         validateEmail(email);
@@ -54,7 +58,7 @@ public class UserValidator {
         } else if (password.length() < PASSWORD_MIN_LENGTH) {
             throw new ValidationException("Password must be more than " + PASSWORD_MIN_LENGTH + " characters long.");
         } else if (password.length() > PASSWORD_MAX_LENGTH) {
-            throw new ValidationException("Email can not have more than " + PASSWORD_MAX_LENGTH + " characters.");
+            throw new ValidationException("Password . can not have more than " + PASSWORD_MAX_LENGTH + " characters.");
         }
     }
 }

@@ -15,7 +15,6 @@ public class RecipePersistenceStub implements RecipePersistence{
 
     //stubbed list of recipes
     private List<Recipe> recipes;
-    private int nextId = 1;
 
 
     // Initializer for the stubbed list.
@@ -50,7 +49,6 @@ public class RecipePersistenceStub implements RecipePersistence{
      * @return the recipe that was just inserted.
      */
     public Recipe insertRecipe(Recipe recipe){
-        recipe.setId(nextId++);
         recipes.add(recipe);
         return recipe;
     }
@@ -64,10 +62,10 @@ public class RecipePersistenceStub implements RecipePersistence{
      * @return null if no recipe was found, a Recipe if the userID and recipeID yielded a match in the
      * stubbed database
      */
-    public Recipe getRecipeById(String userId, int recipeId){
+    public Recipe getRecipeById(String userId, String recipeId){
 
         for (Recipe currRecipe:recipes) {
-            if(currRecipe.getId() == recipeId && currRecipe.getUserId().equals(userId)){
+            if(currRecipe.getId().equals(recipeId) && currRecipe.getUserId().equals(userId)){
                 return currRecipe;
             }
         }
@@ -85,7 +83,7 @@ public class RecipePersistenceStub implements RecipePersistence{
         for (int i = 0; i < recipes.size(); i++) {
             Recipe currRecipe = recipes.get(i);
 
-            if (currRecipe.getId() == recipe.getId() && currRecipe.getUserId().equals(recipe.getUserId())) {
+            if (currRecipe.getId().equals(recipe.getId()) && currRecipe.getUserId().equals(recipe.getUserId())) {
                 recipes.set(i, recipe);
                 return recipe;
             }
@@ -101,11 +99,11 @@ public class RecipePersistenceStub implements RecipePersistence{
      * @param recipeID recipeID of the recipe to delete
      * @return true if the recipe was deleted succesfully, false if no recipe was found.
      */
-    public boolean deleteRecipe(String userID, int recipeID){
+    public boolean deleteRecipe(String userID, String recipeID){
         for(int i = 0; i < recipes.size(); i++){
             Recipe currRecipe = recipes.get(i);
 
-            if(userID.equals(currRecipe.getUserId()) && recipeID == currRecipe.getId()){
+            if(userID.equals(currRecipe.getUserId()) && recipeID.equals(currRecipe.getId())){
                 recipes.remove(currRecipe);
                 return true;
             }

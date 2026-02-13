@@ -3,27 +3,30 @@ package com.example.forkstack.presentation;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
+import android.widget.Spinner;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
-import com.example.forkstack.business.services.RecipeManager;
+import com.example.forkstack.business.services.RecipeManagerImpl;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.TimedInstructionStep;
+import com.example.forkstack.models.Unit;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class AddRecipeActivity extends AppCompatActivity {
 
-    private RecipeManager recipeManager;
+    private RecipeManagerImpl recipeManager;
 
     private EditText nameInput;
     private EditText descriptionInput;
@@ -54,13 +57,16 @@ public class AddRecipeActivity extends AppCompatActivity {
         btnAddIngredient = findViewById(R.id.btn_add_ingredient);
         btnAddStep = findViewById(R.id.btn_add_step);
 
-        userId = getIntent().getStringExtra("USER_ID");
-        if (userId == null) userId = "u1";
+        userId = getIntent().getStringExtra(DashboardActivity.EXTRA_USER_ID);
+        if (userId == null || userId.trim().isBlank()) {
+            Toast.makeText(this, "Missing user session. Please log in again.", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
 
         btnAddIngredient.setOnClickListener(v -> addIngredientRow(null));
         btnAddStep.setOnClickListener(v -> addStepRow(null));
 
-        // starts with one empty row for convenience
         addIngredientRow(null);
         addStepRow(null);
 
@@ -72,17 +78,59 @@ public class AddRecipeActivity extends AppCompatActivity {
 
         EditText name = row.findViewById(R.id.ing_name);
         EditText qty = row.findViewById(R.id.ing_qty);
-        EditText unit = row.findViewById(R.id.ing_unit);
+        Spinner unitSpinner = row.findViewById(R.id.ing_unit);
         ImageButton del = row.findViewById(R.id.btn_delete_ing);
+
+        // Populate spinner with enum values
+        ArrayAdapter<Unit> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                Unit.values()
+        );
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        unitSpinner.setAdapter(adapter);
 
         if (preset != null) {
             name.setText(preset.getName());
             qty.setText(String.valueOf(preset.getQuantity()));
-            unit.setText(preset.getUnit());
+            unitSpinner.setSelection(preset.getUnit().ordinal());
         }
 
         del.setOnClickListener(v -> ingredientContainer.removeView(row));
         ingredientContainer.addView(row);
+    }
+
+    private List<Ingredient> readIngredientsFromUI() {
+        List<Ingredient> result = new ArrayList<>();
+
+        for (int i = 0; i < ingredientContainer.getChildCount(); i++) {
+            View row = ingredientContainer.getChildAt(i);
+
+            EditText name = row.findViewById(R.id.ing_name);
+            EditText qty = row.findViewById(R.id.ing_qty);
+            Spinner unitSpinner = row.findViewById(R.id.ing_unit);
+
+            String n = name.getText().toString().trim();
+            Unit u = (Unit) unitSpinner.getSelectedItem();
+            String qStr = qty.getText().toString().trim();
+
+            if (n.isEmpty() && qStr.isEmpty()) continue;
+
+            if (n.isEmpty()) throw new IllegalArgumentException("Ingredient name required");
+
+            double q;
+            try {
+                q = Double.parseDouble(qStr);
+            } catch (Exception e) {
+                throw new IllegalArgumentException("Ingredient quantity must be a number");
+            }
+
+            if (q <= 0) throw new IllegalArgumentException("Ingredient quantity must be > 0");
+
+            result.add(new Ingredient(n, q, u));
+        }
+
+        return result;
     }
 
     private void addStepRow(InstructionStep preset) {
@@ -104,37 +152,6 @@ public class AddRecipeActivity extends AppCompatActivity {
         stepContainer.addView(row);
     }
 
-    private List<Ingredient> readIngredientsFromUI() {
-        List<Ingredient> result = new ArrayList<>();
-
-        for (int i = 0; i < ingredientContainer.getChildCount(); i++) {
-            View row = ingredientContainer.getChildAt(i);
-
-            EditText name = row.findViewById(R.id.ing_name);
-            EditText qty = row.findViewById(R.id.ing_qty);
-            EditText unit = row.findViewById(R.id.ing_unit);
-
-            String n = name.getText().toString().trim();
-            String u = unit.getText().toString().trim();
-            String qStr = qty.getText().toString().trim();
-
-            // allow completely empty rows to be ignored
-            if (n.isEmpty() && u.isEmpty() && qStr.isEmpty()) continue;
-
-            if (n.isEmpty()) throw new IllegalArgumentException("Ingredient name required");
-            if (u.isEmpty()) throw new IllegalArgumentException("Ingredient unit required");
-
-            double q;
-            try { q = Double.parseDouble(qStr); }
-            catch (Exception e) { throw new IllegalArgumentException("Ingredient quantity must be a number"); }
-            if (q <= 0) throw new IllegalArgumentException("Ingredient quantity must be > 0");
-
-            result.add(new Ingredient(n, q, u));
-        }
-
-        return result;
-    }
-
     private List<InstructionStep> readStepsFromUI() {
         List<InstructionStep> result = new ArrayList<>();
 
@@ -147,10 +164,8 @@ public class AddRecipeActivity extends AppCompatActivity {
             String description = desc.getText().toString().trim();
             String secondsStr = secondsInput.getText().toString().trim();
 
-            // Skip completely empty rows
             if (description.isEmpty() && secondsStr.isEmpty()) continue;
 
-            // Description is required
             if (description.isEmpty()) throw new IllegalArgumentException("Step description required");
 
             if (secondsStr.isEmpty()) {
@@ -162,6 +177,7 @@ public class AddRecipeActivity extends AppCompatActivity {
                 } catch (NumberFormatException e) {
                     throw new IllegalArgumentException("Step seconds must be a number");
                 }
+
                 if (seconds < 0) throw new IllegalArgumentException("Step seconds must be >= 0");
 
                 result.add(new TimedInstructionStep(description, seconds));
@@ -177,11 +193,13 @@ public class AddRecipeActivity extends AppCompatActivity {
             nameInput.setError("Recipe name required");
             return;
         }
+
         String description = descriptionInput.getText().toString();
         if (description.isEmpty()) {
-            nameInput.setError("Recipe name required");
+            descriptionInput.setError("Recipe description required");
             return;
         }
+
         String servingsStr = servingsInput.getText().toString();
 
         int servings;

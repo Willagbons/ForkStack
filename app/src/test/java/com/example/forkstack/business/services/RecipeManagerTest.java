@@ -1,6 +1,8 @@
 package com.example.forkstack.business.services;
 
+import com.example.forkstack.business.validation.RecipeNotFoundException;
 import com.example.forkstack.business.validation.RecipeValidator;
+import com.example.forkstack.business.validation.UserValidator;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.persistence.RecipePersistence;
 import com.example.forkstack.persistence.fake.RecipePersistenceStub;
@@ -11,62 +13,77 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import android.content.res.Resources;
+
 /**
- * Unit tests for {@link RecipeManager}.
+ * Unit tests for {@link RecipeManagerImpl}.
  *
- * These tests verify that the RecipeManager correctly handles
+ * These tests verify that the RecipeManagerImpl correctly handles
  * normal and exceptional cases for recipe CRUD.
  */
 public class RecipeManagerTest {
 
-    private RecipeManager makeManager() {
+    private RecipeManagerImpl makeManager() {
         RecipePersistence persistence = new RecipePersistenceStub();
-        RecipeValidator validator = new RecipeValidator();
-        return new RecipeManager(persistence, validator);
+        RecipeValidator recipeValidator = new RecipeValidator();
+        UserValidator userValidator = new UserValidator();
+        return new RecipeManagerImpl(persistence, recipeValidator, userValidator);
     }
 
     // Read tests
     @Test
     void getRecipesByUserRejectsNullUserId() {
-        RecipeManager manager = makeManager();
+        RecipeManagerImpl manager = makeManager();
         assertThrows(ValidationException.class, () -> manager.getRecipesByUser(null));
     }
 
     @Test
     void getRecipesByUserRejectsBlankUserId() {
-        RecipeManager manager = makeManager();
+        RecipeManagerImpl manager = makeManager();
         assertThrows(ValidationException.class, () -> manager.getRecipesByUser("  "));
     }
 
     // Create tests
     @Test
     void createRecipeRejectsNullUserId() {
-        RecipeManager manager = makeManager();
+        RecipeManagerImpl manager = makeManager();
         assertThrows(ValidationException.class, () -> manager.createRecipe(null, "Ratatouille", "Description", 2));
     }
 
     @Test
     void createRecipeRejectsNullName() {
-        RecipeManager manager = makeManager();
+        RecipeManagerImpl manager = makeManager();
         assertThrows(ValidationException.class, () -> manager.createRecipe("u1", null, "Description", 3));
     }
 
     @Test
     void createRecipeRejectsBlankName() {
-        RecipeManager manager = makeManager();
+        RecipeManagerImpl manager = makeManager();
         assertThrows(ValidationException.class, () -> manager.createRecipe("u1", "   ", "Description", 3));
     }
 
     @Test
+    void createRecipeRejectsNullDescription() {
+        RecipeManagerImpl manager = makeManager();
+        assertThrows(ValidationException.class, () -> manager.createRecipe("u1", "name", null, 3));
+    }
+
+    @Test
+    void createRecipeRejectsBlankDescription() {
+        RecipeManagerImpl manager = makeManager();
+        assertThrows(ValidationException.class, () -> manager.createRecipe("u1", "name", "   ", 3));
+    }
+
+    @Test
     void createRecipeRejectsInvalidServings() {
-        RecipeManager manager = makeManager();
+        RecipeManagerImpl manager = makeManager();
         assertThrows(ValidationException.class, () -> manager.createRecipe("u1", "Miso Soup", "Description", 0));
         assertThrows(ValidationException.class, () -> manager.createRecipe("u1", "Miso Soup", "Description", -3));
     }
 
     @Test
     void createRecipeThenReadShowsItForThatUser() {
-        RecipeManager manager = makeManager();
+        RecipeManagerImpl manager = makeManager();
 
         Recipe created = manager.createRecipe("u1", "Ratatouille", "Description", 2);
 
@@ -79,7 +96,7 @@ public class RecipeManagerTest {
 
     @Test
     void recipesAreIsolatedPerUser() {
-        RecipeManager manager = makeManager();
+        RecipeManagerImpl manager = makeManager();
 
         manager.createRecipe("u1", "Recipe A", "Description", 1);
         manager.createRecipe("u2", "Recipe B", "Description", 2);
@@ -93,19 +110,19 @@ public class RecipeManagerTest {
     // Delete tests
     @Test
     void deleteRecipeRejectsNonPositiveId() {
-        RecipeManager manager = makeManager();
-        assertThrows(ValidationException.class, () -> manager.deleteRecipe("u1", 0));
+        RecipeManagerImpl manager = makeManager();
+        assertThrows(ValidationException.class, () -> manager.deleteRecipe("u1", ""));
     }
 
     @Test
     void deleteRecipeThrowsIfNotFound() {
-        RecipeManager manager = makeManager();
-        assertThrows(IllegalArgumentException.class, () -> manager.deleteRecipe("u1", 9999));
+        RecipeManagerImpl manager = makeManager();
+        assertThrows(RecipeNotFoundException.class, () -> manager.deleteRecipe("u1", "9876"));
     }
 
     @Test
     void deleteRecipeRemovesIt() {
-        RecipeManager manager = makeManager();
+        RecipeManagerImpl manager = makeManager();
 
         Recipe created = manager.createRecipe("u1", "To Delete", "Description", 1);
         assertTrue(manager.deleteRecipe("u1", created.getId()));
@@ -113,16 +130,9 @@ public class RecipeManagerTest {
         assertEquals(0, manager.getRecipesByUser("u1").size());
     }
 
-    // Update tests
-    @Test
-    void updateRecipeRejectsNonPositiveId() {
-        RecipeManager manager = makeManager();
-        assertThrows(ValidationException.class, () -> manager.updateRecipe("u1", 0, "Rasta Pasta", "Description", 2));
-    }
-
     @Test
     void updateRecipeChangesNameAndServings() {
-        RecipeManager manager = makeManager();
+        RecipeManagerImpl manager = makeManager();
 
         Recipe created = manager.createRecipe("u1", "Ratatouille", "Description", 2);
 
@@ -135,11 +145,11 @@ public class RecipeManagerTest {
 
     @Test
     void updateRecipeThrowsIfWrongUser() {
-        RecipeManager manager = makeManager();
+        RecipeManagerImpl manager = makeManager();
 
         Recipe created = manager.createRecipe("u1", "Ratatouille", "Description", 2);
 
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(RecipeNotFoundException.class,
                 () -> manager.updateRecipe("u2", created.getId(), "Hack", "Description",  1));
     }
 }
