@@ -160,16 +160,15 @@ public class EditRecipeActivity extends AppCompatActivity {
 
             EditText name = row.findViewById(R.id.ing_name);
             EditText qty = row.findViewById(R.id.ing_qty);
-            EditText unit = row.findViewById(R.id.ing_unit);
+            Spinner unit = row.findViewById(R.id.ing_unit);
 
             String n = name.getText().toString().trim();
-            String u = unit.getText().toString().trim();
+            Unit u = (Unit) unit.getSelectedItem();
             String qStr = qty.getText().toString().trim();
 
-            if (n.isEmpty() && u.isEmpty() && qStr.isEmpty()) continue;
+            if (n.isEmpty() && qStr.isEmpty()) continue;
 
             if (n.isEmpty()) throw new IllegalArgumentException("Ingredient name required");
-            if (u.isEmpty()) throw new IllegalArgumentException("Ingredient unit required");
 
             double q;
             try {
@@ -180,14 +179,7 @@ public class EditRecipeActivity extends AppCompatActivity {
 
             if (q <= 0) throw new IllegalArgumentException("Ingredient quantity must be > 0");
 
-            Unit unitEnum;
-            try {
-                unitEnum = Unit.valueOf(u.toUpperCase());
-            } catch (IllegalArgumentException e) {
-                throw new IllegalArgumentException("Invalid unit. Example: GRAM, CUP, LITER");
-            }
-
-            result.add(new Ingredient(n, q, unitEnum));
+            result.add(new Ingredient(n, q, u));
         }
 
         return result;
