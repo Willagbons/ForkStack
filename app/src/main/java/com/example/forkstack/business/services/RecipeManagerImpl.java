@@ -128,14 +128,14 @@ public class RecipeManagerImpl implements RecipeManager {
         Recipe original = getRecipeById(userId, recipeId);
 
         // Scale the recipe.
-        int newServings = ServingScalerImpl.scaleServings(original.getServings(), multiplier);
+        int newServings = ServingScaler.scaleServings(original.getServings(), multiplier);
         Recipe scaled = new Recipe(original.getUserId(), original.getName(), original.getDescription(), newServings);
         scaled.setSteps(original.getSteps());
 
         // Scale the ingredients.
         List<Ingredient> scaledIngredients = new ArrayList<>();
         for (Ingredient ingredient:original.getIngredients()){
-            double newQuantity = ServingScalerImpl.scaleAmount(ingredient.getQuantity(), original.getServings(), newServings);
+            double newQuantity = ServingScaler.scaleAmount(ingredient.getQuantity(), original.getServings(), newServings);
             Ingredient scaledIngredient = new Ingredient(ingredient.getName(), newQuantity, ingredient.getUnit());
             scaledIngredients.add(scaledIngredient);
         }
