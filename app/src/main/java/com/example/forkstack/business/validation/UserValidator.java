@@ -22,7 +22,7 @@ public class UserValidator {
     }
 
     private void validateUsername(String username) {
-        int USERNAME_MIN_LENGTH = 4;
+        int USERNAME_MIN_LENGTH = 3;
         int USERNAME_MAX_LENGTH = 20;
 
         if (username == null || username.isBlank()) {

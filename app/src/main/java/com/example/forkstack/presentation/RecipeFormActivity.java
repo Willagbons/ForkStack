@@ -1,0 +1,155 @@
+package com.example.forkstack.presentation;
+
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.forkstack.R;
+import com.example.forkstack.application.AppServices;
+import com.example.forkstack.business.services.RecipeManagerImpl;
+import com.example.forkstack.business.validation.RecipeValidator;
+import com.example.forkstack.models.Ingredient;
+import com.example.forkstack.models.InstructionStep;
+
+import java.util.List;
+
+public abstract class RecipeFormActivity extends AppCompatActivity {
+    protected RecipeManagerImpl recipeManager;
+    protected RecipeValidator recipeValidator;
+
+    protected IngredientsViewManager ingredientsManager;
+    protected StepsViewManager stepsManager;
+
+    protected EditText nameInput;
+    protected EditText descriptionInput;
+    protected EditText servingsInput;
+    protected Button saveButton;
+
+    protected String userId;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(getLayoutResourceId());
+
+        initializeDependencies();
+        initializeViews();
+
+        if (!validateUserSession()) return;
+
+        onInitialized();
+
+        setupEventListeners();
+    }
+
+    /**
+     * Subclasses must implement to get their layout resource ID.
+     * @return the layout resource ID for the subclass's activity.
+     */
+    protected abstract int getLayoutResourceId();
+
+    /**
+     * Called after basic initialization is complete.
+     * Allows subclasses to do additional initialization.
+     * Empty method since AddRecipeActivity does no additional initialization.
+     */
+    protected abstract void onInitialized();
+
+    /**
+     * Uses RecipeManager to save a recipe.
+     * @param viewModel for building a Recipe object.
+     */
+    protected abstract void saveRecipe(RecipeViewModel viewModel);
+
+    /**
+     * Display a toast with a message.
+     * @param message to display.
+     */
+    protected void showToast(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+    }
+
+    private void initializeDependencies() {
+        recipeManager = AppServices.getRecipeManager();
+        recipeValidator = new RecipeValidator();
+    }
+
+    /**
+     * Initializes views on the add recipe screen.
+     * Includes setting up ingredients and steps managers.
+     */
+    private void initializeViews() {
+        nameInput = findViewById(R.id.input_recipe_name);
+        descriptionInput = findViewById(R.id.input_recipe_description);
+        servingsInput = findViewById(R.id.input_servings);
+        saveButton = findViewById(R.id.btn_save_recipe);
+
+        LinearLayout ingredientContainer = findViewById(R.id.container_ingredients);
+        LinearLayout stepContainer = findViewById(R.id.container_steps);
+        ImageButton addIngredientButton = findViewById(R.id.btn_add_ingredient);
+        ImageButton addStepButton = findViewById(R.id.btn_add_step);
+
+        ingredientsManager = new IngredientsViewManager(this, ingredientContainer, addIngredientButton);
+        stepsManager = new StepsViewManager(this, stepContainer, addStepButton);
+    }
+
+    /**
+     * Validates if user is logged in.
+     * @return true if user session is valid.
+     */
+    private boolean validateUserSession() {
+        userId = getIntent().getStringExtra(DashboardActivity.EXTRA_USER_ID);
+
+        if (userId == null || userId.isBlank()) {
+            showToast("Missing user session. Please login again.");
+            finish();
+            return false;
+        }
+
+        return true;
+    }
+
+    private void setupEventListeners() {
+        saveButton.setOnClickListener(v -> handleSaveRecipe());
+    }
+
+    /**
+     * Collects recipe information from user input.
+     * @return A new recipe view model object with user input information.
+     */
+    private RecipeViewModel collectRecipeInformation() {
+        String name = getTrimmedTextInput(nameInput);
+        String description = getTrimmedTextInput(descriptionInput);
+        String servingsStr = getTrimmedTextInput(servingsInput);
+
+        List<Ingredient> ingredients = ingredientsManager.collectItems();
+        List<InstructionStep> steps = stepsManager.collectItems();
+
+        return new RecipeViewModel(name, description, servingsStr, ingredients, steps);
+    }
+
+    private String getTrimmedTextInput(EditText input) {
+        return input.getText().toString().trim();
+    }
+
+    /**
+     * Creates a recipe object using RecipeManager.
+     */
+    private void handleSaveRecipe() {
+        try {
+            RecipeViewModel model = collectRecipeInformation();
+            recipeValidator.validate(model);
+
+            saveRecipe(model);
+            showToast("Recipe created!");
+            finish();
+        } catch (IllegalArgumentException e) {
+            showToast(e.getMessage());
+        }
+    }
+}
