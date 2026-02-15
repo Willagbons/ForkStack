@@ -27,8 +27,8 @@ Each MR must include the following:
 
 - Brief summary of what was added/changed
 - Any important technical details (new classes, refactors, etc.)
-- Link to associated **User Story issue**
--  Link to associated **Developer Task issue**
+- Link to associated **User Story**
+-  Link to associated **Developer Task**
 
 In addition to this, test MUST pass before merge.
 
