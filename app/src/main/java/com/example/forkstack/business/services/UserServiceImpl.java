@@ -14,6 +14,10 @@ public class UserServiceImpl implements UserService {
     public UserServiceImpl(UserPersistence repo, UserValidator userValidator) {
         this.repo = repo;
         this.userValidator = userValidator;
+
+        // Create a default dev account for easy login.
+        User user = new User("dev", "dev@email.com", "password");
+        repo.createUser(user);
     }
 
     @Override

@@ -39,6 +39,9 @@ public class RecipeManagerImpl implements RecipeManager {
         recipe.setIngredients(ingredients);
         recipe.setSteps(steps);
 
+        android.util.Log.d("RecipeManager", "Recipe created with ID: " +
+                (recipe.getId()));
+
         return recipePersistence.insertRecipe(recipe);
     }
 
