@@ -10,6 +10,8 @@ We plan on doing this by designing our developer tasks in a way they can be comp
 
 In the first iteration, we all worked on feature branches, which ended up getting hectic and confusing very quickly. Using developer-task/some-task branches might make Git usage simpler in future iterations.
 
+More version control information is available in [docs/version-control.md](docs/version-control.md)
+
 **2. Commenting needs a structure to make code cleaner, readable, and understandable.**
 
 All three of our members have their own commenting styles, which is why towards the end of the iteration, we included a [programming-standard.md](programming-standard.md) file to keep our code cohesive and readable for other teammates, since now we know what to expect with comments.
