@@ -3,6 +3,7 @@ package com.example.forkstack.business.validation;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.TimedInstructionStep;
+import com.example.forkstack.presentation.RecipeViewModel;
 
 import java.util.List;
 
@@ -20,6 +21,15 @@ public class RecipeValidator {
         validateServings(servings);
         validateIngredients(ingredients);
         validateSteps(steps);
+    }
+
+    public void validate(RecipeViewModel model) {
+        validateUserId(model.getName());
+        validateRecipeName(model.getName());
+        validateRecipeDescription(model.getDescription());
+        validateServings(model.getServingsAsDouble());
+        validateIngredients(model.getIngredientList());
+        validateSteps(model.getStepList());
     }
 
      /**
