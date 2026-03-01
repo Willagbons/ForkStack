@@ -19,13 +19,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class UserServiceImplTest {
-    private UserPersistenceStub repo;
+
     private UserServiceImpl service;
     private UserValidator validator;
 
     @BeforeEach
     public void setup() {
-        repo = new UserPersistenceStub();
+        UserPersistenceStub repo = new UserPersistenceStub();
         validator = new UserValidator();
         service = new UserServiceImpl(repo, validator);
     }

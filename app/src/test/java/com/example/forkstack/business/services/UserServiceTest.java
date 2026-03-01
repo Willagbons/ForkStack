@@ -20,7 +20,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 /**
  * Unit tests for {@link UserServiceImpl}.
- *
  * These tests verify that the UserServiceImpl correctly handles
  * user registration, login, logout, and validation logic.
  */
@@ -28,11 +27,10 @@ import org.junit.jupiter.api.Test;
 public class UserServiceTest {
     private UserServiceImpl service;
     private UserValidator validator;
-    private UserPersistenceStub repo;
 
     @BeforeEach
     public void setup() {
-        repo = new UserPersistenceStub();
+        UserPersistence repo = new UserPersistenceStub();
         validator = new UserValidator();
         service = new UserServiceImpl(repo, validator);
     }
