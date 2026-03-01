@@ -1,5 +1,6 @@
 package com.example.forkstack.business.services;
 
+import com.example.forkstack.business.constants.ValidationMessages;
 import com.example.forkstack.business.validation.UserNotFoundException;
 import com.example.forkstack.business.validation.UserValidator;
 import com.example.forkstack.models.User;
@@ -33,9 +34,9 @@ public class UserServiceImpl implements UserService {
         // Enforce uniqueness in email and username by checking whether they
         // already exist.
         User user = repo.getUserByEmail(email);
-        if (user != null) throw new IllegalArgumentException("User already exists.");
+        if (user != null) throw new IllegalArgumentException(ValidationMessages.USER_ALREADY_EXISTS);
         user = repo.getUserByUsername(username);
-        if (user != null) throw new IllegalArgumentException("User already exists.");
+        if (user != null) throw new IllegalArgumentException(ValidationMessages.USER_ALREADY_EXISTS);
 
         // If it doesn't exist, create the new user.
         user = new User(username, email, password);
@@ -56,7 +57,7 @@ public class UserServiceImpl implements UserService {
         User user = repo.getUserByUsernameOrEmail(usernameOrEmail);
         // If the user doesn't exist, or their password is wrong, throw an exception.
         if (user == null || !user.getPassword().equals(password)) {
-            throw new UserNotFoundException("User not found.");
+            throw new UserNotFoundException(ValidationMessages.USER_NOT_FOUND);
         }
 
         // Update user status and save.
