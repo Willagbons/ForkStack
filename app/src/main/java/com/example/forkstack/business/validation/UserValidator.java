@@ -1,8 +1,15 @@
 package com.example.forkstack.business.validation;
 
+import java.util.regex.Pattern;
+import com.example.forkstack.business.constants.ValidationMessages;
+import com.example.forkstack.business.constants.ValidationRules;
+
 public class UserValidator {
+
+    private static final Pattern BASIC_EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+
     public void validateUserId(String id) {
-        if (id == null || id.isBlank()) throw new ValidationException("Invalid userId.");
+        if (id == null || id.isBlank()) throw new ValidationException(ValidationMessages.INVALID_USER_ID);
     }
 
     public void validateRegister(String username, String email, String password) {
@@ -12,53 +19,82 @@ public class UserValidator {
     }
 
     public void validateLogin(String usernameOrEmail, String password) {
-        try {
+        if (looksLikeEmail(usernameOrEmail)) {
             validateEmail(usernameOrEmail);
-        } catch (Exception e) {
+        } else {
             validateUsername(usernameOrEmail);
-        } finally {
-            validatePassword(password);
         }
+        validatePassword(password);
+    }
+
+    private boolean looksLikeEmail(String value) {
+        if (value == null) {
+            return false;
+        }
+        return BASIC_EMAIL.matcher(value.trim()).matches();
     }
 
     private void validateUsername(String username) {
-        int USERNAME_MIN_LENGTH = 3;
-        int USERNAME_MAX_LENGTH = 20;
-
         if (username == null || username.isBlank()) {
-            throw new ValidationException("Username is required.");
-        } else if (username.length() < USERNAME_MIN_LENGTH) {
-            throw new ValidationException("Username must be more than " + USERNAME_MIN_LENGTH + " characters long.");
-        } else if (username.length() > USERNAME_MAX_LENGTH) {
-            throw new ValidationException("Username can not have more than " + USERNAME_MAX_LENGTH + " characters.");
+            throw new ValidationException(ValidationMessages.USERNAME_REQUIRED);
+        }
+
+        int len = username.length();
+        if (len < ValidationRules.USERNAME_MIN_LENGTH) {
+            throw new ValidationException(String.format(
+                    ValidationMessages.USERNAME_TOO_SHORT,
+                    ValidationRules.USERNAME_MIN_LENGTH
+            ));
+        }
+        if (len > ValidationRules.USERNAME_MAX_LENGTH) {
+            throw new ValidationException(String.format(
+                    ValidationMessages.USERNAME_TOO_LONG,
+                    ValidationRules.USERNAME_MAX_LENGTH
+            ));
         }
     }
 
     private void validateEmail(String email) {
-        int EMAIL_MIN_LENGTH = 5;
-        int EMAIL_MAX_LENGTH = 50;
+        if (email == null || email.isBlank()) {
+            throw new ValidationException(ValidationMessages.EMAIL_REQUIRED);
+        }
 
-        if (email == null || email.isEmpty()) {
-            throw new ValidationException("Email is required.");
-        } else if (!email.contains("@")) {
-            throw new ValidationException("Incorrect email format.");
-        } else if (email.length() < EMAIL_MIN_LENGTH) {
-            throw new ValidationException("Email must be more than " + EMAIL_MIN_LENGTH + " characters long.");
-        } else if (email.length() > EMAIL_MAX_LENGTH) {
-            throw new ValidationException("Email can not have more than " + EMAIL_MAX_LENGTH + " characters.");
+        String trimmed = email.trim();
+        int len = trimmed.length();
+        if (len < ValidationRules.EMAIL_MIN_LENGTH) {
+            throw new ValidationException(String.format(
+                    ValidationMessages.EMAIL_TOO_SHORT,
+                    ValidationRules.EMAIL_MIN_LENGTH
+            ));
+        }
+        if (len > ValidationRules.EMAIL_MAX_LENGTH) {
+            throw new ValidationException(String.format(
+                    ValidationMessages.EMAIL_TOO_LONG,
+                    ValidationRules.EMAIL_MAX_LENGTH
+            ));
+        }
+        if (!BASIC_EMAIL.matcher(trimmed).matches()) {
+            throw new ValidationException(ValidationMessages.INCORRECT_EMAIL_FORMAT);
         }
     }
 
     private void validatePassword(String password) {
-        int PASSWORD_MIN_LENGTH = 8;
-        int PASSWORD_MAX_LENGTH = 50;
+        if (password == null || password.isBlank()) {
+            throw new ValidationException(ValidationMessages.PASSWORD_REQUIRED);
+        }
 
-        if (password == null || password.isEmpty()) {
-            throw new ValidationException("Password is required.");
-        } else if (password.length() < PASSWORD_MIN_LENGTH) {
-            throw new ValidationException("Password must be more than " + PASSWORD_MIN_LENGTH + " characters long.");
-        } else if (password.length() > PASSWORD_MAX_LENGTH) {
-            throw new ValidationException("Password . can not have more than " + PASSWORD_MAX_LENGTH + " characters.");
+        int len = password.length();
+        if (len < ValidationRules.PASSWORD_MIN_LENGTH) {
+            throw new ValidationException(String.format(
+                    ValidationMessages.PASSWORD_TOO_SHORT,
+                    ValidationRules.PASSWORD_MIN_LENGTH
+            ));
+        }
+        if (len > ValidationRules.PASSWORD_MAX_LENGTH) {
+            throw new ValidationException(String.format(
+                    ValidationMessages.PASSWORD_TOO_LONG,
+                    ValidationRules.PASSWORD_MAX_LENGTH
+            ));
         }
     }
 }
