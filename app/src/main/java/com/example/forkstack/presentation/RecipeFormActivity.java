@@ -11,7 +11,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
-import com.example.forkstack.business.services.RecipeManagerImpl;
+import com.example.forkstack.business.services.RecipeManager;
 import com.example.forkstack.business.validation.RecipeValidator;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
@@ -19,7 +19,7 @@ import com.example.forkstack.models.InstructionStep;
 import java.util.List;
 
 public abstract class RecipeFormActivity extends AppCompatActivity {
-    protected RecipeManagerImpl recipeManager;
+    protected RecipeManager recipeManager;
     protected RecipeValidator recipeValidator;
 
     protected IngredientsViewManager ingredientsManager;
@@ -143,8 +143,6 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
     private void handleSaveRecipe() {
         try {
             RecipeViewModel model = collectRecipeInformation();
-            recipeValidator.validate(model);
-
             saveRecipe(model);
             showToast("Recipe created!");
             finish();
