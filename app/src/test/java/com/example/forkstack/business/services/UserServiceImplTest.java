@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.example.forkstack.business.validation.UserNotFoundException;
 import com.example.forkstack.business.validation.UserValidator;
 import com.example.forkstack.business.validation.ValidationException;
 import com.example.forkstack.models.User;
@@ -91,7 +92,7 @@ public class UserServiceImplTest {
     @Test
     public void login_ChecksUserExists() {
         LoginRequest req = new LoginRequest("user2", "password");
-        assertThrows(IllegalArgumentException.class, () -> service.login(req));
+        assertThrows(UserNotFoundException.class, () -> service.login(req));
     }
 
     @Test
@@ -122,7 +123,7 @@ public class UserServiceImplTest {
         service.register(registerRequest);
 
         LoginRequest loginRequest = new LoginRequest("example@email.com", "password1");
-        assertThrows(IllegalArgumentException.class, () -> service.login(loginRequest));
+        assertThrows(UserNotFoundException.class, () -> service.login(loginRequest));
     }
 
     @Test
