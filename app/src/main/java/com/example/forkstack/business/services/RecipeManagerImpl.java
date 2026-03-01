@@ -18,6 +18,8 @@ public class RecipeManagerImpl implements RecipeManager {
     private final RecipePersistence recipePersistence;
     private final RecipeValidator recipeValidator;
     private final UserValidator userValidator;
+    private static final String RECIPE_NOT_FOUND = "Recipe not found";
+    private static final String RECIPE_HAS_NO_STEPS = "Recipe does not have any steps.";
 
 
     public RecipeManagerImpl(RecipePersistence recipePersistence, RecipeValidator recipeValidator, UserValidator userValidator) {
@@ -39,9 +41,6 @@ public class RecipeManagerImpl implements RecipeManager {
         recipe.setIngredients(ingredients);
         recipe.setSteps(steps);
 
-        android.util.Log.d("RecipeManager", "Recipe created with ID: " +
-                (recipe.getId()));
-
         return recipePersistence.insertRecipe(recipe);
     }
 
@@ -58,13 +57,13 @@ public class RecipeManagerImpl implements RecipeManager {
 
         // Check if the recipe exists.
         Recipe existing = recipePersistence.getRecipeById(userId, recipeId);
-        if (existing == null) throw new RecipeNotFoundException("Recipe not found.");
+        if (existing == null) throw new RecipeNotFoundException(RECIPE_NOT_FOUND);
 
         setRecipe(existing, name, description, servings, ingredients, steps);
 
         // Update the recipe.
         Recipe updated = recipePersistence.updateRecipe(existing);
-        if (updated == null) throw new RecipeNotFoundException("Recipe not found.");
+        if (updated == null) throw new RecipeNotFoundException(RECIPE_NOT_FOUND);
         updated.getTimestamps().markUpdated();
         return updated;
     }
@@ -75,7 +74,7 @@ public class RecipeManagerImpl implements RecipeManager {
         boolean deleted =  recipePersistence.deleteRecipe(userId, recipeId);
 
         if (!deleted) {
-            throw new RecipeNotFoundException("Recipe not found");
+            throw new RecipeNotFoundException(RECIPE_NOT_FOUND);
         }
         return true;
     }
@@ -98,7 +97,6 @@ public class RecipeManagerImpl implements RecipeManager {
     }
 
     public Recipe previewScaledRecipe(String userId, String recipeId, double multiplier){
-        validateIds(userId, recipeId);
 
         Recipe original = getRecipeById(userId, recipeId);
 
@@ -120,7 +118,7 @@ public class RecipeManagerImpl implements RecipeManager {
     }
 
     public int getTotalCookMinutes(Recipe recipe) {
-        if (recipe.getSteps() == null) throw new IllegalArgumentException("Recipe does not have any steps.");
+        if (recipe.getSteps() == null) throw new IllegalArgumentException(RECIPE_HAS_NO_STEPS);
 
         int total = 0;
         for (InstructionStep s : recipe.getSteps()) {
@@ -132,16 +130,6 @@ public class RecipeManagerImpl implements RecipeManager {
         return total;
     }
 
-    /**
-     * Sets recipe's fields.
-     *
-     * @param recipe to set fields for.
-     * @param name of the recipe.
-     * @param description of the recipe.
-     * @param servings of the recipe.
-     * @param ingredients of the recipe.
-     * @param steps of the recipe.
-     */
     private void setRecipe(Recipe recipe, String name, String description, double servings, List<Ingredient> ingredients, List<InstructionStep> steps) {
         recipe.setName(name.trim());
         recipe.setDescription(description.trim());
@@ -150,12 +138,6 @@ public class RecipeManagerImpl implements RecipeManager {
         recipe.setSteps(steps);
     }
 
-    /**
-     * Validates userIds and recipeIds.
-     *
-     * @param userId of the user performing some action.
-     * @param recipeId of the recipe involved in the action.
-     */
     private void validateIds(String userId, String recipeId) {
         userValidator.validateUserId(userId);
         recipeValidator.validateRecipeId(recipeId);
