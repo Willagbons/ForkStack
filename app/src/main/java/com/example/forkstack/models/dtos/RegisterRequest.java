@@ -1,7 +1,5 @@
 package com.example.forkstack.models.dtos;
 
-import java.util.UUID;
-
 public class RegisterRequest {
     private String username;
     private String email;

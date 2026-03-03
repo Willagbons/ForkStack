@@ -6,20 +6,24 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
 import com.example.forkstack.business.services.RecipeManagerImpl;
 import com.example.forkstack.models.Ingredient;
-import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.TimedInstructionStep;
+
+import java.util.Locale;
 
 public class ViewRecipeActivity extends AppCompatActivity {
 
@@ -31,7 +35,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
     private EditText servings;
 
     private LinearLayout ingredientsList;
-    private LinearLayout stepsList;
+    private RecyclerView stepsList;
 
     Button editRecipeButton;
 
@@ -77,6 +81,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
         servings = findViewById(R.id.recipe_servings_input);
         ingredientsList = findViewById(R.id.ingredient_list);
         stepsList = findViewById(R.id.steps_list);
+        stepsList.setLayoutManager(new LinearLayoutManager(this));
         editRecipeButton = findViewById(R.id.edit_recipe_button);
         totalTime = findViewById(R.id.recipe_total_time);
     }
@@ -163,17 +168,19 @@ public class ViewRecipeActivity extends AppCompatActivity {
         }
     }
 
-    /**
-     * Formats a string for an ingredient.
-     * @param ing Ingredient that needs to be displayed.
-     * @return a formatted string for the ingredient.
-     */
     private String formatIngredient(Ingredient ing) {
+        return formatQuantity(ing.getQuantity()) + " " + ing.getUnit() + " " + ing.getName();
+    }
+
+    private String formatQuantity(double qty) {
+        if (qty == Math.floor(qty)) return String.valueOf((int) qty);
+        String qtyStr = String.format(Locale.getDefault(), "%.1f", qty);
+
         String unit = ing.getUnit().toString();
         if (unit.equals("none")) {
             unit = "";
         }
-        return ing.getQuantity() + " " + unit + " " + ing.getName();
+        return qtyStr + " " + unit + " " + ing.getName();
     }
 
     /**
@@ -181,35 +188,8 @@ public class ViewRecipeActivity extends AppCompatActivity {
      * @param recipe to be displayed.
      */
     private void displaySteps(Recipe recipe) {
-        // Clear the steps list.
-        stepsList.removeAllViews();
-
-        // Iterate through each step and display it.
-        for (InstructionStep step : recipe.getSteps()) {
-            TextView tv = new TextView(this);
-            String stepText = formatStep(step);
-            tv.setText(stepText);
-            tv.setTextSize(16);
-            tv.setPadding(0, 8, 0, 8);
-            stepsList.addView(tv);
-        }
-    }
-
-    /**
-     * Formats a step to display it.
-     * @param step to be formatted.
-     * @return a formatted string for the step.
-     */
-    private String formatStep(InstructionStep step) {
-        // Display time too if it is a TimedInstructionStep.
-        if (step instanceof TimedInstructionStep) {
-            int sec = ((TimedInstructionStep) step).getSeconds();
-            int min = sec / 60;
-            int remainingSec = sec % 60;
-            return step.getDescription() + " (" + min + "m " + remainingSec + "s)";
-        } else {
-            return step.getDescription();
-        }
+        StepAdapter stepAdapter = new StepAdapter(recipe.getSteps(), (step, timer) -> handleTimerClick(step, timer));
+        stepsList.setAdapter(stepAdapter);
     }
 
     /**
@@ -278,6 +258,11 @@ public class ViewRecipeActivity extends AppCompatActivity {
             intent.putExtra(DashboardActivity.EXTRA_RECIPE_ID, recipeId);
             startActivity(intent);
         });
+    }
+
+    private void handleTimerClick(TimedInstructionStep step, ImageButton timerButton) {
+        TimerDialogFragment dialog = TimerDialogFragment.newInstance(step.getSeconds(), timerButton);
+        dialog.show(getSupportFragmentManager(), "timer");
     }
 
     private void updateRecipeView(Recipe recipe) {

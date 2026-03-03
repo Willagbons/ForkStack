@@ -1,19 +1,20 @@
 package com.example.forkstack.business.services;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.example.forkstack.business.validation.RecipeNotFoundException;
 import com.example.forkstack.business.validation.RecipeValidator;
 import com.example.forkstack.business.validation.UserValidator;
+import com.example.forkstack.business.validation.ValidationException;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.persistence.RecipePersistence;
 import com.example.forkstack.persistence.fake.RecipePersistenceStub;
+
 import org.junit.jupiter.api.Test;
-import com.example.forkstack.business.validation.ValidationException;
 
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
-
-import android.content.res.Resources;
 
 /**
  * Unit tests for {@link RecipeManagerImpl}.

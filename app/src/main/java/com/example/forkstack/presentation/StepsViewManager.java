@@ -2,6 +2,7 @@ package com.example.forkstack.presentation;
 
 import android.content.Context;
 import android.view.View;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
@@ -78,6 +79,8 @@ public class StepsViewManager extends ViewManager<InstructionStep> {
         if (preset instanceof TimedInstructionStep) {
             TimedInstructionStep timedStep = (TimedInstructionStep) preset;
             secondsInput.setText(String.valueOf(timedStep.getSeconds()));
+            ImageButton timer = new ImageButton(context);
+            timer.setImageResource(R.drawable.ic_stopwatch_16);
         }
     }
 
