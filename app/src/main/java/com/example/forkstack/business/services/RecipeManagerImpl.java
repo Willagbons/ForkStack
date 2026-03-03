@@ -117,17 +117,19 @@ public class RecipeManagerImpl implements RecipeManager {
         return scaled;
     }
 
-    public int getTotalCookMinutes(Recipe recipe) {
+    public int getEstimatedCookTime(Recipe recipe) {
         if (recipe.getSteps() == null) throw new IllegalArgumentException(RECIPE_HAS_NO_STEPS);
 
-        int total = 0;
-        for (InstructionStep s : recipe.getSteps()) {
-            if (s instanceof TimedInstructionStep) {
-                int minutes = (int) Math.ceil(((TimedInstructionStep) s).getSeconds() / 60.0);
-                total += minutes;
+        int totalSeconds = 0;
+        for (InstructionStep step : recipe.getSteps()) {
+            if (step instanceof TimedInstructionStep) {
+                totalSeconds += ((TimedInstructionStep) step).getSeconds();
             }
         }
-        return total;
+
+        // If there is a remainder, returns the next integer.
+        // e.g. if totalSeconds = 61, returns 2.
+        return Math.ceilDiv(totalSeconds, 60);
     }
 
     private void setRecipe(Recipe recipe, String name, String description, double servings, List<Ingredient> ingredients, List<InstructionStep> steps) {

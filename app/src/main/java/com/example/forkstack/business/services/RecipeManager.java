@@ -30,5 +30,5 @@ public interface RecipeManager {
 
     Recipe previewScaledRecipe(String userId, String recipeId, double multiplier);
 
-    int getTotalCookMinutes(Recipe recipe);
+    int getEstimatedCookTime(Recipe recipe);
 }

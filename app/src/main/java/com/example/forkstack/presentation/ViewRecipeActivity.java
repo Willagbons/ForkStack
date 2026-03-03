@@ -169,7 +169,11 @@ public class ViewRecipeActivity extends AppCompatActivity {
      * @return a formatted string for the ingredient.
      */
     private String formatIngredient(Ingredient ing) {
-        return ing.getQuantity() + " " + ing.getUnit() + " " + ing.getName();
+        String unit = ing.getUnit().toString();
+        if (unit.equals("none")) {
+            unit = "";
+        }
+        return ing.getQuantity() + " " + unit + " " + ing.getName();
     }
 
     /**
@@ -213,8 +217,8 @@ public class ViewRecipeActivity extends AppCompatActivity {
      * @param recipe to be displayed.
      */
     private void displayCookTime(Recipe recipe) {
-        int totalMinutes = recipeManager.getTotalCookMinutes(recipe);
-        String cookTimeStr = "Total cook time: " + totalMinutes + " min";
+        int totalMinutes = recipeManager.getEstimatedCookTime(recipe);
+        String cookTimeStr = "Estimated cook time: " + totalMinutes + " min";
         totalTime.setText(cookTimeStr);
     }
 
