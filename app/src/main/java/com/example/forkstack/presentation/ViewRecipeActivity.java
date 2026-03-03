@@ -169,18 +169,17 @@ public class ViewRecipeActivity extends AppCompatActivity {
     }
 
     private String formatIngredient(Ingredient ing) {
-        return formatQuantity(ing.getQuantity()) + " " + ing.getUnit() + " " + ing.getName();
+        String unit = ing.getUnit().toString() + " ";
+        if (unit.equals("none ")) {
+            unit = "";
+        }
+
+        return formatQuantity(ing.getQuantity()) + " " + unit + ing.getName();
     }
 
     private String formatQuantity(double qty) {
         if (qty == Math.floor(qty)) return String.valueOf((int) qty);
-        String qtyStr = String.format(Locale.getDefault(), "%.1f", qty);
-
-        String unit = ing.getUnit().toString();
-        if (unit.equals("none")) {
-            unit = "";
-        }
-        return qtyStr + " " + unit + " " + ing.getName();
+        return String.format(Locale.getDefault(), "%.1f", qty);
     }
 
     /**
