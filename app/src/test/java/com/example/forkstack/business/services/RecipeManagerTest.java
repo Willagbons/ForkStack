@@ -1,5 +1,6 @@
 package com.example.forkstack.business.services;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -10,6 +11,10 @@ import com.example.forkstack.business.validation.UserValidator;
 import com.example.forkstack.business.validation.ValidationException;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.persistence.RecipePersistence;
+import com.example.forkstack.models.Ingredient;
+import com.example.forkstack.models.InstructionStep;
+import com.example.forkstack.models.TimedInstructionStep;
+import com.example.forkstack.models.Unit;
 import com.example.forkstack.persistence.fake.RecipePersistenceStub;
 
 import org.junit.jupiter.api.Test;
@@ -18,7 +23,6 @@ import java.util.List;
 
 /**
  * Unit tests for {@link RecipeManagerImpl}.
- *
  * These tests verify that the RecipeManagerImpl correctly handles
  * normal and exceptional cases for recipe CRUD.
  */
@@ -152,5 +156,151 @@ public class RecipeManagerTest {
 
         assertThrows(RecipeNotFoundException.class,
                 () -> manager.updateRecipe("u2", created.getId(), "Hack", "Description",  1));
+    }
+
+    @Test
+    void getRecipeByIdThrowsIfNotFound() {
+        RecipeManagerImpl manager = makeManager();
+        assertThrows(RecipeNotFoundException.class, () -> manager.getRecipeById("u1", "nope"));
+    }
+
+    @Test
+    void getRecipeByIdRejectsBlankRecipeId() {
+        RecipeManagerImpl manager = makeManager();
+        assertThrows(ValidationException.class, () -> manager.getRecipeById("u1", "   "));
+    }
+
+    @Test
+    void createRecipe_trimsNameAndDescription() {
+        RecipeManagerImpl manager = makeManager();
+
+        Recipe created = manager.createRecipe("u1", "  Ratatouille  ", "  Description  ", 2);
+
+        assertEquals("Ratatouille", created.getName());
+        assertEquals("Description", created.getDescription());
+    }
+
+    @Test
+    void updateRecipeRejectsBlankName() {
+        RecipeManagerImpl manager = makeManager();
+        Recipe created = manager.createRecipe("u1", "Name", "Desc", 2);
+
+        assertThrows(ValidationException.class,
+                () -> manager.updateRecipe("u1", created.getId(), "   ", "Desc", 2));
+    }
+
+    @Test
+    void previewScaledRecipe_scalesCorrectly() {
+        RecipeManagerImpl manager = makeManager();
+
+        Recipe created = manager.createRecipe(
+                "u1",
+                "Pancakes",
+                "Desc",
+                2,
+                List.of(
+                        new Ingredient("Flour", 100, Unit.GRAMS),
+                        new Ingredient("Milk", 1, Unit.CUPS)
+                ),
+                List.of(new InstructionStep("Mix"))
+        );
+
+        Recipe scaled = manager.previewScaledRecipe("u1", created.getId(), 2.0);
+
+        assertEquals(4, scaled.getServings());
+        assertEquals(2, scaled.getIngredients().size());
+        assertEquals(200.0, scaled.getIngredients().get(0).getQuantity());
+        assertEquals(2.0, scaled.getIngredients().get(1).getQuantity());
+    }
+
+    @Test
+    void getEstimatedCookTime_calculatesCeilingMinutes() {
+        RecipeManagerImpl manager = makeManager();
+
+        Recipe recipe = new Recipe("u1", "R", "D", 2);
+        recipe.setSteps(List.of(
+                new TimedInstructionStep("Simmer", 61) // => 2 min
+        ));
+
+        assertEquals(2, manager.getEstimatedCookTime(recipe));
+    }
+
+    @Test
+    void getEstimatedCookTime_returnsZeroIfNoTimedSteps() {
+        RecipeManagerImpl manager = makeManager();
+
+        Recipe recipe = new Recipe("u1", "R", "D", 2);
+        recipe.setSteps(List.of(
+                new InstructionStep("Chop"),
+                new InstructionStep("Serve")
+        ));
+
+        assertEquals(0, manager.getEstimatedCookTime(recipe));
+    }
+
+    @Test
+    void recipeValidator_acceptsValidRecipe() {
+        RecipeValidator validator = new RecipeValidator();
+
+        assertDoesNotThrow(() -> validator.validate(
+                "u1",
+                "Pancakes",
+                "Tasty breakfast",
+                2,
+                List.of(new Ingredient("Flour", 100, Unit.GRAMS)),
+                List.of(new InstructionStep("Mix"),
+                        new TimedInstructionStep("Cook", 60))
+        ));
+    }
+
+    @Test
+    void recipeValidator_failsOnBlankName() {
+        RecipeValidator validator = new RecipeValidator();
+
+        assertThrows(ValidationException.class, () ->
+                validator.validate("u1", "   ", "Desc", 1, List.of(), List.of()));
+    }
+
+    @Test
+    void recipeValidator_failsOnIngredientNonPositiveQuantity() {
+        RecipeValidator validator = new RecipeValidator();
+
+        assertThrows(ValidationException.class, () ->
+                validator.validate("u1", "Name", "Desc", 1,
+                        List.of(new Ingredient("Sugar", 0, Unit.GRAMS)),
+                        List.of()));
+    }
+
+    @Test
+    void recipeValidator_failsOnBlankStepDescription() {
+        RecipeValidator validator = new RecipeValidator();
+
+        assertThrows(ValidationException.class, () ->
+                validator.validate("u1", "Name", "Desc", 1, List.of(),
+                        List.of(new InstructionStep("   "))));
+    }
+
+    @Test
+    void recipeValidator_failsOnNegativeTimedStepSeconds() {
+        RecipeValidator validator = new RecipeValidator();
+
+        assertThrows(ValidationException.class, () ->
+                validator.validate("u1", "Name", "Desc", 1, List.of(),
+                        List.of(new TimedInstructionStep("Wait", -1))));
+    }
+
+    @Test
+    void recipeValidator_validateRecipeId_failsOnNullOrBlank() {
+        RecipeValidator validator = new RecipeValidator();
+
+        assertThrows(ValidationException.class, () -> validator.validateRecipeId(null));
+        assertThrows(ValidationException.class, () -> validator.validateRecipeId("   "));
+    }
+
+    @Test
+    void updateRecipe_throwsIfRecipeNotFound() {
+        RecipeManagerImpl manager = makeManager();
+        assertThrows(RecipeNotFoundException.class,
+                () -> manager.updateRecipe("u1", "missing-id", "Name", "Desc", 2));
     }
 }
