@@ -1,15 +1,14 @@
 package com.example.forkstack.business.services;
 
+import com.example.forkstack.business.constants.ValidationMessages;
 import com.example.forkstack.business.validation.RecipeNotFoundException;
 import com.example.forkstack.business.validation.RecipeValidator;
 import com.example.forkstack.business.validation.UserValidator;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
-import com.example.forkstack.models.TimedInstructionStep;
 import com.example.forkstack.persistence.RecipePersistence;
 
-import java.util.ArrayList;
 import java.util.List;
 
 
@@ -17,14 +16,16 @@ public class RecipeManagerImpl implements RecipeManager {
     private final RecipePersistence recipePersistence;
     private final RecipeValidator recipeValidator;
     private final UserValidator userValidator;
-    private static final String RECIPE_NOT_FOUND = "Recipe not found";
-    private static final String RECIPE_HAS_NO_STEPS = "Recipe does not have any steps.";
+    private final RecipeScaler recipeScaler;
+    private final CookTimeEstimator cookTimeEstimator;
 
 
     public RecipeManagerImpl(RecipePersistence recipePersistence, RecipeValidator recipeValidator, UserValidator userValidator) {
         this.recipePersistence = recipePersistence;
         this.recipeValidator = recipeValidator;
         this.userValidator = userValidator;
+        this.recipeScaler = new RecipeScaler();
+        this.cookTimeEstimator = new CookTimeEstimator();
     }
 
     public Recipe createRecipe(String userId, String name, String description, double servings) {
@@ -56,13 +57,13 @@ public class RecipeManagerImpl implements RecipeManager {
 
         // Check if the recipe exists.
         Recipe existing = recipePersistence.getRecipeById(userId, recipeId);
-        if (existing == null) throw new RecipeNotFoundException(RECIPE_NOT_FOUND);
+        if (existing == null) throw new RecipeNotFoundException(ValidationMessages.RECIPE_NOT_FOUND);
 
         setRecipe(existing, name, description, servings, ingredients, steps);
 
         // Update the recipe.
         Recipe updated = recipePersistence.updateRecipe(existing);
-        if (updated == null) throw new RecipeNotFoundException(RECIPE_NOT_FOUND);
+        if (updated == null) throw new RecipeNotFoundException(ValidationMessages.RECIPE_NOT_FOUND);
         updated.getTimestamps().markUpdated();
         return updated;
     }
@@ -73,7 +74,7 @@ public class RecipeManagerImpl implements RecipeManager {
         boolean deleted =  recipePersistence.deleteRecipe(userId, recipeId);
 
         if (!deleted) {
-            throw new RecipeNotFoundException(RECIPE_NOT_FOUND);
+            throw new RecipeNotFoundException(ValidationMessages.RECIPE_NOT_FOUND);
         }
         return true;
     }
@@ -84,7 +85,7 @@ public class RecipeManagerImpl implements RecipeManager {
         Recipe recipe = recipePersistence.getRecipeById(userId, recipeId);
 
         if (recipe == null) {
-            throw new RecipeNotFoundException("Recipe not found");
+            throw new RecipeNotFoundException(ValidationMessages.RECIPE_NOT_FOUND);
         }
 
         return recipe;
@@ -95,40 +96,14 @@ public class RecipeManagerImpl implements RecipeManager {
         return recipePersistence.getRecipesByUser(userId);
     }
 
-    public Recipe previewScaledRecipe(String userId, String recipeId, double multiplier){
-
+        public Recipe previewScaledRecipe(String userId, String recipeId, double multiplier) {
         Recipe original = getRecipeById(userId, recipeId);
-
-        // Scale the recipe.
-        double newServings = ServingScaler.scaleServings(original.getServings(), multiplier);
-        Recipe scaled = new Recipe(original.getUserId(), original.getName(), original.getDescription(), newServings);
-        scaled.setSteps(original.getSteps());
-
-        // Scale the ingredients.
-        List<Ingredient> scaledIngredients = new ArrayList<>();
-        for (Ingredient ingredient:original.getIngredients()){
-            double newQuantity = ServingScaler.scaleAmount(ingredient.getQuantity(), original.getServings(), newServings);
-            Ingredient scaledIngredient = new Ingredient(ingredient.getName(), newQuantity, ingredient.getUnit());
-            scaledIngredients.add(scaledIngredient);
-        }
-        scaled.setIngredients(scaledIngredients);
-
-        return scaled;
+        return recipeScaler.scalePreview(original, multiplier);
     }
 
+
     public int getEstimatedCookTime(Recipe recipe) {
-        if (recipe.getSteps() == null) throw new IllegalArgumentException(RECIPE_HAS_NO_STEPS);
-
-        int totalSeconds = 0;
-        for (InstructionStep step : recipe.getSteps()) {
-            if (step instanceof TimedInstructionStep) {
-                totalSeconds += ((TimedInstructionStep) step).getSeconds();
-            }
-        }
-
-        // If there is a remainder, returns the next integer.
-        // e.g. if totalSeconds = 61, returns 2.
-        return Math.ceilDiv(totalSeconds, 60);
+        return cookTimeEstimator.estimateMinutes(recipe);
     }
 
     private void setRecipe(Recipe recipe, String name, String description, double servings, List<Ingredient> ingredients, List<InstructionStep> steps) {

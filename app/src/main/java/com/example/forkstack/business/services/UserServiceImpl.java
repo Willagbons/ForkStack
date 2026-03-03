@@ -70,7 +70,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public User logout(String id) {
         User user = repo.getUserById(id);
-        if (user == null) throw new UserNotFoundException("User not found.");
+        if (user == null) throw new UserNotFoundException(ValidationMessages.USER_NOT_FOUND);
 
         // Update user status and save.
         user.setIsLoggedIn(false);
