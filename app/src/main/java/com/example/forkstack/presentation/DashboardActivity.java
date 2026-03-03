@@ -1,5 +1,6 @@
 package com.example.forkstack.presentation;
 
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
@@ -11,10 +12,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
-import com.example.forkstack.business.services.RecipeManagerImpl;
+import com.example.forkstack.business.services.RecipeManager;
+import com.example.forkstack.business.services.UserService;
 import com.example.forkstack.models.Recipe;
-import com.example.forkstack.models.User;
-import com.example.forkstack.persistence.UserPersistence;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +26,7 @@ public class DashboardActivity extends AppCompatActivity {
     public static final String EXTRA_USER_ID = "USER_ID";
     public static final String EXTRA_RECIPE_ID = "RECIPE_ID";
 
-    private RecipeManagerImpl recipeManager;
+    private RecipeManager recipeManager;
     private RecipeAdapter adapter;
 
     private List<Recipe> currentRecipes = new ArrayList<>();
@@ -36,37 +36,41 @@ public class DashboardActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_dashboard);
 
-        // Get user id.
+        injectUserId();
+        recipeManager = AppServices.getRecipeManager(); // Get recipe manager.
+
+        RecyclerView recipeRecyclerView = findViewById(R.id.recipe_list);
+        setupRecyclerView(recipeRecyclerView);
+
+        setupEventListeners();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshList();
+    }
+
+    private void injectUserId() {
         userId = getIntent().getStringExtra(EXTRA_USER_ID);
         if (userId == null || userId.isBlank()) {
             Toast.makeText(this, "No user logged in.", Toast.LENGTH_SHORT).show();
             finish();
-            return;
         }
+    }
 
-        recipeManager = AppServices.getRecipeManager(); // Get recipe manager.
-
-        // Get recycler view element.
-        RecyclerView recipeRecyclerView = findViewById(R.id.recipe_list);
-
-        // Set up recycler view.
-        recipeRecyclerView.setLayoutManager(new LinearLayoutManager(this));
+    private void setupRecyclerView(RecyclerView recyclerView) {
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
         adapter = new RecipeAdapter(currentRecipes, new RecipeAdapter.OnRecipeClickListener() {
             @Override
             public void onOpenRecipe(Recipe recipe) {
-                Intent intent = new Intent(DashboardActivity.this, ViewRecipeActivity.class);
-                intent.putExtra(EXTRA_USER_ID, userId);
-                intent.putExtra(EXTRA_RECIPE_ID, recipe.getId());
-                startActivity(intent);
+                startRecipeFormActivity(ViewRecipeActivity.class, recipe.getId());
             }
 
             @Override
             public void onEditRecipe(Recipe recipe) {
                 // Open edit recipe activity.
-                Intent intent = new Intent(DashboardActivity.this, EditRecipeActivity.class);
-                intent.putExtra(EXTRA_USER_ID, userId);
-                intent.putExtra(EXTRA_RECIPE_ID, recipe.getId());
-                startActivity(intent);
+                startRecipeFormActivity(EditRecipeActivity.class, recipe.getId());
             }
 
             @Override
@@ -75,8 +79,17 @@ public class DashboardActivity extends AppCompatActivity {
                 confirmDelete(recipe);
             }
         });
-        recipeRecyclerView.setAdapter(adapter);
+        recyclerView.setAdapter(adapter);
+    }
 
+    private void startRecipeFormActivity(Class<?> activity, String recipeId) {
+        Intent intent = new Intent(DashboardActivity.this, activity);
+        intent.putExtra(EXTRA_USER_ID, userId);
+        intent.putExtra(EXTRA_RECIPE_ID, recipeId);
+        startActivity(intent);
+    }
+
+    private void setupEventListeners() {
         // Floating action button.
         findViewById(R.id.add_recipe_button).setOnClickListener(v -> {
             Intent intent = new Intent(this, AddRecipeActivity.class);
@@ -86,16 +99,8 @@ public class DashboardActivity extends AppCompatActivity {
 
         // Account button.
         findViewById(R.id.account_button).setOnClickListener(v -> {
-//            confirmLogout(user);
-            // CHANGE SIGNATURE
             confirmLogout();
         });
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        refreshList();
     }
 
     // Refreshes the recipe list.
@@ -132,21 +137,13 @@ public class DashboardActivity extends AppCompatActivity {
 
     // Prompts the user for the confirmation of logging out.
     private void confirmLogout() {
-        UserPersistence userPersistence = AppServices.getUserPersistence();
-        User user = userPersistence.getUserById(userId);
-
-        if (user == null) {
-            Toast.makeText(this, "User not found", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
         new AlertDialog.Builder(this)
                 .setTitle("Logout?")
                 .setMessage("Are you sure you want to logout of your account?")
                 .setPositiveButton("Logout", (dialog, which) -> {
                     try {
-                        user.setIsLoggedIn(false);
-                        userPersistence.updateUser(user);
+                        UserService userService = AppServices.getUserService();
+                        userService.logout(userId);
 
                         Toast.makeText(this, "Logged out", Toast.LENGTH_SHORT).show();
                         Intent intent = new Intent(this, RegisterActivity.class);
