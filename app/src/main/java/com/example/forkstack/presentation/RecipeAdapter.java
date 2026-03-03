@@ -32,26 +32,26 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
     public interface OnRecipeClickListener {
         /**
          * Opens a recipe in a new activity that shows its details.
-         * @param recipe - The recipe to open.
+         * @param recipe to open.
          */
         void onOpenRecipe(Recipe recipe);
 
         /**
          * Opens an activity for editing a recipe.
-         * @param recipe - The recipe to edit.
+         * @param recipe to edit.
          */
         void onEditRecipe(Recipe recipe);
 
         /**
          * Deletes a recipe.
-         * @param recipe - The recipe to delete.
+         * @param recipe to delete.
          */
         void onDeleteRecipe(Recipe recipe);
     }
 
     /**
      * Sets the recipes to be displayed in the adapter.
-     * @param newRecipes - Recipes to set.
+     * @param newRecipes to set.
      */
     protected void setRecipes(List<Recipe> newRecipes) {
         if (newRecipes != null) {

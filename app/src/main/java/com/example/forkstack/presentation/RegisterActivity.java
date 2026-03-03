@@ -14,11 +14,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
 import com.example.forkstack.business.services.UserServiceImpl;
-import com.example.forkstack.business.validation.UserValidator;
 import com.example.forkstack.models.User;
 import com.example.forkstack.models.dtos.LoginRequest;
 import com.example.forkstack.models.dtos.RegisterRequest;
-import com.example.forkstack.persistence.fake.UserPersistenceStub;
 
 public class RegisterActivity extends AppCompatActivity {
 

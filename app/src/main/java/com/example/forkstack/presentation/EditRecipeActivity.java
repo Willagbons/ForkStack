@@ -1,28 +1,10 @@
 package com.example.forkstack.presentation;
 
-import android.os.Bundle;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.ImageButton;
-import android.widget.LinearLayout;
-import android.widget.Spinner;
-import android.widget.Toast;
-
-import androidx.appcompat.app.AppCompatActivity;
-
 import com.example.forkstack.R;
-import com.example.forkstack.application.AppServices;
-import com.example.forkstack.business.services.RecipeManagerImpl;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
-import com.example.forkstack.models.TimedInstructionStep;
-import com.example.forkstack.models.Unit;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class EditRecipeActivity extends RecipeFormActivity {

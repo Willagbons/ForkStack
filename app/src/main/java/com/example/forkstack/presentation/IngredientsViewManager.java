@@ -1,7 +1,6 @@
 package com.example.forkstack.presentation;
 
 import android.content.Context;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
@@ -12,9 +11,6 @@ import android.widget.Spinner;
 import com.example.forkstack.R;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.Unit;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class IngredientsViewManager extends ViewManager<Ingredient> {
     public IngredientsViewManager(Context context, LinearLayout container, ImageButton addButton) {

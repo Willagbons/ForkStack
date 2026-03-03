@@ -12,6 +12,12 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
+import com.example.forkstack.models.Ingredient;
+import com.example.forkstack.models.InstructionStep;
+import com.example.forkstack.models.Recipe;
+import com.example.forkstack.models.TimedInstructionStep;
+import com.example.forkstack.models.Unit;
+import com.example.forkstack.models.User;
 import com.example.forkstack.business.services.RecipeManager;
 import com.example.forkstack.business.services.UserService;
 import com.example.forkstack.models.Recipe;
@@ -101,6 +107,8 @@ public class DashboardActivity extends AppCompatActivity {
         findViewById(R.id.account_button).setOnClickListener(v -> {
             confirmLogout();
         });
+
+        populateRecipes();
     }
 
     // Refreshes the recipe list.
@@ -156,5 +164,36 @@ public class DashboardActivity extends AppCompatActivity {
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
+    }
+
+    private void populateRecipes() {
+        if (!recipeManager.getRecipesByUser(userId).isEmpty()) return;
+
+        recipeManager.createRecipe(userId, "Pasta Carbonara", "A classic Italian pasta dish", 2,
+                List.of(
+                        new Ingredient("Spaghetti", 200, Unit.GRAMS),
+                        new Ingredient("Eggs", 2, Unit.NONE),
+                        new Ingredient("Parmesan", 100, Unit.GRAMS),
+                        new Ingredient("Bacon", 150, Unit.GRAMS)
+                ),
+                List.of(
+                        new TimedInstructionStep("Boil pasta until al dente", 600),
+                        new InstructionStep("Fry bacon until crispy"),
+                        new TimedInstructionStep("Mix eggs and parmesan, then combine all ingredients off the heat", 120)
+                )
+        );
+
+        recipeManager.createRecipe(userId, "Scrambled Eggs", "Simple and fluffy scrambled eggs", 1,
+                List.of(
+                        new Ingredient("Eggs", 3, Unit.NONE),
+                        new Ingredient("Butter", 10, Unit.GRAMS),
+                        new Ingredient("Salt", 1, Unit.GRAMS)
+                ),
+                List.of(
+                        new InstructionStep("Whisk eggs with salt"),
+                        new TimedInstructionStep("Melt butter in pan on low heat", 60),
+                        new TimedInstructionStep("Add eggs and stir slowly until just set", 180)
+                )
+        );
     }
 }
