@@ -53,8 +53,10 @@ dependencies {
     implementation(libs.activity)
     implementation(libs.constraintlayout)
     implementation(libs.junit.jupiter)
+    implementation(libs.sqlite)
+    implementation("androidx.sqlite:sqlite-framework:2.4.0")
 
-     // JUnit 5
+    // JUnit 5
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.jupiter.engine)
     testRuntimeOnly(libs.junit.platform.launcher)
