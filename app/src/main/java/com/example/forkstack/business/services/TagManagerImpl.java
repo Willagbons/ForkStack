@@ -24,13 +24,6 @@ public class TagManagerImpl implements TagManager {
         return TagCatalog.normalizeTagName(rawTagName);
     }
 
-    public boolean isValidTagName(String rawTagName) {
-        String normalized = normalize(rawTagName);
-        return tagPersistence.existsByName(normalized);
-    }
 
 
-    public void validateTagName(String rawTagName) {
-        tagValidator.validateTagName(rawTagName);
-    }
 }
