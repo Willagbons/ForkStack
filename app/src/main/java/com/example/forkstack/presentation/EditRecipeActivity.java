@@ -1,6 +1,7 @@
 package com.example.forkstack.presentation;
 
 import com.example.forkstack.R;
+import com.example.forkstack.business.constants.ValidationMessages;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
@@ -102,5 +103,9 @@ public class EditRecipeActivity extends RecipeFormActivity {
         for (InstructionStep step : steps) {
             stepsManager.addRow(step);
         }
+    }
+    @Override
+    protected String getSuccessMessage() {
+        return ValidationMessages.RECIPE_UPDATED;
     }
 }

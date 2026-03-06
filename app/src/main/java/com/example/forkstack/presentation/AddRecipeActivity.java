@@ -1,6 +1,7 @@
 package com.example.forkstack.presentation;
 
 import com.example.forkstack.R;
+import com.example.forkstack.business.constants.ValidationMessages;
 import com.example.forkstack.models.Recipe;
 
 public class AddRecipeActivity extends RecipeFormActivity {
@@ -29,5 +30,10 @@ public class AddRecipeActivity extends RecipeFormActivity {
         for (String tagName : viewModel.getTagNames()) {
             recipeManager.addTag(userId, created.getId(), tagName);
         }
+    }
+
+    @Override
+    protected String getSuccessMessage() {
+        return ValidationMessages.RECIPE_CREATED;
     }
 }

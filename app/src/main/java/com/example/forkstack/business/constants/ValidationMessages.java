@@ -23,10 +23,12 @@ public class ValidationMessages {
     public static final String PASSWORD_TOO_LONG = "Password cannot be more than %d characters.";
 
 
+    public static final String RECIPE_CREATED = "Recipe created!";
+    public static final String RECIPE_UPDATED = "Recipe updated!";
     public static final String INVALID_RECIPE_ID = "Invalid recipeId.";
     public static final String USER_ID_REQUIRED = "User id required.";
     public static final String RECIPE_NOT_FOUND = "Recipe not found.";
-    public static final String RECIPE_NO_STEPS = "Recipe does not have ay steps.";
+    public static final String RECIPE_NO_STEPS = "Recipe does not have any steps.";
     public static final String RECIPE_NAME_REQUIRED = "Recipe name is required.";
     public static final String RECIPE_DESCRIPTION_REQUIRED = "Recipe description is required.";
     public static final String SERVINGS_INVALID = "Servings must be > 0";

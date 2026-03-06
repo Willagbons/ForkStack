@@ -35,6 +35,7 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
     protected Button saveButton;
 
     protected String userId;
+    protected abstract String getSuccessMessage();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -153,7 +154,7 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
         try {
             RecipeViewModel model = collectRecipeInformation();
             saveRecipe(model);
-            showToast("Recipe created!");
+            showToast(getSuccessMessage());
             finish();
         } catch (IllegalArgumentException e) {
             showToast(e.getMessage());
