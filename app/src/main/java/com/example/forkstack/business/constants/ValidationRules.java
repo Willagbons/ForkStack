@@ -11,4 +11,6 @@ public final class ValidationRules {
 
     public static final int PASSWORD_MIN_LENGTH = 8;
     public static final int PASSWORD_MAX_LENGTH = 50;
+
+    public static final int MAX_TAGS_PER_RECIPE = 10;
 }

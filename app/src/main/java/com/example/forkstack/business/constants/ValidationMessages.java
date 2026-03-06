@@ -37,4 +37,11 @@ public class ValidationMessages {
     public static final String STEP_INVALID = "Instruction step is invalid.";
     public static final String STEP_DESCRIPTION_REQUIRED = "Instruction step description is required.";
     public static final String STEP_TIME_INVALID = "Step time must be 0 seconds or more.";
+
+
+    public static final String TAG_REQUIRED = "Tag is required.";
+    public static final String TAG_NOT_PREBUILT = "Tag must be chosen from the prebuilt list.";
+    public static final String TAG_ALREADY_ON_RECIPE = "Recipe already has this tag.";
+    public static final String TAG_NOT_ON_RECIPE = "Recipe does not contain that tag.";
+    public static final String TOO_MANY_TAGS = "Recipe has too many tags.";
 }
