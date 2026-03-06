@@ -31,4 +31,10 @@ public interface RecipeManager {
     Recipe previewScaledRecipe(String userId, String recipeId, double multiplier);
 
     int getEstimatedCookTime(Recipe recipe);
+
+    Recipe addTag(String userId, String recipeId, String rawTagName);
+
+    Recipe removeTag(String userId, String recipeId, String rawTagName);
+
+    Recipe replaceTag(String userId, String recipeId, String oldRawTagName, String newRawTagName);
 }

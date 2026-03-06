@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.example.forkstack.business.validation.RecipeNotFoundException;
 import com.example.forkstack.business.validation.RecipeValidator;
+import com.example.forkstack.business.validation.TagValidator;
 import com.example.forkstack.business.validation.UserValidator;
 import com.example.forkstack.business.validation.ValidationException;
 import com.example.forkstack.models.Recipe;
@@ -15,7 +16,9 @@ import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.TimedInstructionStep;
 import com.example.forkstack.models.Unit;
+import com.example.forkstack.persistence.TagPersistence;
 import com.example.forkstack.persistence.fake.RecipePersistenceStub;
+import com.example.forkstack.persistence.fake.TagPersistenceStub;
 
 import org.junit.jupiter.api.Test;
 
@@ -32,7 +35,10 @@ public class RecipeManagerTest {
         RecipePersistence persistence = new RecipePersistenceStub();
         RecipeValidator recipeValidator = new RecipeValidator();
         UserValidator userValidator = new UserValidator();
-        return new RecipeManagerImpl(persistence, recipeValidator, userValidator);
+        TagPersistence tagPersistence = new TagPersistenceStub();
+        TagValidator tagValidator = new TagValidator();
+        TagManager tagManager = new TagManagerImpl(tagPersistence,tagValidator);
+        return new RecipeManagerImpl(persistence, recipeValidator, userValidator,tagManager,tagValidator);
     }
 
     // Read tests
@@ -302,5 +308,102 @@ public class RecipeManagerTest {
         RecipeManagerImpl manager = makeManager();
         assertThrows(RecipeNotFoundException.class,
                 () -> manager.updateRecipe("u1", "missing-id", "Name", "Desc", 2));
+    }
+
+    @Test
+    void addTag_addsValidPrebuiltTag() {
+        RecipeManagerImpl manager = makeManager();
+
+        Recipe created = manager.createRecipe("u1", "Pasta", "Desc", 2);
+        Recipe updated = manager.addTag("u1", created.getId(), "Vegetarian");
+
+        assertTrue(updated.getTagNames().contains("Vegetarian"));
+    }
+
+    @Test
+    void addTag_trimsWhitespace() {
+        RecipeManagerImpl manager = makeManager();
+
+        Recipe created = manager.createRecipe("u1", "Soup", "Desc", 2);
+        Recipe updated = manager.addTag("u1", created.getId(), "  Vegan  ");
+
+        assertTrue(updated.getTagNames().contains("Vegan"));
+    }
+
+    @Test
+    void addTag_rejectsNonPrebuiltTag() {
+        RecipeManagerImpl manager = makeManager();
+
+        Recipe created = manager.createRecipe("u1", "Soup", "Desc", 2);
+
+        assertThrows(ValidationException.class,
+                () -> manager.addTag("u1", created.getId(), "My Custom Tag"));
+    }
+
+    @Test
+    void addTag_rejectsDuplicateTag() {
+        RecipeManagerImpl manager = makeManager();
+
+        Recipe created = manager.createRecipe("u1", "Soup", "Desc", 2);
+        manager.addTag("u1", created.getId(), "Vegetarian");
+
+        assertThrows(ValidationException.class,
+                () -> manager.addTag("u1", created.getId(), "Vegetarian"));
+    }
+
+    @Test
+    void removeTag_removesExistingTag() {
+        RecipeManagerImpl manager = makeManager();
+
+        Recipe created = manager.createRecipe("u1", "Soup", "Desc", 2);
+        manager.addTag("u1", created.getId(), "Vegetarian");
+
+        Recipe updated = manager.removeTag("u1", created.getId(), "Vegetarian");
+
+        assertTrue(updated.getTagNames().isEmpty());
+    }
+
+    @Test
+    void removeTag_throwsIfTagNotOnRecipe() {
+        RecipeManagerImpl manager = makeManager();
+
+        Recipe created = manager.createRecipe("u1", "Soup", "Desc", 2);
+
+        assertThrows(ValidationException.class,
+                () -> manager.removeTag("u1", created.getId(), "Vegetarian"));
+    }
+
+    @Test
+    void replaceTag_replacesOldTagWithNewTag() {
+        RecipeManagerImpl manager = makeManager();
+
+        Recipe created = manager.createRecipe("u1", "Soup", "Desc", 2);
+        manager.addTag("u1", created.getId(), "Vegetarian");
+
+        Recipe updated = manager.replaceTag("u1", created.getId(), "Vegetarian", "Vegan");
+
+        assertTrue(updated.getTagNames().contains("Vegan"));
+        assertTrue(!updated.getTagNames().contains("Vegetarian"));
+    }
+
+    @Test
+    void replaceTag_throwsIfOldTagNotOnRecipe() {
+        RecipeManagerImpl manager = makeManager();
+
+        Recipe created = manager.createRecipe("u1", "Soup", "Desc", 2);
+
+        assertThrows(ValidationException.class,
+                () -> manager.replaceTag("u1", created.getId(), "Vegetarian", "Vegan"));
+    }
+
+    @Test
+    void replaceTag_throwsIfNewTagInvalid() {
+        RecipeManagerImpl manager = makeManager();
+
+        Recipe created = manager.createRecipe("u1", "Soup", "Desc", 2);
+        manager.addTag("u1", created.getId(), "Vegetarian");
+
+        assertThrows(ValidationException.class,
+                () -> manager.replaceTag("u1", created.getId(), "Vegetarian", "Custom"));
     }
 }

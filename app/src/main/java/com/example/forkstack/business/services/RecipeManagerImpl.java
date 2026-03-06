@@ -3,6 +3,7 @@ package com.example.forkstack.business.services;
 import com.example.forkstack.business.constants.ValidationMessages;
 import com.example.forkstack.business.validation.RecipeNotFoundException;
 import com.example.forkstack.business.validation.RecipeValidator;
+import com.example.forkstack.business.validation.TagValidator;
 import com.example.forkstack.business.validation.UserValidator;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
@@ -18,14 +19,18 @@ public class RecipeManagerImpl implements RecipeManager {
     private final UserValidator userValidator;
     private final RecipeScaler recipeScaler;
     private final CookTimeEstimator cookTimeEstimator;
+    private final TagValidator tagValidator;
+    private final TagManager tagManager;
 
 
-    public RecipeManagerImpl(RecipePersistence recipePersistence, RecipeValidator recipeValidator, UserValidator userValidator) {
+    public RecipeManagerImpl(RecipePersistence recipePersistence, RecipeValidator recipeValidator, UserValidator userValidator, TagManager tagManager, TagValidator tagValidator) {
         this.recipePersistence = recipePersistence;
         this.recipeValidator = recipeValidator;
         this.userValidator = userValidator;
         this.recipeScaler = new RecipeScaler();
         this.cookTimeEstimator = new CookTimeEstimator();
+        this.tagManager = tagManager;
+        this.tagValidator = tagValidator;
     }
 
     public Recipe createRecipe(String userId, String name, String description, double servings) {
@@ -118,5 +123,62 @@ public class RecipeManagerImpl implements RecipeManager {
         userValidator.validateUserId(userId);
         recipeValidator.validateRecipeId(recipeId);
     }
+
+    public Recipe addTag(String userId, String recipeId, String rawTagName) {
+        Recipe recipe = getRecipeById(userId, recipeId);
+
+        String normalizedTagName = tagManager.normalize(rawTagName);
+        tagValidator.validateTagName(normalizedTagName);
+        tagValidator.validateCanAddTag(recipe.getTagNames(), normalizedTagName);
+
+        recipe.addTagName(normalizedTagName);
+
+        Recipe updated = recipePersistence.updateRecipe(recipe);
+        if (updated == null) {
+            throw new RecipeNotFoundException(ValidationMessages.RECIPE_NOT_FOUND);
+        }
+
+        updated.getTimestamps().markUpdated();
+        return updated;
+    }
+
+    public Recipe removeTag(String userId, String recipeId, String rawTagName) {
+        Recipe recipe = getRecipeById(userId, recipeId);
+
+        String normalizedTagName = tagManager.normalize(rawTagName);
+        tagValidator.validateCanRemoveTag(recipe.getTagNames(), normalizedTagName);
+
+        recipe.removeTagName(normalizedTagName);
+
+        Recipe updated = recipePersistence.updateRecipe(recipe);
+        if (updated == null) {
+            throw new RecipeNotFoundException(ValidationMessages.RECIPE_NOT_FOUND);
+        }
+
+        updated.getTimestamps().markUpdated();
+        return updated;
+    }
+
+    public Recipe replaceTag(String userId, String recipeId, String oldRawTagName, String newRawTagName) {
+        Recipe recipe = getRecipeById(userId, recipeId);
+
+        String normalizedOldTagName = tagManager.normalize(oldRawTagName);
+        String normalizedNewTagName = tagManager.normalize(newRawTagName);
+
+        tagValidator.validateTagName(normalizedNewTagName);
+        tagValidator.validateCanReplaceTag(recipe.getTagNames(), normalizedOldTagName, normalizedNewTagName);
+
+        recipe.removeTagName(normalizedOldTagName);
+        recipe.addTagName(normalizedNewTagName);
+
+        Recipe updated = recipePersistence.updateRecipe(recipe);
+        if (updated == null) {
+            throw new RecipeNotFoundException(ValidationMessages.RECIPE_NOT_FOUND);
+        }
+
+        updated.getTimestamps().markUpdated();
+        return updated;
+    }
+
 }
 
