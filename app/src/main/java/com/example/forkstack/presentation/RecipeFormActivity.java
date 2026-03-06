@@ -12,11 +12,14 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
 import com.example.forkstack.business.services.RecipeManager;
+import com.example.forkstack.business.services.TagManager;
 import com.example.forkstack.business.validation.RecipeValidator;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 
+
 import java.util.List;
+import java.util.Set;
 
 public abstract class RecipeFormActivity extends AppCompatActivity {
     protected RecipeManager recipeManager;
@@ -24,7 +27,8 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
 
     protected IngredientsViewManager ingredientsManager;
     protected StepsViewManager stepsManager;
-
+    protected TagManager tagManager;
+    protected TagsViewManager tagsManager;
     protected EditText nameInput;
     protected EditText descriptionInput;
     protected EditText servingsInput;
@@ -77,6 +81,7 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
     private void initializeDependencies() {
         recipeManager = AppServices.getRecipeManager();
         recipeValidator = new RecipeValidator();
+        tagManager = AppServices.getTagManager();
     }
 
     /**
@@ -93,9 +98,12 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
         LinearLayout stepContainer = findViewById(R.id.container_steps);
         ImageButton addIngredientButton = findViewById(R.id.btn_add_ingredient);
         ImageButton addStepButton = findViewById(R.id.btn_add_step);
+        LinearLayout tagContainer = findViewById(R.id.container_tags);
+        Button addTagButton = findViewById(R.id.btn_add_tag);
 
         ingredientsManager = new IngredientsViewManager(this, ingredientContainer, addIngredientButton);
         stepsManager = new StepsViewManager(this, stepContainer, addStepButton);
+        tagsManager = new TagsViewManager(this, tagContainer, addTagButton, tagManager);
     }
 
     /**
@@ -129,8 +137,9 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
 
         List<Ingredient> ingredients = ingredientsManager.collectItems();
         List<InstructionStep> steps = stepsManager.collectItems();
+        Set<String> tagNames = tagsManager.getSelectedTagNames();
 
-        return new RecipeViewModel(name, description, servingsStr, ingredients, steps);
+        return new RecipeViewModel(name, description, servingsStr, ingredients, steps,tagNames);
     }
 
     private String getTrimmedTextInput(EditText input) {
