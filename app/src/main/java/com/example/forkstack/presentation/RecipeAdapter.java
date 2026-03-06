@@ -54,6 +54,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
      * @param newRecipes to set.
      */
     protected void setRecipes(List<Recipe> newRecipes) {
+        recipes.clear();
         if (newRecipes != null) {
             recipes.addAll(newRecipes);
         }
@@ -79,6 +80,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         holder.title.setText(recipe.getName());
         holder.description.setText(recipe.getDescription());
         holder.servings.setText("Servings: " + recipe.getServings());
+        holder.tags.setText(formatTags(recipe));
 
         // Set open recipe on click listener.
         holder.itemView.setOnClickListener(v -> listener.onOpenRecipe(recipe));
@@ -109,6 +111,14 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         });
     }
 
+    private String formatTags(Recipe recipe) {
+        if (recipe.getTagNames().isEmpty()) {
+            return "Tags: None";
+        }
+
+        return "Tags: " + String.join(", ", recipe.getTagNames());
+    }
+
     @Override
     public int getItemCount() { return recipes.size(); }
 
@@ -122,6 +132,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         final TextView description;
         final TextView servings;
         final ImageButton menu;
+        final TextView tags;
 
         RecipeViewHolder(@NonNull View recipeView) {
             super(recipeView);
@@ -129,6 +140,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
             description = recipeView.findViewById(R.id.recipe_description);
             servings = recipeView.findViewById(R.id.recipe_servings);
             menu = recipeView.findViewById(R.id.recipe_menu);
+            tags = recipeView.findViewById(R.id.recipe_tags);
         }
     }
 }
