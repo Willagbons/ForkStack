@@ -28,6 +28,9 @@ public class RecipeValidator {
         if (ingredient == null) {
             throw new ValidationException(ValidationMessages.INGREDIENT_INVALID);
         }
+        if (ingredient.getId() == null || ingredient.getId().isBlank()) {
+            throw new ValidationException(ValidationMessages.INGREDIENT_ID_REQUIRED);
+        }
         if (ingredient.getName() == null || ingredient.getName().isBlank()) {
             throw new ValidationException(ValidationMessages.INGREDIENT_NAME_REQUIRED);
         }
@@ -42,6 +45,9 @@ public class RecipeValidator {
     public void validateStep(InstructionStep step) {
         if (step == null) {
             throw new ValidationException(ValidationMessages.STEP_INVALID);
+        }
+        if (step.getId() == null || step.getId().isBlank()) {
+            throw new ValidationException(ValidationMessages.STEP_ID_REQUIRED);
         }
         if (step.getDescription() == null || step.getDescription().isBlank()) {
             throw new ValidationException(ValidationMessages.STEP_DESCRIPTION_REQUIRED);
