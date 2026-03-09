@@ -101,7 +101,7 @@ public class RecipeManagerImpl implements RecipeManager {
         return recipePersistence.getRecipesByUser(userId);
     }
 
-        public Recipe previewScaledRecipe(String userId, String recipeId, double multiplier) {
+    public Recipe previewScaledRecipe(String userId, String recipeId, double multiplier) {
         Recipe original = getRecipeById(userId, recipeId);
         return recipeScaler.scalePreview(original, multiplier);
     }
