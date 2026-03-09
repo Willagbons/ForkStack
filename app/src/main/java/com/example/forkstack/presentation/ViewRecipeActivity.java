@@ -17,7 +17,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
-import com.example.forkstack.business.services.RecipeManagerImpl;
+import com.example.forkstack.business.services.RecipeManager;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.TimedInstructionStep;
@@ -26,7 +26,7 @@ import java.util.Locale;
 
 public class ViewRecipeActivity extends AppCompatActivity {
 
-    private RecipeManagerImpl recipeManager;
+    private RecipeManager recipeManager;
 
     private ImageView recipeImage;
     private TextView title;

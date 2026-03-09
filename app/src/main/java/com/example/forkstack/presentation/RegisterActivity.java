@@ -13,14 +13,14 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
-import com.example.forkstack.business.services.UserServiceImpl;
+import com.example.forkstack.business.services.UserService;
 import com.example.forkstack.models.User;
 import com.example.forkstack.models.dtos.LoginRequest;
 import com.example.forkstack.models.dtos.RegisterRequest;
 
 public class RegisterActivity extends AppCompatActivity {
 
-    private UserServiceImpl userService;
+    private UserService userService;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

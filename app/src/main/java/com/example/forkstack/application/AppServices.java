@@ -1,7 +1,10 @@
 package com.example.forkstack.application;
 
+import com.example.forkstack.business.services.RecipeManager;
 import com.example.forkstack.business.services.RecipeManagerImpl;
+import com.example.forkstack.business.services.TagManager;
 import com.example.forkstack.business.services.TagManagerImpl;
+import com.example.forkstack.business.services.UserService;
 import com.example.forkstack.business.services.UserServiceImpl;
 import com.example.forkstack.business.validation.RecipeValidator;
 import com.example.forkstack.business.validation.TagValidator;
@@ -18,11 +21,11 @@ import com.example.forkstack.persistence.fake.UserPersistenceStub;
  * Keeps a single RecipePersistenceStub instance shared across activities.
  */
 public class AppServices {
-    private static UserServiceImpl userService;
+    private static UserService userService;
     private static UserPersistence userPersistence;
-    private static RecipeManagerImpl recipeManager;
+    private static RecipeManager recipeManager;
     private static RecipePersistence recipePersistence;
-    private static TagManagerImpl tagManager;
+    private static TagManager tagManager;
     private static TagPersistence tagPersistence;
 
     public static UserPersistence getUserPersistence() {
@@ -32,7 +35,7 @@ public class AppServices {
         return userPersistence;
     }
 
-    public static UserServiceImpl getUserService() {
+    public static UserService getUserService() {
         if (userService == null) {
             userService = new UserServiceImpl(getUserPersistence(), new UserValidator());
         }
@@ -46,7 +49,7 @@ public class AppServices {
         return recipePersistence;
     }
 
-    public static RecipeManagerImpl getRecipeManager() {
+    public static RecipeManager getRecipeManager() {
         if (recipeManager == null) {
             recipeManager = new RecipeManagerImpl(
                     getRecipePersistence(),
@@ -66,7 +69,7 @@ public class AppServices {
         return tagPersistence;
     }
 
-    public static TagManagerImpl getTagManager() {
+    public static TagManager getTagManager() {
         if (tagManager == null) {
             tagManager = new TagManagerImpl(getTagPersistence(), new TagValidator());
         }
