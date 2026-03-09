@@ -56,11 +56,4 @@ public class UserPersistenceStub implements UserPersistence {
     public User getUserByEmail(String email) {
         return usersByEmail.get(email);
     }
-
-    // Helper function for login purposes.
-    public User getUserByUsernameOrEmail(String usernameOrEmail) {
-        User user = usersByUsername.get(usernameOrEmail);
-        if (user == null) user = usersByEmail.get(usernameOrEmail);
-        return user;
-    }
 }
