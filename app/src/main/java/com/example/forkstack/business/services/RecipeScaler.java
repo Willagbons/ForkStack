@@ -1,10 +1,10 @@
 package com.example.forkstack.business.services;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.Recipe;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class RecipeScaler {
 

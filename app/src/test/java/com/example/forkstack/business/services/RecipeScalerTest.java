@@ -3,14 +3,14 @@ package com.example.forkstack.business.services;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 
-import java.util.List;
-
-import org.junit.jupiter.api.Test;
-
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.Unit;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 public class RecipeScalerTest {
 

@@ -25,7 +25,4 @@ public interface UserPersistence {
     public User getUserById(String id);
     public User getUserByUsername(String username);
     public User getUserByEmail(String email);
-
-    // Helper function for login purposes.
-    public User getUserByUsernameOrEmail(String usernameOrEmail);
 }

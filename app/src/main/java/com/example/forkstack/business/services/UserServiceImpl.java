@@ -54,7 +54,8 @@ public class UserServiceImpl implements UserService {
         // Validate the inputs.
         userValidator.validateLogin(usernameOrEmail, password);
 
-        User user = repo.getUserByUsernameOrEmail(usernameOrEmail);
+        User user = getUser(usernameOrEmail);
+
         // If the user doesn't exist, or their password is wrong, throw an exception.
         if (user == null || !user.getPassword().equals(password)) {
             throw new UserNotFoundException(ValidationMessages.USER_NOT_FOUND);
@@ -75,6 +76,16 @@ public class UserServiceImpl implements UserService {
         // Update user status and save.
         user.setIsLoggedIn(false);
         repo.updateUser(user);
+
+        return user;
+    }
+
+    private User getUser(String usernameOrEmail) {
+        User user = repo.getUserByEmail(usernameOrEmail);
+
+        if (user == null) {
+            user = repo.getUserByUsername(usernameOrEmail);
+        }
 
         return user;
     }

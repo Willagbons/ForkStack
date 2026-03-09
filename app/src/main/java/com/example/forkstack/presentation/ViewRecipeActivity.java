@@ -46,6 +46,8 @@ public class ViewRecipeActivity extends AppCompatActivity {
 
     private boolean isFirstLoad = true;
 
+    private LinearLayout tagsContainer;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -84,6 +86,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
         stepsList.setLayoutManager(new LinearLayoutManager(this));
         editRecipeButton = findViewById(R.id.edit_recipe_button);
         totalTime = findViewById(R.id.recipe_total_time);
+        tagsContainer = findViewById(R.id.recipe_tags_container);
     }
 
     /**
@@ -147,6 +150,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
         displayIngredients(recipe);
         displaySteps(recipe);
         displayCookTime(recipe);
+        displayTags(recipe);
     }
 
     /**
@@ -199,6 +203,26 @@ public class ViewRecipeActivity extends AppCompatActivity {
         int totalMinutes = recipeManager.getEstimatedCookTime(recipe);
         String cookTimeStr = "Estimated cook time: " + totalMinutes + " min";
         totalTime.setText(cookTimeStr);
+    }
+
+    private void displayTags(Recipe recipe) {
+        tagsContainer.removeAllViews();
+
+        if (recipe.getTagNames().isEmpty()) {
+            TextView emptyView = new TextView(this);
+            emptyView.setText("No tags");
+            emptyView.setTextSize(16);
+            tagsContainer.addView(emptyView);
+            return;
+        }
+
+        for (String tagName : recipe.getTagNames()) {
+            TextView tv = new TextView(this);
+            tv.setText(tagName);
+            tv.setTextSize(16);
+            tv.setPadding(0, 8, 0, 8);
+            tagsContainer.addView(tv);
+        }
     }
 
     /**

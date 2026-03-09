@@ -1,9 +1,10 @@
 package com.example.forkstack.business.validation;
 
+import com.example.forkstack.business.constants.ValidationMessages;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.TimedInstructionStep;
-import com.example.forkstack.business.constants.ValidationMessages;
+
 import java.util.List;
 
 public class RecipeValidator {
