@@ -43,8 +43,9 @@ public class RecipeManagerImpl implements RecipeManager {
         recipeValidator.validate(userId, name, description, servings, ingredients, steps);
 
         Recipe recipe = new Recipe(userId, name.trim(), description.trim(), servings);
-        ingredients.forEach(recipe::addIngredient);
-        steps.forEach(recipe::addStep);
+
+        populateIngredients(recipe, ingredients);
+        populateSteps(recipe, steps);
 
         return recipePersistence.insertRecipe(recipe);
     }
@@ -114,9 +115,9 @@ public class RecipeManagerImpl implements RecipeManager {
         recipe.setServings(servings);
 
         recipe.clearIngredients();
-        ingredients.forEach(recipe::addIngredient);
+        populateIngredients(recipe, ingredients);
         recipe.clearSteps();
-        steps.forEach(recipe::addStep);
+        populateSteps(recipe, steps);
     }
 
     private void validateIds(String userId, String recipeId) {
@@ -178,6 +179,20 @@ public class RecipeManagerImpl implements RecipeManager {
 
         updated.getTimestamps().markUpdated();
         return updated;
+    }
+
+    private void populateIngredients(Recipe recipe, List<Ingredient> ingredients) {
+        ingredients.forEach(ingredient -> {
+            recipeValidator.validateIngredient(ingredient);
+            recipe.addIngredient(ingredient);
+        });
+    }
+
+    private void populateSteps(Recipe recipe, List<InstructionStep> steps) {
+        steps.forEach(step -> {
+            recipeValidator.validateStep(step);
+            recipe.addStep(step);
+        });
     }
 
 }

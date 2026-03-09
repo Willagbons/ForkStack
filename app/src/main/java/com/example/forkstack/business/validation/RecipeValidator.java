@@ -24,6 +24,32 @@ public class RecipeValidator {
         validateSteps(steps);
     }
 
+    public void validateIngredient(Ingredient ingredient) {
+        if (ingredient == null) {
+            throw new ValidationException(ValidationMessages.INGREDIENT_INVALID);
+        }
+        if (ingredient.getName() == null || ingredient.getName().isBlank()) {
+            throw new ValidationException(ValidationMessages.INGREDIENT_NAME_REQUIRED);
+        }
+        if (ingredient.getQuantity() <= 0) {
+            throw new ValidationException(ValidationMessages.INGREDIENT_QUANTITY_INVALID);
+        }
+        if (ingredient.getUnit() == null) {
+            throw new ValidationException(ValidationMessages.INGREDIENT_UNIT_REQUIRED);
+        }
+    }
+
+    public void validateStep(InstructionStep step) {
+        if (step == null) {
+            throw new ValidationException(ValidationMessages.STEP_INVALID);
+        }
+        if (step.getDescription() == null || step.getDescription().isBlank()) {
+            throw new ValidationException(ValidationMessages.STEP_DESCRIPTION_REQUIRED);
+        }
+        if (step instanceof TimedInstructionStep && ((TimedInstructionStep)step).getSeconds() < 0) {
+            throw new ValidationException(ValidationMessages.STEP_TIME_INVALID);
+        }
+    }
 
    private void validateUserId(String userId) {
         if (userId == null || userId.trim().isBlank()) {
@@ -43,58 +69,25 @@ public class RecipeValidator {
         }
     }
 
-    /**
-     * Validates that the number of servings is greater than zero.
-     * 
-     * @param servings the servings value to validate
-     * @throws ValidationException if servings is less than or equal to zero
-     */
     private void validateServings(double servings) {
         if (servings <= 0) {
             throw new ValidationException(ValidationMessages.SERVINGS_INVALID);
         }
     }
 
-     /**
-     * Validates ingredient entries. 
-     * Allows null/empty lists.
-      * @param ingredients list item for ingredients in a recipe.
-     */
     private void validateIngredients(List<Ingredient> ingredients) {
         if (ingredients == null) return;
 
         for (Ingredient ing : ingredients) {
-            if (ing == null) {
-                throw new ValidationException(ValidationMessages.INGREDIENT_INVALID);
-            }
-            if (ing.getName() == null || ing.getName().isBlank()) {
-                throw new ValidationException(ValidationMessages.INGREDIENT_NAME_REQUIRED);
-            }
-            if (ing.getQuantity() <= 0) {
-                throw new ValidationException(ValidationMessages.INGREDIENT_QUANTITY_INVALID);
-            }
-            if (ing.getUnit() == null) {
-                throw new ValidationException(ValidationMessages.INGREDIENT_UNIT_REQUIRED);
-            }
+            validateIngredient(ing);
         }
     }
-
 
     private void validateSteps(List<InstructionStep> steps) {
         if (steps == null) return;
 
         for (InstructionStep step : steps) {
-            if (step == null) {
-                throw new ValidationException(ValidationMessages.STEP_INVALID);
-            }
-            if (step.getDescription() == null || step.getDescription().isBlank()) {
-                throw new ValidationException(ValidationMessages.STEP_DESCRIPTION_REQUIRED);
-            }
-            if (step instanceof TimedInstructionStep && ((TimedInstructionStep)step).getSeconds() < 0) {
-                throw new ValidationException(ValidationMessages.STEP_TIME_INVALID);
-            }
+            validateStep(step);
         }
     }
-
-
 }

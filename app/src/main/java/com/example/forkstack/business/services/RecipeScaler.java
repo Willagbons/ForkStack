@@ -4,7 +4,6 @@ import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.Recipe;
 
 public class RecipeScaler {
-
     public Recipe scalePreview(Recipe original, double multiplier) {
         double newServings = ServingScaler.scaleServings(original.getServings(), multiplier);
 
