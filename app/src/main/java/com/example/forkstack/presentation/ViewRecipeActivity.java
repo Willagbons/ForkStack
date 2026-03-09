@@ -1,6 +1,7 @@
 package com.example.forkstack.presentation;
 
 import android.content.Intent;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -13,6 +14,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -23,6 +25,9 @@ import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.TimedInstructionStep;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 
 public class ViewRecipeActivity extends AppCompatActivity {
@@ -212,15 +217,40 @@ public class ViewRecipeActivity extends AppCompatActivity {
             TextView emptyView = new TextView(this);
             emptyView.setText("No tags");
             emptyView.setTextSize(16);
+            emptyView.setPadding(0,8,0,8);
             tagsContainer.addView(emptyView);
             return;
         }
 
-        for (String tagName : recipe.getTagNames()) {
+        List<String> sortedTags = new ArrayList<>(recipe.getTagNames());
+        Collections.sort(sortedTags);
+
+        for (String tagName : sortedTags) {
             TextView tv = new TextView(this);
             tv.setText(tagName);
-            tv.setTextSize(16);
-            tv.setPadding(0, 8, 0, 8);
+            tv.setTextSize(14);
+            tv.setPadding(24, 12, 24, 12);
+
+            GradientDrawable chipBackground = (GradientDrawable)
+                    ContextCompat.getDrawable(this, R.drawable.tag_chip_background).mutate();
+            chipBackground.setColor(ContextCompat.getColor(
+                    this,
+                    TagColorMapper.getBackgroundColorRes(tagName)
+            ));
+
+            tv.setBackground(chipBackground);
+            tv.setTextColor(ContextCompat.getColor(
+                    this,
+                    TagColorMapper.getTextColorRes()
+            ));
+
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+            params.setMargins(0, 0, 0, 12);
+            tv.setLayoutParams(params);
+
             tagsContainer.addView(tv);
         }
     }

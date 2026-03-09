@@ -40,12 +40,11 @@
                 android:backgroundTint="@android:color/transparent"
                 app:tint="@color/black" />
         </LinearLayout>
-        <TextView
-            android:id="@+id/recipe_tags"
+        <LinearLayout
+            android:id="@+id/recipe_tags_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Tags"
-            android:textSize="14sp"
+            android:orientation="vertical"
             android:paddingTop="4dp" />
         <TextView
             android:id="@+id/recipe_description"

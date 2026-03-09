@@ -68,7 +68,7 @@ public class AppServices {
 
     public static TagManagerImpl getTagManager() {
         if (tagManager == null) {
-            tagManager = new TagManagerImpl(getTagPersistence(), new TagValidator());
+            tagManager = new TagManagerImpl(getTagPersistence());
         }
         return tagManager;
     }
