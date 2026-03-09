@@ -43,8 +43,8 @@ public class RecipeManagerImpl implements RecipeManager {
         recipeValidator.validate(userId, name, description, servings, ingredients, steps);
 
         Recipe recipe = new Recipe(userId, name.trim(), description.trim(), servings);
-        recipe.setIngredients(ingredients);
-        recipe.setSteps(steps);
+        ingredients.forEach(recipe::addIngredient);
+        steps.forEach(recipe::addStep);
 
         return recipePersistence.insertRecipe(recipe);
     }
@@ -56,8 +56,6 @@ public class RecipeManagerImpl implements RecipeManager {
     public Recipe updateRecipe(String userId, String recipeId, String name, String description, double servings,
                                List<Ingredient> ingredients,
                                List<InstructionStep> steps) {
-
-
         recipeValidator.validate(userId, name, description, servings, ingredients, steps);
 
         // Check if the recipe exists.
@@ -106,7 +104,6 @@ public class RecipeManagerImpl implements RecipeManager {
         return recipeScaler.scalePreview(original, multiplier);
     }
 
-
     public int getEstimatedCookTime(Recipe recipe) {
         return cookTimeEstimator.estimateMinutes(recipe);
     }
@@ -115,8 +112,11 @@ public class RecipeManagerImpl implements RecipeManager {
         recipe.setName(name.trim());
         recipe.setDescription(description.trim());
         recipe.setServings(servings);
-        recipe.setIngredients(ingredients);
-        recipe.setSteps(steps);
+
+        recipe.clearIngredients();
+        ingredients.forEach(recipe::addIngredient);
+        recipe.clearSteps();
+        steps.forEach(recipe::addStep);
     }
 
     private void validateIds(String userId, String recipeId) {

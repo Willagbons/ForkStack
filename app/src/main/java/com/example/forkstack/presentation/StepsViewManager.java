@@ -78,8 +78,6 @@ public class StepsViewManager extends ViewManager<InstructionStep> {
         if (preset instanceof TimedInstructionStep) {
             TimedInstructionStep timedStep = (TimedInstructionStep) preset;
             secondsInput.setText(String.valueOf(timedStep.getSeconds()));
-            ImageButton timer = new ImageButton(context);
-            timer.setImageResource(R.drawable.ic_stopwatch_16);
         }
     }
 
@@ -93,7 +91,7 @@ public class StepsViewManager extends ViewManager<InstructionStep> {
         try {
             int seconds = Integer.parseInt(secondsStr);
 
-            if (seconds < 0) {
+            if (seconds <= 0) {
                 throw new IllegalArgumentException("Seconds must be greater than 0.");
             }
 

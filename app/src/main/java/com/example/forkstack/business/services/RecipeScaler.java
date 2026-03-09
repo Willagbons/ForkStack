@@ -3,9 +3,6 @@ package com.example.forkstack.business.services;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.Recipe;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class RecipeScaler {
 
     public Recipe scalePreview(Recipe original, double multiplier) {
@@ -20,23 +17,15 @@ public class RecipeScaler {
 
         scaled.setSteps(original.getSteps());
 
-        List<Ingredient> scaledIngredients = new ArrayList<>();
         for (Ingredient ingredient : original.getIngredients()) {
             double newQuantity = ServingScaler.scaleAmount(
                     ingredient.getQuantity(),
                     original.getServings(),
                     newServings
             );
-            scaledIngredients.add(
-                    new Ingredient(
-                            ingredient.getName(),
-                            newQuantity,
-                            ingredient.getUnit()
-                    )
-            );
+            scaled.addIngredient(ingredient.withQuantity(newQuantity));
         }
 
-        scaled.setIngredients(scaledIngredients);
         return scaled;
     }
 }

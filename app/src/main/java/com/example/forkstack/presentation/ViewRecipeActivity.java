@@ -14,7 +14,6 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
@@ -35,7 +34,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
     private EditText servings;
 
     private LinearLayout ingredientsList;
-    private RecyclerView stepsList;
+    private WrappingRecyclerView stepsList;
 
     Button editRecipeButton;
 
@@ -59,7 +58,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
         if (!validateAndExtractIds()) return;
 
         loadRecipe(recipeId);
-
+        setupServingsListener();
         setupEventListeners();
     }
 
@@ -130,7 +129,6 @@ public class ViewRecipeActivity extends AppCompatActivity {
         try {
             Recipe recipe = recipeManager.getRecipeById(userId, recipeId);
             displayRecipe(recipe);
-            setupServingsListener();
         } catch (Exception e) {
             showToast("Error loading recipe: " + e.getMessage());
             finish();

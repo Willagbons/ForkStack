@@ -1,5 +1,7 @@
 package com.example.forkstack.models;
 
+import com.example.forkstack.business.constants.ValidationMessages;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -27,6 +29,58 @@ public class Recipe {
         this.name = name;
         this.description = description;
         this.servings = servings;
+    }
+
+    public void addIngredient(Ingredient ingredient) {
+        this.ingredients.add(ingredient);
+    }
+
+    public void removeIngredient(String id) {
+        int index = findIngredientIndex(id);
+        if (index == -1) throw new IllegalArgumentException(ValidationMessages.INGREDIENT_NOT_FOUND);
+        this.ingredients.remove(index);
+    }
+
+    public void clearIngredients() {
+        this.ingredients.clear();
+    }
+
+    public void addStep(InstructionStep step) {
+        this.steps.add(step);
+    }
+
+    public void removeStep(String id) {
+        int index = findStepIndex(id);
+        if (index == -1) throw new IllegalArgumentException(ValidationMessages.STEP_NOT_FOUND);
+        this.steps.remove(index);
+    }
+
+    public void clearSteps() {
+        this.steps.clear();
+    }
+
+    public void setSteps(List<InstructionStep> steps) {
+        this.steps = steps;
+    }
+
+    private int findIngredientIndex(String id) {
+        for (int i = 0; i < ingredients.size(); i++) {
+            if (ingredients.get(i).getId().equals(id)) {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private int findStepIndex(String id) {
+        for (int i = 0; i < steps.size(); i++) {
+            if (steps.get(i).getId().equals(id)) {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     // Getters
@@ -76,14 +130,6 @@ public class Recipe {
     public void setServings(double servings) {
         if (servings < 0) throw new IllegalArgumentException("Servings must be non-negative");
         this.servings = servings;
-    }
-
-    public void setIngredients(List<Ingredient> ingredients) {
-        this.ingredients = ingredients;
-    }
-
-    public void setSteps(List<InstructionStep> steps) {
-        this.steps = steps;
     }
 
     public void setTagNames(Set <String> tagNames) {
