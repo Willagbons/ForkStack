@@ -14,7 +14,7 @@ public class RecipeScaler {
                 newServings
         );
 
-        scaled.setSteps(original.getSteps());
+        original.getSteps().forEach(scaled::addStep);
 
         for (Ingredient ingredient : original.getIngredients()) {
             double newQuantity = ServingScaler.scaleAmount(

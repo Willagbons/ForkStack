@@ -19,8 +19,8 @@ public class Recipe {
 
     private final Timestamps timestamps = new Timestamps();
 
-    private List<Ingredient> ingredients = new ArrayList<>();
-    private List<InstructionStep> steps = new ArrayList<>();
+    private final List<Ingredient> ingredients = new ArrayList<>();
+    private final List<InstructionStep> steps = new ArrayList<>();
     private Set<String> tagNames = new HashSet<>();
 
     public Recipe(String userId, String name, String description, double servings){
@@ -35,12 +35,6 @@ public class Recipe {
         this.ingredients.add(ingredient);
     }
 
-    public void removeIngredient(String id) {
-        int index = findIngredientIndex(id);
-        if (index == -1) throw new IllegalArgumentException(ValidationMessages.INGREDIENT_NOT_FOUND);
-        this.ingredients.remove(index);
-    }
-
     public void clearIngredients() {
         this.ingredients.clear();
     }
@@ -49,38 +43,8 @@ public class Recipe {
         this.steps.add(step);
     }
 
-    public void removeStep(String id) {
-        int index = findStepIndex(id);
-        if (index == -1) throw new IllegalArgumentException(ValidationMessages.STEP_NOT_FOUND);
-        this.steps.remove(index);
-    }
-
     public void clearSteps() {
         this.steps.clear();
-    }
-
-    public void setSteps(List<InstructionStep> steps) {
-        this.steps = steps;
-    }
-
-    private int findIngredientIndex(String id) {
-        for (int i = 0; i < ingredients.size(); i++) {
-            if (ingredients.get(i).getId().equals(id)) {
-                return i;
-            }
-        }
-
-        return -1;
-    }
-
-    private int findStepIndex(String id) {
-        for (int i = 0; i < steps.size(); i++) {
-            if (steps.get(i).getId().equals(id)) {
-                return i;
-            }
-        }
-
-        return -1;
     }
 
     // Getters

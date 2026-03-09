@@ -8,7 +8,7 @@ import java.util.UUID;
 public class Ingredient {
     private final String id;
     private String name;
-    private double quantity;
+    private final double quantity;
     private Unit unit;
 
     public Ingredient(String name, double quantity, Unit unit) {
@@ -30,6 +30,5 @@ public class Ingredient {
 
     // Setters
     public void setName(String name) { this.name = name; }
-    public void setQuantity(double quantity) { this.quantity = quantity; }
     public void setUnit(Unit unit) { this.unit = unit; }
 }
