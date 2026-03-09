@@ -1,6 +1,5 @@
 package com.example.forkstack.presentation;
 
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
@@ -12,15 +11,13 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
+import com.example.forkstack.business.services.RecipeManager;
+import com.example.forkstack.business.services.UserService;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.TimedInstructionStep;
 import com.example.forkstack.models.Unit;
-import com.example.forkstack.models.User;
-import com.example.forkstack.business.services.RecipeManager;
-import com.example.forkstack.business.services.UserService;
-import com.example.forkstack.models.Recipe;
 
 import java.util.ArrayList;
 import java.util.List;

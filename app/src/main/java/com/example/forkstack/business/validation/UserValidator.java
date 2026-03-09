@@ -1,8 +1,9 @@
 package com.example.forkstack.business.validation;
 
-import java.util.regex.Pattern;
 import com.example.forkstack.business.constants.ValidationMessages;
 import com.example.forkstack.business.constants.ValidationRules;
+
+import java.util.regex.Pattern;
 
 public class UserValidator {
 
