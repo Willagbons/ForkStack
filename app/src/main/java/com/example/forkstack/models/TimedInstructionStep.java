@@ -8,6 +8,11 @@ public class TimedInstructionStep extends InstructionStep {
         this.seconds = seconds;
     }
 
+    public TimedInstructionStep(String id, String description, int seconds) {
+        super(id, description);
+        this.seconds = seconds;
+    }
+
     // Getters
     public int getSeconds() { return this.seconds; }
 

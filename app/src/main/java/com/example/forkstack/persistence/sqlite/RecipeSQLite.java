@@ -52,7 +52,6 @@ public class RecipeSQLite implements RecipePersistence {
                         recipe.getUserId(),
                         recipe.getName(),
                         recipe.getDescription(),
-                        recipe.getImageResourceId(),
                         recipe.getServings(),
                         recipe.getTimestamps().getCreatedAt().toEpochSecond(java.time.ZoneOffset.UTC),
                         recipe.getTimestamps().getUpdatedAt().toEpochSecond(java.time.ZoneOffset.UTC),
@@ -93,7 +92,6 @@ public class RecipeSQLite implements RecipePersistence {
                 new Object[]{
                         recipe.getName(),
                         recipe.getDescription(),
-                        recipe.getImageResourceId(),
                         recipe.getServings(),
                         recipe.getTimestamps().getUpdatedAt().toEpochSecond(java.time.ZoneOffset.UTC),
                         recipe.getId()
@@ -124,8 +122,6 @@ public class RecipeSQLite implements RecipePersistence {
         String description = cursor.getString(cursor.getColumnIndexOrThrow("description"));
         double servings = cursor.getDouble(cursor.getColumnIndexOrThrow("servings"));
 
-        Recipe recipe = new Recipe(userId, name, description, servings);
-
-        return recipe;
+        return new Recipe(id, userId, name, description, servings);
     }
 }

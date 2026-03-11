@@ -8,9 +8,10 @@ public class IngredientSQL {
             "CREATE TABLE " + TABLE_NAME + " (" +
                     "recipe_id TEXT NOT NULL," +
                     "name TEXT NOT NULL," +
-                    "quantity REAL," +
+                    "quantity REAL NOT NULL," +
                     "unit TEXT," +
                     "PRIMARY KEY(recipe_id, name)" +
+                    "FOREIGN KEY(recipe_id) REFERENCES recipes(id) ON DELETE CASCADE" +
                     ");";
 
     public static final String INSERT_INGREDIENT =

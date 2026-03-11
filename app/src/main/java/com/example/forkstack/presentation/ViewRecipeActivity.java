@@ -142,7 +142,6 @@ public class ViewRecipeActivity extends AppCompatActivity {
      * @param recipe that needs to be displayed.
      */
     private void displayRecipe(Recipe recipe) {
-        recipeImage.setImageResource(recipe.getImageResourceId());
         title.setText(recipe.getName());
         description.setText(recipe.getDescription());
         servings.setText(String.valueOf(recipe.getServings()));

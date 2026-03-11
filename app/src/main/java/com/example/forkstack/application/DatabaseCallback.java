@@ -1,5 +1,6 @@
 package com.example.forkstack.application;
 
+import androidx.annotation.NonNull;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 import androidx.sqlite.db.SupportSQLiteOpenHelper;
 
@@ -10,12 +11,15 @@ import com.example.forkstack.persistence.sql.InstructionStepSQL;
 
 public class DatabaseCallback extends SupportSQLiteOpenHelper.Callback {
 
+    private static final int DB_VERSION = 1;
+
     public DatabaseCallback() {
-        super(1);
+        super(DB_VERSION);
     }
 
     @Override
-    public void onCreate(SupportSQLiteDatabase db) {
+    public void onCreate(@NonNull SupportSQLiteDatabase db) {
+        db.execSQL("PRAGMA foreign_keys = ON;");
 
         //Create tables
         db.execSQL(UserSQL.CREATE_TABLE);
@@ -25,7 +29,7 @@ public class DatabaseCallback extends SupportSQLiteOpenHelper.Callback {
     }
 
     @Override
-    public void onUpgrade(SupportSQLiteDatabase db, int oldVersion, int newVersion) {
+    public void onUpgrade(@NonNull SupportSQLiteDatabase db, int oldVersion, int newVersion) {
 
         //Drop tables
         db.execSQL("DROP TABLE IF EXISTS instruction_steps");

@@ -80,14 +80,7 @@ public class UserSQLite implements UserPersistence {
         return getSingleUser(UserSQL.GET_BY_EMAIL, new Object[]{email});
     }
 
-    @Override
-    public User getUserByUsernameOrEmail(String usernameOrEmail) {
 
-        return getSingleUser(
-                UserSQL.GET_BY_USERNAME_OR_EMAIL,
-                new Object[]{usernameOrEmail, usernameOrEmail}
-        );
-    }
 
     /**
      * Helper method for retrieving a single user.
@@ -100,34 +93,37 @@ public class UserSQLite implements UserPersistence {
 
         User user = null;
 
-        if(cursor.moveToFirst()) {
-
-            String id = cursor.getString(
-                    cursor.getColumnIndexOrThrow("id")
-            );
-
-            String username = cursor.getString(
-                    cursor.getColumnIndexOrThrow("username")
-            );
-
-            String email = cursor.getString(
-                    cursor.getColumnIndexOrThrow("email")
-            );
-
-            String password = cursor.getString(
-                    cursor.getColumnIndexOrThrow("password")
-            );
-
-            boolean isLoggedIn = cursor.getInt(
-                    cursor.getColumnIndexOrThrow("is_logged_in")
-            ) == 1;
-
-            user = new User(username, email, password);
-            user.setIsLoggedIn(isLoggedIn);
+        if (cursor.moveToFirst()) {
+            user = mapUser(cursor);
         }
 
         cursor.close();
 
         return user;
+    }
+
+    private User mapUser(Cursor cursor) {
+
+        String id = cursor.getString(
+                cursor.getColumnIndexOrThrow("id")
+        );
+
+        String username = cursor.getString(
+                cursor.getColumnIndexOrThrow("username")
+        );
+
+        String email = cursor.getString(
+                cursor.getColumnIndexOrThrow("email")
+        );
+
+        String password = cursor.getString(
+                cursor.getColumnIndexOrThrow("password")
+        );
+
+        boolean isLoggedIn = cursor.getInt(
+                cursor.getColumnIndexOrThrow("is_logged_in")
+        ) == 1;
+
+        return new User(id, username, email, password, isLoggedIn);
     }
 }

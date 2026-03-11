@@ -47,7 +47,11 @@ public class IngredientSQLite implements IngredientPersistence {
                     cursor.getColumnIndexOrThrow("unit")
             );
 
-            Unit unit = Unit.valueOf(unitString);
+            Unit unit = null;
+
+            if (unitString != null) {
+                unit = Unit.valueOf(unitString);
+            }
 
             ingredients.add(new Ingredient(name, quantity, unit));
         }
@@ -68,7 +72,7 @@ public class IngredientSQLite implements IngredientPersistence {
                         recipeId,
                         ingredient.getName(),
                         ingredient.getQuantity(),
-                        ingredient.getUnit().name()
+                        ingredient.getUnit() == null ? null : ingredient.getUnit().name()
                 }
         );
     }
