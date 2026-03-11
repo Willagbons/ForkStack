@@ -5,19 +5,32 @@ import android.database.Cursor;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 import androidx.sqlite.db.SupportSQLiteOpenHelper;
 
+import com.example.forkstack.models.Ingredient;
+import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
+import com.example.forkstack.persistence.IngredientPersistence;
+import com.example.forkstack.persistence.InstructionStepPersistence;
 import com.example.forkstack.persistence.RecipePersistence;
 import com.example.forkstack.persistence.sql.RecipeSQL;
+import com.example.forkstack.persistence.sql.TagSQL;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class RecipeSQLite implements RecipePersistence {
 
     private final SupportSQLiteOpenHelper dbHelper;
+    private final IngredientPersistence ingredientRepo;
+    private final InstructionStepPersistence stepRepo;
 
-    public RecipeSQLite(SupportSQLiteOpenHelper dbHelper) {
+    public RecipeSQLite(SupportSQLiteOpenHelper dbHelper,
+                        IngredientPersistence ingredientRepo,
+                        InstructionStepPersistence stepRepo) {
         this.dbHelper = dbHelper;
+        this.ingredientRepo = ingredientRepo;
+        this.stepRepo = stepRepo;
     }
 
     @Override
@@ -44,20 +57,45 @@ public class RecipeSQLite implements RecipePersistence {
     public Recipe insertRecipe(Recipe recipe) {
 
         SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            db.execSQL(
+                    RecipeSQL.INSERT_RECIPE,
+                    new Object[]{
+                            recipe.getId(),
+                            recipe.getUserId(),
+                            recipe.getName(),
+                            recipe.getDescription(),
+                            recipe.getServings(),
+                            recipe.getTimestamps().getCreatedAt().toEpochSecond(java.time.ZoneOffset.UTC),
+                            recipe.getTimestamps().getUpdatedAt().toEpochSecond(java.time.ZoneOffset.UTC),
+                            null
+                    }
+            );
 
-        db.execSQL(
-                RecipeSQL.INSERT_RECIPE,
-                new Object[]{
-                        recipe.getId(),
-                        recipe.getUserId(),
-                        recipe.getName(),
-                        recipe.getDescription(),
-                        recipe.getServings(),
-                        recipe.getTimestamps().getCreatedAt().toEpochSecond(java.time.ZoneOffset.UTC),
-                        recipe.getTimestamps().getUpdatedAt().toEpochSecond(java.time.ZoneOffset.UTC),
-                        null
-                }
-        );
+
+            // Insert ingredient of recipe.
+            for (Ingredient ingredient : recipe.getIngredients()) {
+                ingredientRepo.insertIngredient(recipe.getId(), ingredient);
+            }
+
+
+            // Insert steps of recipe.
+            int stepNumber = 1;
+
+            for (InstructionStep step : recipe.getSteps()) {
+                stepRepo.insertStep(recipe.getId(), stepNumber, step);
+                stepNumber++;
+            }
+
+            // Insert tags into recipe.
+            insertTags(recipe.getId(), recipe.getTagNames());
+
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+
 
         return recipe;
     }
@@ -86,18 +124,23 @@ public class RecipeSQLite implements RecipePersistence {
     public Recipe updateRecipe(Recipe recipe) {
 
         SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
+        db.beginTransaction();
+        try {
 
-        db.execSQL(
-                RecipeSQL.UPDATE_RECIPE,
-                new Object[]{
-                        recipe.getName(),
-                        recipe.getDescription(),
-                        recipe.getServings(),
-                        recipe.getTimestamps().getUpdatedAt().toEpochSecond(java.time.ZoneOffset.UTC),
-                        recipe.getId()
-                }
-        );
-
+            db.execSQL(
+                    RecipeSQL.UPDATE_RECIPE,
+                    new Object[]{
+                            recipe.getName(),
+                            recipe.getDescription(),
+                            recipe.getServings(),
+                            recipe.getTimestamps().getUpdatedAt().toEpochSecond(java.time.ZoneOffset.UTC),
+                            recipe.getId()
+                    }
+            );
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
         return recipe;
     }
 
@@ -122,6 +165,59 @@ public class RecipeSQLite implements RecipePersistence {
         String description = cursor.getString(cursor.getColumnIndexOrThrow("description"));
         double servings = cursor.getDouble(cursor.getColumnIndexOrThrow("servings"));
 
-        return new Recipe(id, userId, name, description, servings);
+        Recipe recipe = new Recipe(id, userId, name, description, servings);
+        // load ingredients for this recipe.
+        recipe.setIngredients(
+                ingredientRepo.getIngredientsForRecipe(id)
+        );
+
+        // Load steps for this recipe.
+        recipe.setSteps(
+                stepRepo.getStepsForRecipe(id)
+        );
+
+        recipe.setTagNames(
+                new HashSet<>(getTagsForRecipe(id))
+        );
+        return recipe;
+    }
+
+    private void insertTags(String recipeId, Set<String> tags) {
+
+        SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
+
+        for (String tag : tags) {
+
+            db.execSQL(TagSQL.INSERT_TAG, new Object[]{tag});
+
+            db.execSQL(
+                    TagSQL.INSERT_RECIPE_TAG,
+                    new Object[]{recipeId, tag}
+            );
+        }
+    }
+
+    private List<String> getTagsForRecipe(String recipeId) {
+
+        SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
+
+        Cursor cursor = db.query(
+                TagSQL.GET_TAGS_FOR_RECIPE,
+                new Object[]{recipeId}
+        );
+
+        List<String> tags = new ArrayList<>();
+
+        while (cursor.moveToNext()) {
+            tags.add(
+                    cursor.getString(
+                            cursor.getColumnIndexOrThrow("tag_name")
+                    )
+            );
+        }
+
+        cursor.close();
+
+        return tags;
     }
 }
