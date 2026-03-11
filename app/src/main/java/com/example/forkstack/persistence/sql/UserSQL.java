@@ -38,7 +38,4 @@ public class UserSQL {
             "SELECT * FROM " + TABLE_NAME +
                     " WHERE email = ?";
 
-    public static final String GET_BY_USERNAME_OR_EMAIL =
-            "SELECT * FROM " + TABLE_NAME +
-                    " WHERE username = ? OR email = ?";
 }

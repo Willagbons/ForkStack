@@ -16,9 +16,13 @@ public class UserServiceImpl implements UserService {
         this.repo = repo;
         this.userValidator = userValidator;
 
-        // Create a default dev account for easy login.
-        User user = new User("dev", "dev@email.com", "password");
-        repo.createUser(user);
+        // Creates a default dev account for easy login if it doesn't already exist.
+        String devEmail = "dev@email.com";
+
+        if (repo.getUserByEmail(devEmail) == null) {
+            User user = new User("dev", devEmail, "password");
+            repo.createUser(user);
+        }
     }
 
     @Override

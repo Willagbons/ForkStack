@@ -8,7 +8,7 @@ import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory;
 
 public class DatabaseManager {
 
-    private static SupportSQLiteDatabase database;
+    private static SupportSQLiteOpenHelper helper;
 
     public static void initialize(Context context) {
 
@@ -18,13 +18,17 @@ public class DatabaseManager {
                         .callback(new DatabaseCallback())
                         .build();
 
-        SupportSQLiteOpenHelper helper =
-                new FrameworkSQLiteOpenHelperFactory().create(config);
+        helper = new FrameworkSQLiteOpenHelperFactory().create(config);
 
-        database = helper.getWritableDatabase();
+        //Ensure database is created
+        helper.getWritableDatabase();
+    }
+
+    public static SupportSQLiteOpenHelper getHelper() {
+        return helper;
     }
 
     public static SupportSQLiteDatabase getDatabase() {
-        return database;
+        return helper.getWritableDatabase();
     }
 }

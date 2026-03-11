@@ -6,12 +6,19 @@ import com.example.forkstack.business.services.UserServiceImpl;
 import com.example.forkstack.business.validation.RecipeValidator;
 import com.example.forkstack.business.validation.TagValidator;
 import com.example.forkstack.business.validation.UserValidator;
+import com.example.forkstack.persistence.IngredientPersistence;
+import com.example.forkstack.persistence.InstructionStepPersistence;
 import com.example.forkstack.persistence.RecipePersistence;
 import com.example.forkstack.persistence.TagPersistence;
 import com.example.forkstack.persistence.UserPersistence;
 import com.example.forkstack.persistence.fake.RecipePersistenceStub;
 import com.example.forkstack.persistence.fake.TagPersistenceStub;
 import com.example.forkstack.persistence.fake.UserPersistenceStub;
+import com.example.forkstack.persistence.sqlite.IngredientSQLite;
+import com.example.forkstack.persistence.sqlite.InstructionStepSQLite;
+import com.example.forkstack.persistence.sqlite.RecipeSQLite;
+import com.example.forkstack.persistence.sqlite.TagSQLite;
+import com.example.forkstack.persistence.sqlite.UserSQLite;
 
 /**
  * Makes sure each screen uses the same instance of the core objects.
@@ -25,9 +32,16 @@ public class AppServices {
     private static TagManagerImpl tagManager;
     private static TagPersistence tagPersistence;
 
+    private static final boolean USE_STUBS = false;
+
     public static UserPersistence getUserPersistence() {
         if (userPersistence == null) {
-            userPersistence = new UserPersistenceStub();
+            if(USE_STUBS){
+                userPersistence = new UserPersistenceStub();
+            }else{
+                userPersistence = new UserSQLite(DatabaseManager.getHelper());
+            }
+
         }
         return userPersistence;
     }
@@ -41,7 +55,20 @@ public class AppServices {
 
     public static RecipePersistence getRecipePersistence() {
         if (recipePersistence == null) {
-            recipePersistence = new RecipePersistenceStub();
+            if(USE_STUBS){
+                recipePersistence = new RecipePersistenceStub();
+            }else{
+                IngredientPersistence ingredientRepo = new IngredientSQLite(DatabaseManager.getHelper());
+
+                InstructionStepPersistence stepRepo = new InstructionStepSQLite(DatabaseManager.getHelper());
+
+                recipePersistence = new RecipeSQLite(
+                        DatabaseManager.getHelper(),
+                        ingredientRepo,
+                        stepRepo
+                );
+            }
+
         }
         return recipePersistence;
     }
@@ -61,7 +88,12 @@ public class AppServices {
 
     public static TagPersistence getTagPersistence() {
         if (tagPersistence == null) {
-            tagPersistence = new TagPersistenceStub();
+
+            if (USE_STUBS) {
+                tagPersistence = new TagPersistenceStub();
+            } else {
+                tagPersistence = new TagSQLite(DatabaseManager.getHelper());
+            }
         }
         return tagPersistence;
     }

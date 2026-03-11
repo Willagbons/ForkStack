@@ -34,23 +34,7 @@ public class InstructionStepSQLite implements InstructionStepPersistence {
         List<InstructionStep> steps = new ArrayList<>();
 
         while (cursor.moveToNext()) {
-
-            String description = cursor.getString(
-                    cursor.getColumnIndexOrThrow("description")
-            );
-
-            int secondsIndex = cursor.getColumnIndexOrThrow("seconds");
-
-            InstructionStep step;
-
-            if (cursor.isNull(secondsIndex)) {
-                step = new InstructionStep(description);
-            } else {
-                int seconds = cursor.getInt(secondsIndex);
-                step = new TimedInstructionStep(description, seconds);
-            }
-
-            steps.add(step);
+            steps.add(mapStep(cursor));
         }
 
         cursor.close();
@@ -90,5 +74,25 @@ public class InstructionStepSQLite implements InstructionStepPersistence {
                 InstructionStepSQL.DELETE_STEPS_BY_RECIPE,
                 new Object[]{recipeId}
         );
+    }
+
+    private InstructionStep mapStep(Cursor cursor) {
+
+        String id = cursor.getString(
+                cursor.getColumnIndexOrThrow("id")
+        );
+
+        String description = cursor.getString(
+                cursor.getColumnIndexOrThrow("description")
+        );
+
+        int secondsIndex = cursor.getColumnIndexOrThrow("seconds");
+
+        if (cursor.isNull(secondsIndex)) {
+            return new InstructionStep(id, description);
+        } else {
+            int seconds = cursor.getInt(secondsIndex);
+            return new TimedInstructionStep(id, description, seconds);
+        }
     }
 }
