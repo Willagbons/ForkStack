@@ -137,6 +137,15 @@ public class RecipeSQLite implements RecipePersistence {
                             recipe.getId()
                     }
             );
+            // remove old tag mappings
+            db.execSQL(
+                    "DELETE FROM recipe_tags WHERE recipe_id = ?",
+                    new Object[]{recipe.getId()}
+            );
+
+            // reinsert current tags
+            insertTags(recipe.getId(), recipe.getTagNames());
+
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();
