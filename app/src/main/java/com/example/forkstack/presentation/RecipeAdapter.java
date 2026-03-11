@@ -83,7 +83,6 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         holder.title.setText(recipe.getName());
         holder.description.setText(recipe.getDescription());
         holder.servings.setText("Servings: " + recipe.getServings());
-        holder.tags.setText(formatTags(recipe));
 
         displayTags(holder.tagsContainer, recipe);
 
