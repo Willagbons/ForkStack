@@ -37,4 +37,6 @@ public interface RecipeManager {
     Recipe removeTag(String userId, String recipeId, String rawTagName);
 
     Recipe replaceTag(String userId, String recipeId, String oldRawTagName, String newRawTagName);
+
+    List<Recipe> getRecipesByTag(String userId, String rawTag);
 }

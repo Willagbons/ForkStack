@@ -180,5 +180,14 @@ public class RecipeManagerImpl implements RecipeManager {
         return updated;
     }
 
+    public List<Recipe> getRecipesByTag(String userId, String rawTag) {
+
+        userValidator.validateUserId(userId);
+
+        String normalizedTag = tagManager.normalize(rawTag);
+
+        return recipePersistence.getRecipesByUserAndTag(userId, normalizedTag);
+    }
+
 }
 
