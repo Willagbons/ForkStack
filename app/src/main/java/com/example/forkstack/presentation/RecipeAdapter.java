@@ -1,13 +1,16 @@
 package com.example.forkstack.presentation;
 
+import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.forkstack.R;
@@ -82,6 +85,8 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         holder.servings.setText("Servings: " + recipe.getServings());
         holder.tags.setText(formatTags(recipe));
 
+        displayTags(holder.tagsContainer, recipe);
+
         // Set open recipe on click listener.
         holder.itemView.setOnClickListener(v -> listener.onOpenRecipe(recipe));
 
@@ -132,7 +137,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         final TextView description;
         final TextView servings;
         final ImageButton menu;
-        final TextView tags;
+        final LinearLayout tagsContainer;
 
         RecipeViewHolder(@NonNull View recipeView) {
             super(recipeView);
@@ -140,7 +145,48 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
             description = recipeView.findViewById(R.id.recipe_description);
             servings = recipeView.findViewById(R.id.recipe_servings);
             menu = recipeView.findViewById(R.id.recipe_menu);
-            tags = recipeView.findViewById(R.id.recipe_tags);
+            tagsContainer = recipeView.findViewById(R.id.recipe_tags_container);
+        }
+    }
+
+    private void displayTags(LinearLayout container, Recipe recipe) {
+        container.removeAllViews();
+
+        if (recipe.getTagNames().isEmpty()) {
+            TextView tv = new TextView(container.getContext());
+            tv.setText("Tags: None");
+            tv.setTextSize(14);
+            container.addView(tv);
+            return;
+        }
+
+        for (String tagName : recipe.getTagNames()) {
+            TextView tv = new TextView(container.getContext());
+            tv.setText(tagName);
+            tv.setTextSize(12);
+            tv.setPadding(24, 12, 24, 12);
+
+            GradientDrawable chipBackground = (GradientDrawable)
+                    ContextCompat.getDrawable(container.getContext(), R.drawable.tag_chip_background).mutate();
+            chipBackground.setColor(ContextCompat.getColor(
+                    container.getContext(),
+                    TagColorMapper.getBackgroundColorRes(tagName)
+            ));
+
+            tv.setBackground(chipBackground);
+            tv.setTextColor(ContextCompat.getColor(
+                    container.getContext(),
+                    TagColorMapper.getTextColorRes()
+            ));
+
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+            params.setMargins(0, 0, 0, 12);
+            tv.setLayoutParams(params);
+
+            container.addView(tv);
         }
     }
 }

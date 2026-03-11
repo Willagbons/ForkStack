@@ -37,7 +37,7 @@ public class RecipeManagerTest {
         UserValidator userValidator = new UserValidator();
         TagPersistence tagPersistence = new TagPersistenceStub();
         TagValidator tagValidator = new TagValidator();
-        TagManager tagManager = new TagManagerImpl(tagPersistence,tagValidator);
+        TagManager tagManager = new TagManagerImpl(tagPersistence);
         return new RecipeManagerImpl(persistence, recipeValidator, userValidator,tagManager,tagValidator);
     }
 
