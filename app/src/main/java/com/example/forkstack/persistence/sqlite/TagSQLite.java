@@ -42,20 +42,5 @@ public class TagSQLite implements TagPersistence {
         return tags;
     }
 
-    @Override
-    public boolean existsByName(String tagName) {
 
-        SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
-
-        Cursor cursor = db.query(
-                "SELECT name FROM tags WHERE name = ?",
-                new Object[]{tagName}
-        );
-
-        boolean exists = cursor.moveToFirst();
-
-        cursor.close();
-
-        return exists;
-    }
 }
