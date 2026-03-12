@@ -5,6 +5,8 @@ import com.example.forkstack.business.constants.ValidationMessages;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
+import com.example.forkstack.models.dtos.RecipeFormData;
+import com.example.forkstack.presentation.constants.UIMessages;
 
 import java.util.List;
 import java.util.Set;
@@ -22,7 +24,7 @@ public class EditRecipeActivity extends RecipeFormActivity {
         recipeId = getIntent().getStringExtra(DashboardActivity.EXTRA_RECIPE_ID);
 
         if (recipeId == null || recipeId.isBlank()) {
-            showToast("Invalid recipe.");
+            showToast(UIMessages.INVALID_RECIPE);
             finish();
             return;
         }
@@ -31,27 +33,11 @@ public class EditRecipeActivity extends RecipeFormActivity {
     }
 
     @Override
-    protected void saveRecipe(RecipeViewModel viewModel) {
-       Recipe updated =  recipeManager.updateRecipe(userId, recipeId, viewModel.getName(), viewModel.getDescription(), viewModel.getServingsAsDouble(), viewModel.getIngredientList(), viewModel.getStepList());
+    protected void saveRecipe(RecipeFormData viewModel) {
 
+        recipeManager.updateRecipe(userId, recipeId, viewModel.getName(), viewModel.getDescription(), viewModel.getServingsAsDouble(), viewModel.getIngredientList(), viewModel.getStepList());
 
-        // Sync tags.
-        Set<String> existingTags = updated.getTagNames();
-        Set<String> selectedTags = viewModel.getTagNames();
-
-        // Remove tags that were unselected.
-        for (String tag : existingTags) {
-            if (!selectedTags.contains(tag)) {
-                recipeManager.removeTag(userId, recipeId, tag);
-            }
-        }
-
-        // Add new tags.
-        for (String tag : selectedTags) {
-            if (!existingTags.contains(tag)) {
-                recipeManager.addTag(userId, recipeId, tag);
-            }
-        }
+        recipeManager.syncTags(userId, recipeId, viewModel.getTagNames());
     }
 
     /**
@@ -87,7 +73,6 @@ public class EditRecipeActivity extends RecipeFormActivity {
         nameInput.setText(name);
         descriptionInput.setText(description);
         servingsInput.setText(String.valueOf(servings));
-        tagsManager.setTags(tagNames);
 
         // Clear existing rows.
         ingredientsManager.clear();
