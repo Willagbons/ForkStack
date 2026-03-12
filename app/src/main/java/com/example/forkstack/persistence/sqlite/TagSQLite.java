@@ -9,7 +9,8 @@ import com.example.forkstack.models.Tag;
 import com.example.forkstack.persistence.TagPersistence;
 import com.example.forkstack.persistence.sql.TagSQL;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class TagSQLite implements TagPersistence {
 
