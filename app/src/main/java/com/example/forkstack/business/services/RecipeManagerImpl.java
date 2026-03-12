@@ -182,25 +182,13 @@ public class RecipeManagerImpl implements RecipeManager {
         return updated;
     }
 
-    public Recipe syncTags(String userId, String recipeId, Set<String> desiredTagNames) {
-        Recipe recipe = getRecipeById(userId, recipeId);
+    public List<Recipe> getRecipesByTag(String userId, String rawTag) {
 
+        userValidator.validateUserId(userId);
 
-        Set<String> existingTags = new HashSet<>(recipe.getTagNames());
+        String normalizedTag = tagManager.normalize(rawTag);
 
-        for (String tag : existingTags) {
-            if (!desiredTagNames.contains(tag)) {
-                removeTag(userId, recipeId, tag);
-            }
-        }
-
-        for (String tag : desiredTagNames) {
-            if (!existingTags.contains(tag)) {
-                addTag(userId, recipeId, tag);
-            }
-        }
-
-        return getRecipeById(userId, recipeId);
+        return recipePersistence.getRecipesByUserAndTag(userId, normalizedTag);
     }
 
 }

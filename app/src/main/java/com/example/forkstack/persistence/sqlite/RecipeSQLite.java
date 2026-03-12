@@ -245,4 +245,26 @@ public class RecipeSQLite implements RecipePersistence {
 
         return tags;
     }
+
+
+    @Override
+    public List<Recipe> getRecipesByUserAndTag(String userId, String tagName) {
+
+        SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
+
+        Cursor cursor = db.query(
+                RecipeSQL.GET_BY_USER_AND_TAG,
+                new Object[]{userId, tagName}
+        );
+
+        List<Recipe> recipes = new ArrayList<>();
+
+        while (cursor.moveToNext()) {
+            recipes.add(mapRecipe(cursor));
+        }
+
+        cursor.close();
+
+        return recipes;
+    }
 }

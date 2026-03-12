@@ -39,5 +39,5 @@ public interface RecipeManager {
 
     Recipe replaceTag(String userId, String recipeId, String oldRawTagName, String newRawTagName);
 
-    Recipe syncTags(String userId, String recipeId, Set<String> desiredTagNames);
+    List<Recipe> getRecipesByTag(String userId, String rawTag);
 }
