@@ -5,6 +5,7 @@ import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * Manages business logic to Recipe entities
@@ -37,4 +38,6 @@ public interface RecipeManager {
     Recipe removeTag(String userId, String recipeId, String rawTagName);
 
     Recipe replaceTag(String userId, String recipeId, String oldRawTagName, String newRawTagName);
+
+    Recipe syncTags(String userId, String recipeId, Set<String> desiredTagNames);
 }
