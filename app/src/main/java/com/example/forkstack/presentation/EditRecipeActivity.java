@@ -56,7 +56,7 @@ public class EditRecipeActivity extends RecipeFormActivity {
                     recipe.getTagNames()
             );
         } catch (Exception e) {
-            showToast("Failed to get recipe: " + e.getMessage());
+            showToast(UIMessages.ERROR_FETCHING_RECIPE + e.getMessage());
             finish();
         }
     }

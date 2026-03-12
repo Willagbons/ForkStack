@@ -120,7 +120,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
 
     protected void clearRecipes() {
         recipes.clear();
-        notifyDataSetChanged();;
+        notifyDataSetChanged();
     }
 
     static class RecipeViewHolder extends RecyclerView.ViewHolder {
