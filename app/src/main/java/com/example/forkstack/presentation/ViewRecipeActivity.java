@@ -20,6 +20,7 @@ import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
 import com.example.forkstack.business.services.RecipeFormatter;
 import com.example.forkstack.business.services.RecipeManagerImpl;
+import com.example.forkstack.business.validation.RecipeNotFoundException;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.TimedInstructionStep;
@@ -111,7 +112,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
             Recipe recipe = recipeManager.getRecipeById(userId, recipeId);
             displayRecipe(recipe);
             setupServingsListener();
-        } catch (Exception e) {
+        } catch (RecipeNotFoundException e) {
             showToast(UIMessages.ERROR_LOADING_RECIPE + e.getMessage());
             finish();
         }
@@ -180,7 +181,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
             displayCookTime(scaled);
         } catch (NumberFormatException e) {
             showToast(UIMessages.INVALID_NUMBER);
-        } catch (Exception e) {
+        } catch (RecipeNotFoundException e) {
             showToast(e.getMessage());
         }
     }

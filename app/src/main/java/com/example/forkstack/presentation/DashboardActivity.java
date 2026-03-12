@@ -13,6 +13,8 @@ import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
 import com.example.forkstack.business.services.RecipeManager;
 import com.example.forkstack.business.services.UserService;
+import com.example.forkstack.business.validation.RecipeNotFoundException;
+import com.example.forkstack.business.validation.UserNotFoundException;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.presentation.constants.UIMessages;
 
@@ -102,7 +104,7 @@ public class DashboardActivity extends AppCompatActivity {
             currentRecipes = recipeManager.getRecipesByUser(userId);
             adapter.clearRecipes();
             adapter.setRecipes(currentRecipes);
-        } catch (Exception e) {
+        } catch (RecipeNotFoundException e) {
             Toast.makeText(this, UIMessages.ERROR_LOADING_RECIPES, Toast.LENGTH_SHORT).show();
         }
     }
@@ -116,7 +118,7 @@ public class DashboardActivity extends AppCompatActivity {
                         recipeManager.deleteRecipe(userId, recipe.getId());
                         Toast.makeText(this, UIMessages.RECIPE_DELETED, Toast.LENGTH_SHORT).show();
                         refreshList();
-                    } catch (Exception e) {
+                    } catch (RecipeNotFoundException e) {
                         Toast.makeText(this, e.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 })
@@ -138,7 +140,7 @@ public class DashboardActivity extends AppCompatActivity {
                         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                         startActivity(intent);
                         finish();
-                    } catch (Exception e) {
+                    } catch (UserNotFoundException e) {
                         Toast.makeText(this, UIMessages.ERROR_LOGOUT + e.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 })
