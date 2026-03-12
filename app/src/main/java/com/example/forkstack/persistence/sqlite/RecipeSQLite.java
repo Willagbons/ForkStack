@@ -137,6 +137,22 @@ public class RecipeSQLite implements RecipePersistence {
                             recipe.getId()
                     }
             );
+            // Update ingredients.
+            ingredientRepo.deleteIngredientsForRecipe(recipe.getId());
+
+            for (Ingredient ingredient : recipe.getIngredients()) {
+                ingredientRepo.insertIngredient(recipe.getId(), ingredient);
+            }
+
+            // Update steps.
+            stepRepo.deleteStepsForRecipe(recipe.getId());
+
+            int stepNumber = 1;
+            for (InstructionStep step : recipe.getSteps()) {
+                stepRepo.insertStep(recipe.getId(), stepNumber, step);
+                stepNumber++;
+            }
+
             // remove old tag mappings
             db.execSQL(
                     "DELETE FROM recipe_tags WHERE recipe_id = ?",
