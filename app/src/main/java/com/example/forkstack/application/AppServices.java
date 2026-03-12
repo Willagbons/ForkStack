@@ -104,4 +104,13 @@ public class AppServices {
         }
         return tagManager;
     }
+
+    public static void reset() {
+        userService = null;
+        userPersistence = null;
+        recipeManager = null;
+        recipePersistence = null;
+        tagManager = null;
+        tagPersistence = null;
+    }
 }
