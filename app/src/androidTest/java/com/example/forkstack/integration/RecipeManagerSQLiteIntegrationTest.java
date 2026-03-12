@@ -6,9 +6,6 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
-import android.content.Context;
-
-import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.example.forkstack.application.AppServices;
@@ -21,7 +18,6 @@ import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.User;
 import com.example.forkstack.models.dtos.RegisterRequest;
 
-import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -29,31 +25,15 @@ import org.junit.runner.RunWith;
 import java.util.List;
 
 @RunWith(AndroidJUnit4.class)
-public class RecipeManagerSQLiteIntegrationTest {
+public class RecipeManagerSQLiteIntegrationTest extends BaseSQLiteIntegrationTest {
 
-    private Context context;
     private RecipeManager recipeManager;
     private UserService userService;
 
     @Before
-    public void setUp() {
-        context = ApplicationProvider.getApplicationContext();
-
-        context.deleteDatabase("forkstack.db");
-        AppServices.reset();
-        DatabaseManager.reset();
-        DatabaseManager.initialize(context);
+    public void initServices() {
         recipeManager = AppServices.getRecipeManager();
         userService = AppServices.getUserService();
-    }
-
-    @After
-    public void tearDown() {
-
-        AppServices.reset();
-        DatabaseManager.reset();
-
-        context.deleteDatabase("forkstack.db");
     }
 
     @Test
