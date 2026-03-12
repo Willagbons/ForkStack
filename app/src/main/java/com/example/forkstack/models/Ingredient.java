@@ -19,8 +19,4 @@ public class Ingredient {
     public double getQuantity() { return quantity; }
     public Unit getUnit() { return unit; }
 
-    // Setters
-    public void setName(String name) { this.name = name; }
-    public void setQuantity(double quantity) { this.quantity = quantity; }
-    public void setUnit(Unit unit) { this.unit = unit; }
 }

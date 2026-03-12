@@ -9,7 +9,8 @@ import com.example.forkstack.models.Tag;
 import com.example.forkstack.persistence.TagPersistence;
 import com.example.forkstack.persistence.sql.TagSQL;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class TagSQLite implements TagPersistence {
 
@@ -42,20 +43,5 @@ public class TagSQLite implements TagPersistence {
         return tags;
     }
 
-    @Override
-    public boolean existsByName(String tagName) {
 
-        SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
-
-        Cursor cursor = db.query(
-                "SELECT name FROM tags WHERE name = ?",
-                new Object[]{tagName}
-        );
-
-        boolean exists = cursor.moveToFirst();
-
-        cursor.close();
-
-        return exists;
-    }
 }

@@ -31,4 +31,11 @@ public class DatabaseManager {
     public static SupportSQLiteDatabase getDatabase() {
         return helper.getWritableDatabase();
     }
+
+    public static void reset() {
+        if (helper != null) {
+            helper.close();
+            helper = null;
+        }
+    }
 }
