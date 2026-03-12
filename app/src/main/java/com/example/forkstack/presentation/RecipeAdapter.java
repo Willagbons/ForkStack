@@ -1,6 +1,5 @@
 package com.example.forkstack.presentation;
 
-import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,11 +9,11 @@ import android.widget.PopupMenu;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.forkstack.R;
 import com.example.forkstack.models.Recipe;
+import com.example.forkstack.presentation.constants.UIMessages;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -82,9 +81,9 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         // Set UI values.
         holder.title.setText(recipe.getName());
         holder.description.setText(recipe.getDescription());
-        holder.servings.setText("Servings: " + recipe.getServings());
+        holder.servings.setText(UIMessages.SERVINGS_PREFIX + recipe.getServings());
 
-        displayTags(holder.tagsContainer, recipe);
+        TagChipHelper.renderTags(holder.tagsContainer, recipe.getTagNames());
 
         // Set open recipe on click listener.
         holder.itemView.setOnClickListener(v -> listener.onOpenRecipe(recipe));
@@ -115,20 +114,13 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         });
     }
 
-    private String formatTags(Recipe recipe) {
-        if (recipe.getTagNames().isEmpty()) {
-            return "Tags: None";
-        }
-
-        return "Tags: " + String.join(", ", recipe.getTagNames());
-    }
 
     @Override
     public int getItemCount() { return recipes.size(); }
 
     protected void clearRecipes() {
         recipes.clear();
-        notifyDataSetChanged();;
+        notifyDataSetChanged();
     }
 
     static class RecipeViewHolder extends RecyclerView.ViewHolder {
@@ -148,44 +140,5 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         }
     }
 
-    private void displayTags(LinearLayout container, Recipe recipe) {
-        container.removeAllViews();
 
-        if (recipe.getTagNames().isEmpty()) {
-            TextView tv = new TextView(container.getContext());
-            tv.setText("Tags: None");
-            tv.setTextSize(14);
-            container.addView(tv);
-            return;
-        }
-
-        for (String tagName : recipe.getTagNames()) {
-            TextView tv = new TextView(container.getContext());
-            tv.setText(tagName);
-            tv.setTextSize(12);
-            tv.setPadding(24, 12, 24, 12);
-
-            GradientDrawable chipBackground = (GradientDrawable)
-                    ContextCompat.getDrawable(container.getContext(), R.drawable.tag_chip_background).mutate();
-            chipBackground.setColor(ContextCompat.getColor(
-                    container.getContext(),
-                    TagColorMapper.getBackgroundColorRes(tagName)
-            ));
-
-            tv.setBackground(chipBackground);
-            tv.setTextColor(ContextCompat.getColor(
-                    container.getContext(),
-                    TagColorMapper.getTextColorRes()
-            ));
-
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-            );
-            params.setMargins(0, 0, 0, 12);
-            tv.setLayoutParams(params);
-
-            container.addView(tv);
-        }
-    }
 }

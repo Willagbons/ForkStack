@@ -7,6 +7,7 @@ import android.widget.ImageButton;
 import android.widget.LinearLayout;
 
 import com.example.forkstack.R;
+import com.example.forkstack.business.constants.ValidationMessages;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.TimedInstructionStep;
 
@@ -49,7 +50,7 @@ public class StepsViewManager extends ViewManager<InstructionStep> {
         String secondsStr = secondsInput.getText().toString().trim();
 
         // Validate inputs.
-        if (description.isEmpty()) throw new IllegalArgumentException("Description is required.");
+        if (description.isEmpty()) throw new IllegalArgumentException(ValidationMessages.STEP_DESCRIPTION_REQUIRED);
         // If seconds were not input, create and return an InstructionStep object.
         if (secondsStr.isEmpty()) return new InstructionStep(description);
 
@@ -94,12 +95,12 @@ public class StepsViewManager extends ViewManager<InstructionStep> {
             int seconds = Integer.parseInt(secondsStr);
 
             if (seconds < 0) {
-                throw new IllegalArgumentException("Seconds must be greater than 0.");
+                throw new IllegalArgumentException(ValidationMessages.STEP_TIME_INVALID);
             }
 
             return seconds;
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Seconds must be a valid number.");
+            throw new IllegalArgumentException(ValidationMessages.STEP_SECONDS_NOT_NUMBER);
         }
     }
 }

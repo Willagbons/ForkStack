@@ -6,6 +6,10 @@ import com.example.forkstack.business.services.UserServiceImpl;
 import com.example.forkstack.business.validation.RecipeValidator;
 import com.example.forkstack.business.validation.TagValidator;
 import com.example.forkstack.business.validation.UserValidator;
+import com.example.forkstack.models.Ingredient;
+import com.example.forkstack.models.InstructionStep;
+import com.example.forkstack.models.TimedInstructionStep;
+import com.example.forkstack.models.Unit;
 import com.example.forkstack.persistence.IngredientPersistence;
 import com.example.forkstack.persistence.InstructionStepPersistence;
 import com.example.forkstack.persistence.RecipePersistence;
@@ -20,6 +24,8 @@ import com.example.forkstack.persistence.sqlite.RecipeSQLite;
 import com.example.forkstack.persistence.sqlite.TagSQLite;
 import com.example.forkstack.persistence.sqlite.UserSQLite;
 
+import java.util.List;
+
 /**
  * Makes sure each screen uses the same instance of the core objects.
  * Keeps a single RecipePersistenceStub instance shared across activities.
@@ -32,7 +38,7 @@ public class AppServices {
     private static TagManagerImpl tagManager;
     private static TagPersistence tagPersistence;
 
-    private static final boolean USE_STUBS = false;
+    private static final boolean USE_STUBS = true;
 
     public static UserPersistence getUserPersistence() {
         if (userPersistence == null) {
@@ -112,5 +118,38 @@ public class AppServices {
         recipePersistence = null;
         tagManager = null;
         tagPersistence = null;
+    }
+
+    public static void seedSampleRecipesIfEmpty(String userId) {
+        RecipeManagerImpl manager = getRecipeManager();
+
+        if (!manager.getRecipesByUser(userId).isEmpty()) return;
+
+        manager.createRecipe(userId, "Pasta Carbonara", "A classic Italian pasta dish", 2,
+                List.of(
+                        new Ingredient("Spaghetti", 200, Unit.GRAMS),
+                        new Ingredient("Eggs", 2, Unit.NONE),
+                        new Ingredient("Parmesan", 100, Unit.GRAMS),
+                        new Ingredient("Bacon", 150, Unit.GRAMS)
+                ),
+                List.of(
+                        new TimedInstructionStep("Boil pasta until al dente", 600),
+                        new InstructionStep("Fry bacon until crispy"),
+                        new TimedInstructionStep("Mix eggs and parmesan, then combine all ingredients off the heat", 120)
+                )
+        );
+
+        manager.createRecipe(userId, "Scrambled Eggs", "Simple and fluffy scrambled eggs", 1,
+                List.of(
+                        new Ingredient("Eggs", 3, Unit.NONE),
+                        new Ingredient("Butter", 10, Unit.GRAMS),
+                        new Ingredient("Salt", 1, Unit.GRAMS)
+                ),
+                List.of(
+                        new InstructionStep("Whisk eggs with salt"),
+                        new TimedInstructionStep("Melt butter in pan on low heat", 60),
+                        new TimedInstructionStep("Add eggs and stir slowly until just set", 180)
+                )
+        );
     }
 }
