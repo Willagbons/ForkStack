@@ -1,6 +1,7 @@
 package com.example.forkstack.business.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -22,6 +23,7 @@ import com.example.forkstack.persistence.fake.TagPersistenceStub;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * Unit tests for {@link RecipeManagerImpl}.
@@ -346,5 +348,73 @@ public class RecipeManagerTest {
 
         assertThrows(ValidationException.class,
                 () -> manager.replaceTag("u1", created.getId(), "Vegetarian", "Custom"));
+    }
+
+    @Test
+    void syncTags_addsTagsNotCurrentlyOnRecipe() {
+        RecipeManagerImpl manager = makeManager();
+        Recipe recipe = manager.createRecipe("u1", "Soup", "Desc", 2);
+
+        Recipe synced = manager.syncTags("u1", recipe.getId(), Set.of("Vegetarian"));
+
+        assertTrue(synced.getTagNames().contains("Vegetarian"));
+    }
+
+    @Test
+    void syncTags_removesTagsNotInDesiredSet() {
+        RecipeManagerImpl manager = makeManager();
+        Recipe recipe = manager.createRecipe("u1", "Soup", "Desc", 2);
+        manager.addTag("u1", recipe.getId(), "Vegetarian");
+
+        Recipe synced = manager.syncTags("u1", recipe.getId(), Set.of());
+
+        assertTrue(synced.getTagNames().isEmpty());
+    }
+
+    @Test
+    void syncTags_keepsTagsThatAreInBothSets() {
+        RecipeManagerImpl manager = makeManager();
+        Recipe recipe = manager.createRecipe("u1", "Soup", "Desc", 2);
+        manager.addTag("u1", recipe.getId(), "Vegetarian");
+        manager.addTag("u1", recipe.getId(), "Vegan");
+
+        Recipe synced = manager.syncTags("u1", recipe.getId(), Set.of("Vegetarian"));
+
+        assertTrue(synced.getTagNames().contains("Vegetarian"));
+        assertFalse(synced.getTagNames().contains("Vegan"));
+    }
+
+    @Test
+    void syncTags_addsAndRemovesSimultaneously() {
+        RecipeManagerImpl manager = makeManager();
+        Recipe recipe = manager.createRecipe("u1", "Soup", "Desc", 2);
+        manager.addTag("u1", recipe.getId(), "Vegetarian");
+
+        Recipe synced = manager.syncTags("u1", recipe.getId(), Set.of("Vegan"));
+
+        assertTrue(synced.getTagNames().contains("Vegan"));
+        assertFalse(synced.getTagNames().contains("Vegetarian"));
+    }
+
+    @Test
+    void syncTags_emptyToEmptyChangesNothing() {
+        RecipeManagerImpl manager = makeManager();
+        Recipe recipe = manager.createRecipe("u1", "Soup", "Desc", 2);
+
+        Recipe synced = manager.syncTags("u1", recipe.getId(), Set.of());
+
+        assertTrue(synced.getTagNames().isEmpty());
+    }
+
+    @Test
+    void syncTags_desiredSetMatchesExistingDoesNothing() {
+        RecipeManagerImpl manager = makeManager();
+        Recipe recipe = manager.createRecipe("u1", "Soup", "Desc", 2);
+        manager.addTag("u1", recipe.getId(), "Vegetarian");
+
+        Recipe synced = manager.syncTags("u1", recipe.getId(), Set.of("Vegetarian"));
+
+        assertTrue(synced.getTagNames().contains("Vegetarian"));
+        assertFalse(synced.getTagNames().contains("Vegan"));
     }
 }

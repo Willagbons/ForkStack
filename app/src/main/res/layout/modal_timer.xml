@@ -24,14 +24,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:src="@drawable/ic_play_arrow_24"
-            android:backgroundTint="@android:color/transparent"/>
+            android:backgroundTint="@color/primary"/>
 
         <ImageButton
             android:id="@+id/pause_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:src="@drawable/ic_pause_24"
-            android:backgroundTint="@android:color/transparent"
+            android:backgroundTint="@color/primary"
             android:visibility="gone"/>
 
         <ImageButton
@@ -39,7 +39,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:src="@drawable/ic_reset_24"
-            android:backgroundTint="@android:color/transparent"/>
+            android:backgroundTint="@color/primary"/>
 
     </LinearLayout>
 

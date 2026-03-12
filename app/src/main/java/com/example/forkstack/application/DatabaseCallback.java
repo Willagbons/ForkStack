@@ -5,11 +5,11 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 import androidx.sqlite.db.SupportSQLiteOpenHelper;
 
 import com.example.forkstack.business.constants.TagCatalog;
-import com.example.forkstack.persistence.sql.TagSQL;
-import com.example.forkstack.persistence.sql.UserSQL;
-import com.example.forkstack.persistence.sql.RecipeSQL;
 import com.example.forkstack.persistence.sql.IngredientSQL;
 import com.example.forkstack.persistence.sql.InstructionStepSQL;
+import com.example.forkstack.persistence.sql.RecipeSQL;
+import com.example.forkstack.persistence.sql.TagSQL;
+import com.example.forkstack.persistence.sql.UserSQL;
 
 public class DatabaseCallback extends SupportSQLiteOpenHelper.Callback {
 

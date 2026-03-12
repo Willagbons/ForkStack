@@ -4,10 +4,10 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.widget.Button;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import com.example.forkstack.business.services.TagManager;
 import com.example.forkstack.models.Tag;
+import com.example.forkstack.presentation.constants.UIMessages;
 
 import java.util.HashSet;
 import java.util.List;
@@ -59,7 +59,7 @@ public class TagsViewManager {
         }
 
         new AlertDialog.Builder(context)
-                .setTitle("Select a tag")
+                .setTitle(UIMessages.DIALOG_SELECT_TAG)
                 .setItems(tagNames, (dialog, which) -> {
                     selectedTagNames.add(tagNames[which]);
                     renderTags();
