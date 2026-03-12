@@ -16,6 +16,4 @@ public interface RecipePersistence {
     
     boolean deleteRecipe(String userId, String recipeId);
 
-    List<Recipe> getRecipesByUserAndTag(String userId, String tagName);
-
 }

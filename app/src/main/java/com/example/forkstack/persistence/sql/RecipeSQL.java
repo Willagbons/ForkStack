@@ -37,9 +37,4 @@ public class RecipeSQL {
     public static final String DELETE_RECIPE =
             "DELETE FROM " + TABLE_NAME +
                     " WHERE user_id = ? AND id = ?";
-
-    public static final String GET_BY_USER_AND_TAG =
-            "SELECT r.* FROM recipes r " +
-                    "JOIN recipe_tags rt ON r.id = rt.recipe_id " +
-                    "WHERE r.user_id = ? AND rt.tag_name = ?";
 }
