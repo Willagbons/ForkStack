@@ -8,6 +8,7 @@ import androidx.sqlite.db.SupportSQLiteOpenHelper;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
+import com.example.forkstack.models.Timestamps;
 import com.example.forkstack.persistence.IngredientPersistence;
 import com.example.forkstack.persistence.InstructionStepPersistence;
 import com.example.forkstack.persistence.RecipePersistence;
@@ -134,6 +135,8 @@ public class RecipeSQLite implements RecipePersistence {
                             recipe.getDescription(),
                             recipe.getServings(),
                             recipe.getTimestamps().getUpdatedAt().toEpochSecond(java.time.ZoneOffset.UTC),
+                            recipe.getTimestamps().getLastViewedAt() == null ? null :
+                                    recipe.getTimestamps().getLastViewedAt().toEpochSecond(java.time.ZoneOffset.UTC),
                             recipe.getId()
                     }
             );
@@ -190,7 +193,15 @@ public class RecipeSQLite implements RecipePersistence {
         String description = cursor.getString(cursor.getColumnIndexOrThrow("description"));
         double servings = cursor.getDouble(cursor.getColumnIndexOrThrow("servings"));
 
-        Recipe recipe = new Recipe(id, userId, name, description, servings);
+        long createdAt = cursor.getLong(cursor.getColumnIndexOrThrow("created_at"));
+        long updatedAt = cursor.getLong(cursor.getColumnIndexOrThrow("updated_at"));
+
+        int viewedIndex = cursor.getColumnIndexOrThrow("last_viewed_at");
+        Long lastViewed = cursor.isNull(viewedIndex) ? null : cursor.getLong(viewedIndex);
+
+        Timestamps timestamps = new Timestamps(createdAt, updatedAt, lastViewed);
+
+        Recipe recipe = new Recipe(id, userId, name, description, servings, timestamps);
         // load ingredients for this recipe.
         recipe.setIngredients(
                 ingredientRepo.getIngredientsForRecipe(id)
@@ -244,5 +255,25 @@ public class RecipeSQLite implements RecipePersistence {
         cursor.close();
 
         return tags;
+    }
+
+    @Override
+    public List<Recipe> getRecipesByUserSorted(String userId, String orderColumn, boolean ascending) {
+
+        SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
+
+        String query = RecipeSQL.getSortedQuery(orderColumn, ascending);
+
+        Cursor cursor = db.query(query, new Object[]{userId});
+
+        List<Recipe> recipes = new ArrayList<>();
+
+        while (cursor.moveToNext()) {
+            recipes.add(mapRecipe(cursor));
+        }
+
+        cursor.close();
+
+        return recipes;
     }
 }

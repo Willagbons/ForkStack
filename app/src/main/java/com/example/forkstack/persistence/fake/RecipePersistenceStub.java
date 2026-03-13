@@ -4,6 +4,7 @@ import com.example.forkstack.models.Recipe;
 import com.example.forkstack.persistence.RecipePersistence;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 
@@ -76,6 +77,10 @@ public class RecipePersistenceStub implements RecipePersistence{
         return false;
     }
 
+    @Override
+    public List<Recipe> getRecipesByUserSorted(String userId, String orderColumn, boolean ascending) {
+        return Collections.emptyList();
+    }
 
 
 }

@@ -1,5 +1,6 @@
 package com.example.forkstack.business.services;
 
+import com.example.forkstack.business.constants.RecipeSortOption;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
@@ -40,4 +41,6 @@ public interface RecipeManager {
     Recipe replaceTag(String userId, String recipeId, String oldRawTagName, String newRawTagName);
 
     Recipe syncTags(String userId, String recipeId, Set<String> desiredTagNames);
+
+    List<Recipe> getRecipesSorted(String userId, RecipeSortOption currentSort);
 }

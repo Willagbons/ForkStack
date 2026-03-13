@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
+import com.example.forkstack.business.constants.RecipeSortOption;
 import com.example.forkstack.business.services.RecipeManager;
 import com.example.forkstack.business.services.UserService;
 import com.example.forkstack.business.validation.RecipeNotFoundException;
@@ -32,6 +33,8 @@ public class DashboardActivity extends AppCompatActivity {
     private RecipeAdapter adapter;
 
     private List<Recipe> currentRecipes = new ArrayList<>();
+
+    private RecipeSortOption currentSort = RecipeSortOption.CREATED_DESC;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -95,13 +98,13 @@ public class DashboardActivity extends AppCompatActivity {
             intent.putExtra(EXTRA_USER_ID, userId);
             startActivity(intent);
         });
-
+        findViewById(R.id.sort_button).setOnClickListener(v -> showSortMenu(v));
         findViewById(R.id.account_button).setOnClickListener(v -> confirmLogout());
     }
 
     private void refreshList() {
         try {
-            currentRecipes = recipeManager.getRecipesByUser(userId);
+            currentRecipes = recipeManager.getRecipesSorted(userId, currentSort);
             adapter.clearRecipes();
             adapter.setRecipes(currentRecipes);
         } catch (RecipeNotFoundException e) {
@@ -146,5 +149,34 @@ public class DashboardActivity extends AppCompatActivity {
                 })
                 .setNegativeButton(UIMessages.BUTTON_CANCEL, null)
                 .show();
+    }
+
+    private void showSortMenu(android.view.View view) {
+        android.widget.PopupMenu menu = new android.widget.PopupMenu(this, view);
+
+        menu.getMenu().add("Created ↓");
+        menu.getMenu().add("Created ↑");
+        menu.getMenu().add("Viewed ↓");
+        menu.getMenu().add("Viewed ↑");
+
+        menu.setOnMenuItemClickListener(item -> {
+            switch(item.getTitle().toString()) {
+                case "Created ↓":
+                    currentSort = RecipeSortOption.CREATED_DESC;
+                    break;
+                case "Created ↑":
+                    currentSort = RecipeSortOption.CREATED_ASC;
+                    break;
+                case "Viewed ↓":
+                    currentSort = RecipeSortOption.VIEWED_DESC;
+                    break;
+                case "Viewed ↑":
+                    currentSort = RecipeSortOption.VIEWED_ASC;
+                    break;
+            }
+            refreshList();
+            return true;
+        });
+        menu.show();
     }
 }

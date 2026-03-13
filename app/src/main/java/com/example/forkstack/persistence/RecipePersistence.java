@@ -16,4 +16,6 @@ public interface RecipePersistence {
     
     boolean deleteRecipe(String userId, String recipeId);
 
+    List<Recipe> getRecipesByUserSorted(String userId, String orderColumn, boolean ascending);
+
 }

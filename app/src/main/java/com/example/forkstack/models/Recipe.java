@@ -15,7 +15,7 @@ public class Recipe {
     //private int imageResourceId; // Recipe image.
     private double servings;
 
-    private final Timestamps timestamps = new Timestamps();
+    private Timestamps timestamps;
 
     private List<Ingredient> ingredients = new ArrayList<>();
     private List<InstructionStep> steps = new ArrayList<>();
@@ -29,15 +29,17 @@ public class Recipe {
         this.name = name;
         this.description = description;
         this.servings = servings;
+        this.timestamps = new Timestamps();
     }
 
     // For pulling recipes from the database.
-    public Recipe(String id, String userId, String name, String description, double servings){
+    public Recipe(String id, String userId, String name, String description, double servings, Timestamps timestamps){
         this.id = id;
         this.userId = userId;
         this.name = name;
         this.description = description;
         this.servings = servings;
+        this.timestamps = timestamps;
     }
 
     // Getters

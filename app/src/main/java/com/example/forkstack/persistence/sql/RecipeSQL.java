@@ -31,10 +31,15 @@ public class RecipeSQL {
 
     public static final String UPDATE_RECIPE =
             "UPDATE " + TABLE_NAME +
-                    " SET name = ?, description = ?, servings = ?, updated_at = ?" +
+                    " SET name = ?, description = ?, servings = ?, updated_at = ?, last_viewed_at = ?" +
                     " WHERE id = ?";
 
     public static final String DELETE_RECIPE =
             "DELETE FROM " + TABLE_NAME +
                     " WHERE user_id = ? AND id = ?";
+
+    public static String getSortedQuery(String column, boolean ascending) {
+        return "SELECT * FROM " + TABLE_NAME +
+                " WHERE user_id = ? ORDER BY " + column + (ascending ? " ASC" : " DESC");
+    }
 }
