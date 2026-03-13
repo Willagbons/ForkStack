@@ -20,23 +20,25 @@ ForkStack is an innovative recipe collection system with AI-assisted features, d
 
 ### Architecture
 - [Architecture Overview](docs/architecture.md) – Describes system design.  
-- [Architecture Diagram](docs/architecture-1.png) – Visual representation of the system design.
+- [Architecture Diagram](docs/architecture-2.png) – Visual representation of the system design.
 
 ```
 com.example.forkstack
 │
-├── presentation/ // Android UI (Activities, Adapters, UI logic)
-│
-├── business/     // Domain logic, services, validation
-│
-├── persistence/  // Repository interfaces + implementations
-│ ├── fake/       // In-memory repositories (ArrayList, HashMaps)
-│ └── real/       // SQLite repositories
-│
-├── models/       // Plain data objects (User, Recipe, Ingredient, InstructionStep)
-│ ├── dtos/       // Incomplete models used for method parameters (RegisterRequest, LoginRequest)
-│
-└── application/  // Composition root (wiring dependencies)
+├── presentation/     // Android UI (Activities, Adapters, UI logic)
+│   ├── constants/
+│   └── ...
+├── business/         // Domain logic, services, validation
+│   ├── services/
+│   ├── validation/
+│   └── constants/
+├── persistence/      // Repository interfaces + implementations
+│   ├── fake/         // In-memory repositories (ArrayList, HashMaps)
+│   ├── sql/          // Database schemas
+│   └── sqlite/       // SQLite repositories
+├── models/           // Plain data objects (User, Recipe, Ingredient, InstructionStep)
+│   └── dtos/         // Incomplete models used for method parameters (RegisterRequest, LoginRequest)
+└── application/      // Composition root (wiring dependencies)
 
 ```
 
