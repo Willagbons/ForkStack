@@ -28,6 +28,7 @@ public class RecipeValidatorTest {
                 "Pancakes",
                 "Tasty breakfast",
                 2,
+                0,
                 List.of(new Ingredient("Flour", 100, Unit.GRAMS)),
                 List.of(new InstructionStep("Mix"),
                         new TimedInstructionStep("Cook", 60))
@@ -39,7 +40,7 @@ public class RecipeValidatorTest {
         RecipeValidator validator = new RecipeValidator();
 
         assertThrows(ValidationException.class, () ->
-                validator.validate("u1", "   ", "Desc", 1, List.of(), List.of()));
+                validator.validate("u1", "   ", "Desc", 1, 0, List.of(), List.of()));
     }
 
     @Test
@@ -47,7 +48,7 @@ public class RecipeValidatorTest {
         RecipeValidator validator = new RecipeValidator();
 
         assertThrows(ValidationException.class, () ->
-                validator.validate("u1", "Name", "Desc", 1,
+                validator.validate("u1", "Name", "Desc", 1, 0,
                         List.of(new Ingredient("Sugar", 0, Unit.GRAMS)),
                         List.of()));
     }
@@ -57,7 +58,7 @@ public class RecipeValidatorTest {
         RecipeValidator validator = new RecipeValidator();
 
         assertThrows(ValidationException.class, () ->
-                validator.validate("u1", "Name", "Desc", 1, List.of(),
+                validator.validate("u1", "Name", "Desc", 1, 0, List.of(),
                         List.of(new InstructionStep("   "))));
     }
 
@@ -66,7 +67,7 @@ public class RecipeValidatorTest {
         RecipeValidator validator = new RecipeValidator();
 
         assertThrows(ValidationException.class, () ->
-                validator.validate("u1", "Name", "Desc", 1, List.of(),
+                validator.validate("u1", "Name", "Desc", 1, 0, List.of(),
                         List.of(new TimedInstructionStep("Wait", -1))));
     }
 
@@ -82,16 +83,15 @@ public class RecipeValidatorTest {
     void validate_acceptsNullIngredientList() {
         RecipeValidator validator = new RecipeValidator();
         assertDoesNotThrow(() ->
-                validator.validate("u1", "Name", "Desc", 1, null, List.of()));
+                validator.validate("u1", "Name", "Desc", 1, 0, null, List.of()));
     }
 
     @Test
     void validate_acceptsNullStepList() {
         RecipeValidator validator = new RecipeValidator();
         assertDoesNotThrow(() ->
-                validator.validate("u1", "Name", "Desc", 1, List.of(), null));
+                validator.validate("u1", "Name", "Desc", 1, 0, List.of(), null));
     }
-
 
     @Test
     void validate_throwsOnNullIngredientEntry() {
@@ -100,7 +100,7 @@ public class RecipeValidatorTest {
         ingredients.add(null);
 
         assertThrows(ValidationException.class, () ->
-                validator.validate("u1", "Name", "Desc", 1, ingredients, List.of()));
+                validator.validate("u1", "Name", "Desc", 1, 0, ingredients, List.of()));
     }
 
     @Test
@@ -110,15 +110,14 @@ public class RecipeValidatorTest {
         steps.add(null);
 
         assertThrows(ValidationException.class, () ->
-                validator.validate("u1", "Name", "Desc", 1, List.of(), steps));
+                validator.validate("u1", "Name", "Desc", 1, 0, List.of(), steps));
     }
-
 
     @Test
     void validate_throwsOnNullIngredientName() {
         RecipeValidator validator = new RecipeValidator();
         assertThrows(ValidationException.class, () ->
-                validator.validate("u1", "Name", "Desc", 1,
+                validator.validate("u1", "Name", "Desc", 1, 0,
                         List.of(new Ingredient(null, 1, Unit.GRAMS)),
                         List.of()));
     }
@@ -127,7 +126,7 @@ public class RecipeValidatorTest {
     void validate_throwsOnBlankIngredientName() {
         RecipeValidator validator = new RecipeValidator();
         assertThrows(ValidationException.class, () ->
-                validator.validate("u1", "Name", "Desc", 1,
+                validator.validate("u1", "Name", "Desc", 1, 0,
                         List.of(new Ingredient("  ", 1, Unit.GRAMS)),
                         List.of()));
     }
@@ -136,47 +135,45 @@ public class RecipeValidatorTest {
     void validate_throwsOnNullIngredientUnit() {
         RecipeValidator validator = new RecipeValidator();
         assertThrows(ValidationException.class, () ->
-                validator.validate("u1", "Name", "Desc", 1,
+                validator.validate("u1", "Name", "Desc", 1, 0,
                         List.of(new Ingredient("Flour", 1, null)),
                         List.of()));
     }
-
 
     @Test
     void validate_throwsOnNullUserId() {
         RecipeValidator validator = new RecipeValidator();
         assertThrows(ValidationException.class, () ->
-                validator.validate(null, "Name", "Desc", 1, List.of(), List.of()));
+                validator.validate(null, "Name", "Desc", 1, 0, List.of(), List.of()));
     }
 
     @Test
     void validate_throwsOnBlankUserId() {
         RecipeValidator validator = new RecipeValidator();
         assertThrows(ValidationException.class, () ->
-                validator.validate("  ", "Name", "Desc", 1, List.of(), List.of()));
+                validator.validate("  ", "Name", "Desc", 1, 0, List.of(), List.of()));
     }
 
     @Test
     void validate_throwsOnNullDescription() {
         RecipeValidator validator = new RecipeValidator();
         assertThrows(ValidationException.class, () ->
-                validator.validate("u1", "Name", null, 1, List.of(), List.of()));
+                validator.validate("u1", "Name", null, 1, 0, List.of(), List.of()));
     }
 
     @Test
     void validate_throwsOnZeroServings() {
         RecipeValidator validator = new RecipeValidator();
         assertThrows(ValidationException.class, () ->
-                validator.validate("u1", "Name", "Desc", 0, List.of(), List.of()));
+                validator.validate("u1", "Name", "Desc", 0, 0, List.of(), List.of()));
     }
 
     @Test
     void validate_throwsOnNegativeServings() {
         RecipeValidator validator = new RecipeValidator();
         assertThrows(ValidationException.class, () ->
-                validator.validate("u1", "Name", "Desc", -1, List.of(), List.of()));
+                validator.validate("u1", "Name", "Desc", -1, 0, List.of(), List.of()));
     }
-
 
     @Test
     void cookTimeEstimator_throwsWhenRecipeStepsIsNull() {
@@ -191,23 +188,52 @@ public class RecipeValidatorTest {
     void validate_throwsOnServingsExceedingMaxLength() {
         RecipeValidator validator = new RecipeValidator();
         assertThrows(ValidationException.class, () ->
-                validator.validate("u1", "Name", "Desc", 10000000, List.of(), List.of()));
+                validator.validate("u1", "Name", "Desc", 10000000, 0, List.of(), List.of()));
     }
 
     @Test
     void validate_acceptsServingsAtMaxLength() {
         RecipeValidator validator = new RecipeValidator();
         assertDoesNotThrow(() ->
-                validator.validate("u1", "Name", "Desc", 9999999, List.of(), List.of()));
+                validator.validate("u1", "Name", "Desc", 9999999, 0, List.of(), List.of()));
+    }
+
+    @Test
+    void validate_throwsOnIngredientQuantityExceedingMaxLength() {
+        RecipeValidator validator = new RecipeValidator();
+        assertThrows(ValidationException.class, () ->
+                validator.validate("u1", "Name", "Desc", 1, 0,
+                        List.of(new Ingredient("Flour", 10000000, Unit.GRAMS)),
+                        List.of()));
     }
 
     @Test
     void validate_acceptsIngredientQuantityAtMaxLength() {
         RecipeValidator validator = new RecipeValidator();
         assertDoesNotThrow(() ->
-                validator.validate("u1", "Name", "Desc", 1,
+                validator.validate("u1", "Name", "Desc", 1, 0,
                         List.of(new Ingredient("Flour", 9999999, Unit.GRAMS)),
                         List.of()));
     }
 
+    @Test
+    void validate_throwsOnNegativeCalories() {
+        RecipeValidator validator = new RecipeValidator();
+        assertThrows(ValidationException.class, () ->
+                validator.validate("u1", "Name", "Desc", 1, -1, List.of(), List.of()));
+    }
+
+    @Test
+    void validate_acceptsZeroCalories() {
+        RecipeValidator validator = new RecipeValidator();
+        assertDoesNotThrow(() ->
+                validator.validate("u1", "Name", "Desc", 1, 0, List.of(), List.of()));
+    }
+
+    @Test
+    void validate_throwsOnCaloriesExceedingMaxLength() {
+        RecipeValidator validator = new RecipeValidator();
+        assertThrows(ValidationException.class, () ->
+                validator.validate("u1", "Name", "Desc", 1, 10000000, List.of(), List.of()));
+    }
 }

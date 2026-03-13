@@ -1,7 +1,6 @@
 package com.example.forkstack.models;
 
 
-import com.example.forkstack.business.constants.ValidationMessages;
 import com.example.forkstack.models.dtos.RecipeRequest;
 
 import java.util.ArrayList;

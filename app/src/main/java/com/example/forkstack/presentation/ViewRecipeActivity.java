@@ -8,7 +8,6 @@ import android.text.TextWatcher;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -135,7 +134,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
         title.setText(recipe.getName());
         description.setText(recipe.getDescription());
         servings.setText(RecipeFormatter.formatQuantity(recipe.getServings()));
-        calories.setText(recipe.getCalories());
+        calories.setText(UIMessages.CALORIES_PREFIX + recipe.getCalories());
 
         displayIngredients(recipe);
         displaySteps(recipe);
