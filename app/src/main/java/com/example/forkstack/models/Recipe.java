@@ -117,10 +117,6 @@ public class Recipe {
     }
 
     // Helpers
-    public boolean hasTagName(String tagName) {
-        return this.tagNames.contains(tagName);
-    }
-
     public void addTagName(String tagName) {
         this.tagNames.add(tagName);
     }

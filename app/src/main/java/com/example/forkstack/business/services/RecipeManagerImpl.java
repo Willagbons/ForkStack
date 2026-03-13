@@ -202,6 +202,8 @@ public class RecipeManagerImpl implements RecipeManager {
         });
     }
 
+
+    //helper method for replacing a tag and validation.
     public Recipe syncTags(String userId, String recipeId, Set<String> desiredTagNames) {
         Recipe recipe = getRecipeById(userId, recipeId);
 
