@@ -117,4 +117,13 @@ public class Recipe {
     public void removeTagName(String tagName) {
         this.tagNames.remove(tagName);
     }
+
+    public void update(String name, String description, double servings,
+                       List<Ingredient> ingredients, List<InstructionStep> steps) {
+        this.name = name.trim();
+        this.description = description.trim();
+        this.servings = servings;
+        this.ingredients = ingredients;
+        this.steps = steps;
+    }
 }

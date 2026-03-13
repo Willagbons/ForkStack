@@ -66,7 +66,7 @@ public class RecipeManagerImpl implements RecipeManager {
         Recipe existing = recipePersistence.getRecipeById(userId, recipeId);
         if (existing == null) throw new RecipeNotFoundException(ValidationMessages.RECIPE_NOT_FOUND);
 
-        setRecipe(existing, name, description, servings, ingredients, steps);
+        existing.update(name, description, servings, ingredients, steps);
 
         // Update the recipe.
         Recipe updated = recipePersistence.updateRecipe(existing);
@@ -111,14 +111,6 @@ public class RecipeManagerImpl implements RecipeManager {
 
     public int getEstimatedCookTime(Recipe recipe) {
         return cookTimeEstimator.estimateMinutes(recipe);
-    }
-
-    private void setRecipe(Recipe recipe, String name, String description, double servings, List<Ingredient> ingredients, List<InstructionStep> steps) {
-        recipe.setName(name.trim());
-        recipe.setDescription(description.trim());
-        recipe.setServings(servings);
-        recipe.setIngredients(ingredients);
-        recipe.setSteps(steps);
     }
 
     private void validateIds(String userId, String recipeId) {
