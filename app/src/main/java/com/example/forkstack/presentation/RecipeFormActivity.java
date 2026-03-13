@@ -1,6 +1,7 @@
 package com.example.forkstack.presentation;
 
 import android.os.Bundle;
+import android.text.InputFilter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -95,6 +96,8 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
         descriptionInput = findViewById(R.id.input_recipe_description);
         servingsInput = findViewById(R.id.input_servings);
         saveButton = findViewById(R.id.btn_save_recipe);
+
+        servingsInput.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(7) });
 
         LinearLayout ingredientContainer = findViewById(R.id.container_ingredients);
         LinearLayout stepContainer = findViewById(R.id.container_steps);

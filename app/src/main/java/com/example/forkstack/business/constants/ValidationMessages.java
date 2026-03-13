@@ -48,4 +48,7 @@ public class ValidationMessages {
     public static final String TAG_ALREADY_ON_RECIPE = "Recipe already has this tag.";
     public static final String TAG_NOT_ON_RECIPE = "Recipe does not contain that tag.";
     public static final String TOO_MANY_TAGS = "Recipe has too many tags.";
+
+    public static final String SERVINGS_TOO_LARGE = "Servings must be 7 digits or fewer.";
+    public static final String INGREDIENT_QUANTITY_TOO_LARGE = "Ingredient quantity must be 7 digits or fewer.";
 }

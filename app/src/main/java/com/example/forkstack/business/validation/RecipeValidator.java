@@ -1,6 +1,7 @@
 package com.example.forkstack.business.validation;
 
 import com.example.forkstack.business.constants.ValidationMessages;
+import com.example.forkstack.business.constants.ValidationRules;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.TimedInstructionStep;
@@ -53,6 +54,9 @@ public class RecipeValidator {
         if (servings <= 0) {
             throw new ValidationException(ValidationMessages.SERVINGS_INVALID);
         }
+        if (String.valueOf((long) servings).length() > ValidationRules.MAX_NUMERIC_INPUT_LENGTH) {
+            throw new ValidationException(ValidationMessages.SERVINGS_TOO_LARGE);
+        }
     }
 
      /**
@@ -60,24 +64,27 @@ public class RecipeValidator {
      * Allows null/empty lists.
       * @param ingredients list item for ingredients in a recipe.
      */
-    private void validateIngredients(List<Ingredient> ingredients) {
-        if (ingredients == null) return;
+     private void validateIngredients(List<Ingredient> ingredients) {
+         if (ingredients == null) return;
 
-        for (Ingredient ing : ingredients) {
-            if (ing == null) {
-                throw new ValidationException(ValidationMessages.INGREDIENT_INVALID);
-            }
-            if (ing.getName() == null || ing.getName().isBlank()) {
-                throw new ValidationException(ValidationMessages.INGREDIENT_NAME_REQUIRED);
-            }
-            if (ing.getQuantity() <= 0) {
-                throw new ValidationException(ValidationMessages.INGREDIENT_QUANTITY_INVALID);
-            }
-            if (ing.getUnit() == null) {
-                throw new ValidationException(ValidationMessages.INGREDIENT_UNIT_REQUIRED);
-            }
-        }
-    }
+         for (Ingredient ing : ingredients) {
+             if (ing == null) {
+                 throw new ValidationException(ValidationMessages.INGREDIENT_INVALID);
+             }
+             if (ing.getName() == null || ing.getName().isBlank()) {
+                 throw new ValidationException(ValidationMessages.INGREDIENT_NAME_REQUIRED);
+             }
+             if (ing.getQuantity() <= 0) {
+                 throw new ValidationException(ValidationMessages.INGREDIENT_QUANTITY_INVALID);
+             }
+             if (String.valueOf((long) ing.getQuantity()).length() > ValidationRules.MAX_NUMERIC_INPUT_LENGTH) {
+                 throw new ValidationException(ValidationMessages.INGREDIENT_QUANTITY_TOO_LARGE);
+             }
+             if (ing.getUnit() == null) {
+                 throw new ValidationException(ValidationMessages.INGREDIENT_UNIT_REQUIRED);
+             }
+         }
+     }
 
 
     private void validateSteps(List<InstructionStep> steps) {

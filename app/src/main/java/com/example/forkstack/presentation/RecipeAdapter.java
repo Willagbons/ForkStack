@@ -12,6 +12,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.forkstack.R;
+import com.example.forkstack.business.services.RecipeFormatter;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.presentation.constants.UIMessages;
 
@@ -81,7 +82,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         // Set UI values.
         holder.title.setText(recipe.getName());
         holder.description.setText(recipe.getDescription());
-        holder.servings.setText(UIMessages.SERVINGS_PREFIX + recipe.getServings());
+        holder.servings.setText(UIMessages.SERVINGS_PREFIX + RecipeFormatter.formatQuantity(recipe.getServings()));
 
         TagChipHelper.renderTags(holder.tagsContainer, recipe.getTagNames());
 

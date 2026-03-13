@@ -44,6 +44,11 @@ public class RecipeFormatterTest {
         assertEquals("0", RecipeFormatter.formatQuantity(0.0));
     }
 
+    @Test
+    void formatQuantity_largeNumberDoesNotUseExponentialNotation() {
+        assertEquals("10000000", RecipeFormatter.formatQuantity(10000000.0));
+    }
+
     // formatTime tests
 
     @Test
