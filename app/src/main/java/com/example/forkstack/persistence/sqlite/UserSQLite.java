@@ -52,17 +52,6 @@ public class UserSQLite implements UserPersistence {
     }
 
     @Override
-    public void deleteUser(String id) {
-
-        SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
-
-        db.execSQL(
-                UserSQL.DELETE_USER,
-                new Object[]{id}
-        );
-    }
-
-    @Override
     public User getUserById(String id) {
 
         return getSingleUser(UserSQL.GET_BY_ID, new Object[]{id});

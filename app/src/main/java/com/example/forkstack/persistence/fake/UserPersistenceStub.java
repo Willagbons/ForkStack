@@ -35,15 +35,6 @@ public class UserPersistenceStub implements UserPersistence {
         usersByEmail.put(user.getEmail(), user);
     }
 
-    public void deleteUser(String id) {
-        User user = usersById.remove(id);
-        // Delete the user if it exists.
-        if (user != null) {
-            usersByUsername.remove(user.getUsername());
-            usersByEmail.remove(user.getEmail());
-        }
-    }
-
     // Getters
     public User getUserById(String id) {
         return usersById.get(id);

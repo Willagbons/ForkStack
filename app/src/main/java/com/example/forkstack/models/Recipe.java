@@ -1,5 +1,7 @@
 package com.example.forkstack.models;
 
+import com.example.forkstack.business.constants.ValidationMessages;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -17,8 +19,8 @@ public class Recipe {
 
     private final Timestamps timestamps = new Timestamps();
 
-    private List<Ingredient> ingredients = new ArrayList<>();
-    private List<InstructionStep> steps = new ArrayList<>();
+    private final List<Ingredient> ingredients = new ArrayList<>();
+    private final List<InstructionStep> steps = new ArrayList<>();
     private Set<String> tagNames = new HashSet<>();
 
 
@@ -38,6 +40,22 @@ public class Recipe {
         this.name = name;
         this.description = description;
         this.servings = servings;
+    }
+
+    public void addIngredient(Ingredient ingredient) {
+        this.ingredients.add(ingredient);
+    }
+
+    public void clearIngredients() {
+        this.ingredients.clear();
+    }
+
+    public void addStep(InstructionStep step) {
+        this.steps.add(step);
+    }
+
+    public void clearSteps() {
+        this.steps.clear();
     }
 
     // Getters
@@ -87,14 +105,6 @@ public class Recipe {
     public void setServings(double servings) {
         if (servings < 0) throw new IllegalArgumentException("Servings must be non-negative");
         this.servings = servings;
-    }
-
-    public void setIngredients(List<Ingredient> ingredients) {
-        this.ingredients = ingredients;
-    }
-
-    public void setSteps(List<InstructionStep> steps) {
-        this.steps = steps;
     }
 
     public void setTagNames(Set <String> tagNames) {

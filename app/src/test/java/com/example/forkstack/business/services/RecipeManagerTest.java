@@ -1,5 +1,6 @@
 package com.example.forkstack.business.services;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -225,9 +226,7 @@ public class RecipeManagerTest {
         RecipeManagerImpl manager = makeManager();
 
         Recipe recipe = new Recipe("u1", "R", "D", 2);
-        recipe.setSteps(List.of(
-                new TimedInstructionStep("Simmer", 61) // => 2 min
-        ));
+        recipe.addStep(new TimedInstructionStep("Simmer", 61)); // => 2 min)
 
         assertEquals(2, manager.getEstimatedCookTime(recipe));
     }
@@ -237,14 +236,85 @@ public class RecipeManagerTest {
         RecipeManagerImpl manager = makeManager();
 
         Recipe recipe = new Recipe("u1", "R", "D", 2);
-        recipe.setSteps(List.of(
-                new InstructionStep("Chop"),
-                new InstructionStep("Serve")
-        ));
+
+        recipe.addStep(new InstructionStep("Chop"));
+        recipe.addStep(new InstructionStep("Serve"));
 
         assertEquals(0, manager.getEstimatedCookTime(recipe));
     }
 
+
+    @Test
+    void recipeValidator_succeedsOnValidIngredient() {
+        RecipeValidator validator = new RecipeValidator();
+
+        assertDoesNotThrow(() -> validator.validateIngredient(new Ingredient("Apples", 6, Unit.NONE)));
+    }
+
+    @Test
+    void recipeValidator_throwsOnNullIngredient() {
+        RecipeValidator validator = new RecipeValidator();
+
+        assertThrows(ValidationException.class, () -> validator.validateIngredient(null));
+    }
+
+    @Test
+    void recipeValidator_throwsOnNullIngredientName() {
+        RecipeValidator validator = new RecipeValidator();
+
+        assertThrows(ValidationException.class, () -> validator.validateIngredient(new Ingredient(null, 1, Unit.GRAMS)));
+    }
+
+    @Test
+    void recipeValidator_throwsOnEmptyIngredientName() {
+        RecipeValidator validator = new RecipeValidator();
+
+        assertThrows(ValidationException.class, () -> validator.validateIngredient(new Ingredient(" ", 1, Unit.GRAMS)));
+    }
+
+    @Test
+    void recipeValidator_throwsOnNegativeIngredientQuantity() {
+        RecipeValidator validator = new RecipeValidator();
+
+        assertThrows(ValidationException.class, () -> validator.validateIngredient(new Ingredient("Apples", -1, Unit.NONE)));
+    }
+
+    @Test
+    void recipeValidator_throwsOnZeroIngredientQuantity() {
+        RecipeValidator validator = new RecipeValidator();
+
+        assertThrows(ValidationException.class, () -> validator.validateIngredient(new Ingredient("Apples", 0, Unit.NONE)));
+    }
+
+    @Test
+    void recipeValidator_throwsOnNullIngredientUnit() {
+        RecipeValidator validator = new RecipeValidator();
+
+        assertThrows(ValidationException.class, () -> validator.validateIngredient(new Ingredient("Apples", 4, null)));
+    }
+
+    @Test
+    void recipeValidator_succeedsOnValidStep() {
+        RecipeValidator validator = new RecipeValidator();
+
+        assertDoesNotThrow(() -> validator.validateStep(new InstructionStep("description")));
+        assertDoesNotThrow(() -> validator.validateStep(new TimedInstructionStep("description", 12)));
+    }
+
+    @Test
+    void recipeValidator_failsOnNullStepDescription() {
+        RecipeValidator validator = new RecipeValidator();
+
+        assertThrows(ValidationException.class, () -> validator.validateStep(new InstructionStep(null)));
+        assertThrows(ValidationException.class, () -> validator.validateStep(new TimedInstructionStep(null, 60)));
+    }
+
+    @Test
+    void recipeValidator_failsOnNegativeTimedStepTime() {
+        RecipeValidator validator = new RecipeValidator();
+
+        assertThrows(ValidationException.class, () -> validator.validateStep(new TimedInstructionStep("description", -1)));
+    }
 
     @Test
     void updateRecipe_throwsIfRecipeNotFound() {
@@ -326,7 +396,7 @@ public class RecipeManagerTest {
         Recipe updated = manager.replaceTag("u1", created.getId(), "Vegetarian", "Vegan");
 
         assertTrue(updated.getTagNames().contains("Vegan"));
-        assertTrue(!updated.getTagNames().contains("Vegetarian"));
+        assertFalse(updated.getTagNames().contains("Vegetarian"));
     }
 
     @Test

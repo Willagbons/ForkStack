@@ -14,13 +14,13 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
 import com.example.forkstack.business.services.RecipeFormatter;
 import com.example.forkstack.business.services.RecipeManagerImpl;
 import com.example.forkstack.business.validation.RecipeNotFoundException;
+import com.example.forkstack.business.services.RecipeManager;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.TimedInstructionStep;
@@ -28,14 +28,15 @@ import com.example.forkstack.presentation.constants.UIMessages;
 
 public class ViewRecipeActivity extends AppCompatActivity {
 
-    private RecipeManagerImpl recipeManager;
+    private RecipeManager recipeManager;
 
     private ImageView recipeImage;
     private TextView title;
     private TextView description;
     private EditText servings;
+
     private LinearLayout ingredientsList;
-    private RecyclerView stepsList;
+    private WrappingRecyclerView stepsList;
     private TextView totalTime;
     private LinearLayout tagsContainer;
 
@@ -57,6 +58,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
         if (!validateAndExtractIds()) return;
 
         loadRecipe(recipeId);
+        setupServingsListener();
         setupEventListeners();
     }
 
@@ -91,6 +93,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
      * @return true if both IDs are valid.
      */
     private boolean validateAndExtractIds() {
+        // Validate user session.
         userId = getIntent().getStringExtra(DashboardActivity.EXTRA_USER_ID);
         if (!validateId(userId, UIMessages.MISSING_USER_SESSION)) return false;
 
@@ -107,6 +110,10 @@ public class ViewRecipeActivity extends AppCompatActivity {
         return true;
     }
 
+    /**
+     * Loads a recipe from RecipeManager.
+     * @param recipeId of the recipe that needs to be loaded.
+     */
     private void loadRecipe(String recipeId) {
         try {
             Recipe recipe = recipeManager.getRecipeById(userId, recipeId);
@@ -118,6 +125,10 @@ public class ViewRecipeActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * Displays a recipe by setting class variables to their respective values.
+     * @param recipe that needs to be displayed.
+     */
     private void displayRecipe(Recipe recipe) {
         title.setText(recipe.getName());
         description.setText(recipe.getDescription());
@@ -177,8 +188,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
             double multiplier = newServings / original.getServings();
 
             Recipe scaled = recipeManager.previewScaledRecipe(userId, recipeId, multiplier);
-            displayIngredients(scaled);
-            displayCookTime(scaled);
+            updateRecipeView(scaled);
         } catch (NumberFormatException e) {
             showToast(UIMessages.INVALID_NUMBER);
         } catch (RecipeNotFoundException e) {
@@ -198,6 +208,11 @@ public class ViewRecipeActivity extends AppCompatActivity {
     private void handleTimerClick(TimedInstructionStep step, ImageButton timerButton) {
         TimerDialogFragment dialog = TimerDialogFragment.newInstance(step.getSeconds(), timerButton);
         dialog.show(getSupportFragmentManager(), "timer");
+    }
+
+    private void updateRecipeView(Recipe recipe) {
+        displayIngredients(recipe);
+        displayCookTime(recipe);
     }
 
     private void showToast(String message) {
