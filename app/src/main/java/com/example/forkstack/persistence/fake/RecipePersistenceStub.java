@@ -1,9 +1,11 @@
 package com.example.forkstack.persistence.fake;
 
+import com.example.forkstack.business.constants.RecipeSortOption;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.persistence.RecipePersistence;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 
@@ -76,6 +78,20 @@ public class RecipePersistenceStub implements RecipePersistence{
         return false;
     }
 
+    @Override
+    public List<Recipe> getRecipesByUserSorted(String userId, String orderColumn, boolean ascending) {
+        return Collections.emptyList();
+    }
+
+    @Override
+    public List<Recipe> getRecipesByUserAndTag(String userId, String tagName) {
+        return Collections.emptyList();
+    }
+
+    @Override
+    public List<Recipe> getRecipes(String userId, String tagFilter, RecipeSortOption sortOption) {
+        return Collections.emptyList();
+    }
 
 
 }
