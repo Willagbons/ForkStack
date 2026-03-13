@@ -1,6 +1,5 @@
 package com.example.forkstack.models;
 
-import java.util.Random;
 import java.util.UUID;
 
 public class User {
@@ -18,6 +17,15 @@ public class User {
         this.email = email;
         this.password = password;
         this.isLoggedIn = false;
+    }
+
+    //used for existing users.
+    public User(String id, String username, String email, String password, boolean isLoggedIn) {
+        this.id = id;
+        this.username = username;
+        this.email = email;
+        this.password = password;
+        this.isLoggedIn = isLoggedIn;
     }
 
     // Getters

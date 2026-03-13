@@ -22,10 +22,8 @@
 
     <Spinner
         android:id="@+id/ing_unit"
-        android:layout_width="0dp"
-        android:layout_weight="1"
-        android:layout_height="wrap_content"
-        android:hint="Unit" />
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
 
     <ImageButton
         android:id="@+id/btn_delete_ing"

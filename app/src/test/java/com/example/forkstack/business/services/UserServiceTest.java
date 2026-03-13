@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.example.forkstack.application.AppServices;
 import com.example.forkstack.business.validation.UserNotFoundException;
 import com.example.forkstack.business.validation.UserValidator;
 import com.example.forkstack.business.validation.ValidationException;
@@ -15,12 +14,12 @@ import com.example.forkstack.models.User;
 import com.example.forkstack.models.dtos.LoginRequest;
 import com.example.forkstack.models.dtos.RegisterRequest;
 import com.example.forkstack.persistence.UserPersistence;
+import com.example.forkstack.persistence.fake.UserPersistenceStub;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 /**
  * Unit tests for {@link UserServiceImpl}.
- *
  * These tests verify that the UserServiceImpl correctly handles
  * user registration, login, logout, and validation logic.
  */
@@ -31,7 +30,7 @@ public class UserServiceTest {
 
     @BeforeEach
     public void setup() {
-        UserPersistence repo = AppServices.getUserPersistence();
+        UserPersistence repo = new UserPersistenceStub();
         validator = new UserValidator();
         service = new UserServiceImpl(repo, validator);
     }

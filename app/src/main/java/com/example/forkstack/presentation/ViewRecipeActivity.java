@@ -6,24 +6,29 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
+import com.example.forkstack.business.services.RecipeFormatter;
 import com.example.forkstack.business.services.RecipeManagerImpl;
+import com.example.forkstack.business.validation.RecipeNotFoundException;
+import com.example.forkstack.business.services.RecipeManager;
 import com.example.forkstack.models.Ingredient;
-import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.TimedInstructionStep;
+import com.example.forkstack.presentation.constants.UIMessages;
 
 public class ViewRecipeActivity extends AppCompatActivity {
 
-    private RecipeManagerImpl recipeManager;
+    private RecipeManager recipeManager;
 
     private ImageView recipeImage;
     private TextView title;
@@ -31,47 +36,167 @@ public class ViewRecipeActivity extends AppCompatActivity {
     private EditText servings;
 
     private LinearLayout ingredientsList;
-    private LinearLayout stepsList;
+    private WrappingRecyclerView stepsList;
+    private TextView totalTime;
+    private LinearLayout tagsContainer;
+
+    Button editRecipeButton;
 
     private String userId;
     private String recipeId;
-    private TextView totalTime;
+
+    private boolean isFirstLoad = true;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_view_recipe);
 
-        // Get UI elements.
+        initializeDependencies();
+        initializeViews();
+
+        if (!validateAndExtractIds()) return;
+
+        loadRecipe(recipeId);
+        setupServingsListener();
+        setupEventListeners();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (!isFirstLoad && recipeId != null) {
+            loadRecipe(recipeId);
+        }
+        isFirstLoad = false;
+    }
+
+    private void initializeDependencies() {
+        recipeManager = AppServices.getRecipeManager();
+    }
+
+    private void initializeViews() {
         recipeImage = findViewById(R.id.recipe_image);
         title = findViewById(R.id.recipe_title);
         description = findViewById(R.id.recipe_description);
         servings = findViewById(R.id.recipe_servings_input);
         ingredientsList = findViewById(R.id.ingredient_list);
         stepsList = findViewById(R.id.steps_list);
-        Button editRecipeButton = findViewById(R.id.edit_recipe_button);
+        stepsList.setLayoutManager(new LinearLayoutManager(this));
+        editRecipeButton = findViewById(R.id.edit_recipe_button);
         totalTime = findViewById(R.id.recipe_total_time);
+        tagsContainer = findViewById(R.id.recipe_tags_container);
+    }
 
-        recipeManager = AppServices.getRecipeManager();
-
-        // Get IDs from intent.
+    /**
+     * Validates and extracts IDs (userId and recipeId) into class variables.
+     * @return true if both IDs are valid.
+     */
+    private boolean validateAndExtractIds() {
+        // Validate user session.
         userId = getIntent().getStringExtra(DashboardActivity.EXTRA_USER_ID);
-        if (userId == null || userId.isBlank()) {
-            Toast.makeText(this, "Missing user session. Please log in again.", Toast.LENGTH_SHORT).show();
-            finish();
-            return;
-        }
-
+        if (!validateId(userId, UIMessages.MISSING_USER_SESSION)) return false;
 
         recipeId = getIntent().getStringExtra(DashboardActivity.EXTRA_RECIPE_ID);
-        if (recipeId == null || recipeId.isBlank()) {
-            Toast.makeText(this, "Invalid recipe.", Toast.LENGTH_SHORT).show();
+        return validateId(recipeId, UIMessages.INVALID_RECIPE);
+    }
+
+    private boolean validateId(String id, String message) {
+        if (id == null || id.isBlank()) {
+            showToast(message);
             finish();
-            return;
+            return false;
         }
+        return true;
+    }
 
-        loadRecipe(recipeId);
+    /**
+     * Loads a recipe from RecipeManager.
+     * @param recipeId of the recipe that needs to be loaded.
+     */
+    private void loadRecipe(String recipeId) {
+        try {
+            Recipe recipe = recipeManager.getRecipeById(userId, recipeId);
+            displayRecipe(recipe);
+            setupServingsListener();
+        } catch (RecipeNotFoundException e) {
+            showToast(UIMessages.ERROR_LOADING_RECIPE + e.getMessage());
+            finish();
+        }
+    }
 
+    /**
+     * Displays a recipe by setting class variables to their respective values.
+     * @param recipe that needs to be displayed.
+     */
+    private void displayRecipe(Recipe recipe) {
+        title.setText(recipe.getName());
+        description.setText(recipe.getDescription());
+        servings.setText(String.valueOf(recipe.getServings()));
+
+        displayIngredients(recipe);
+        displaySteps(recipe);
+        displayCookTime(recipe);
+        TagChipHelper.renderTags(tagsContainer, recipe.getTagNames());
+    }
+
+    /**
+     * Renders each ingredient using RecipeFormatter so formatting logic stays in the business layer.
+     */
+    private void displayIngredients(Recipe recipe) {
+        ingredientsList.removeAllViews();
+
+        for (Ingredient ing : recipe.getIngredients()) {
+            TextView tv = new TextView(this);
+            tv.setText(RecipeFormatter.formatIngredient(ing));
+            tv.setTextSize(16);
+            tv.setPadding(0, 8, 0, 8);
+            ingredientsList.addView(tv);
+        }
+    }
+
+    private void displaySteps(Recipe recipe) {
+        StepAdapter stepAdapter = new StepAdapter(recipe.getSteps(),
+                (step, timer) -> handleTimerClick(step, timer));
+        stepsList.setAdapter(stepAdapter);
+    }
+
+    private void displayCookTime(Recipe recipe) {
+        int totalMinutes = recipeManager.getEstimatedCookTime(recipe);
+        totalTime.setText(UIMessages.COOK_TIME_PREFIX + totalMinutes + UIMessages.COOK_TIME_SUFFIX);
+    }
+
+    private void setupServingsListener() {
+        servings.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void afterTextChanged(Editable editable) {
+                onServingsChanged(editable);
+            }
+
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
+        });
+    }
+
+    private void onServingsChanged(Editable editable) {
+        String text = editable.toString().trim();
+        if (text.isEmpty()) return;
+
+        try {
+            double newServings = Double.parseDouble(text);
+            Recipe original = recipeManager.getRecipeById(userId, recipeId);
+            double multiplier = newServings / original.getServings();
+
+            Recipe scaled = recipeManager.previewScaledRecipe(userId, recipeId, multiplier);
+            updateRecipeView(scaled);
+        } catch (NumberFormatException e) {
+            showToast(UIMessages.INVALID_NUMBER);
+        } catch (RecipeNotFoundException e) {
+            showToast(e.getMessage());
+        }
+    }
+
+    private void setupEventListeners() {
         editRecipeButton.setOnClickListener(v -> {
             Intent intent = new Intent(this, EditRecipeActivity.class);
             intent.putExtra(DashboardActivity.EXTRA_USER_ID, userId);
@@ -80,95 +205,17 @@ public class ViewRecipeActivity extends AppCompatActivity {
         });
     }
 
-    private void loadRecipe(String recipeId) {
-        Recipe recipe = recipeManager.getRecipeById(userId, recipeId);
-
-        if (recipe == null) {
-            Toast.makeText(this, "Recipe not found!", Toast.LENGTH_SHORT).show();
-            finish();
-            return;
-        }
-
-        recipeImage.setImageResource(recipe.getImageResourceId());
-
-        title.setText(recipe.getName());
-        description.setText(recipe.getDescription());
-        servings.setText(String.valueOf(recipe.getServings()));
-
-        servings.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void afterTextChanged(Editable editable) {
-                String text = editable.toString().trim();
-                if (text.isEmpty()) return;
-
-                try {
-                    double newServings = Double.parseDouble(text);
-                    Recipe original = recipeManager.getRecipeById(userId, recipeId);
-                    double multiplier = newServings / original.getServings();
-
-                    Recipe scaled = recipeManager.previewScaledRecipe(userId, recipeId, multiplier);
-                    updateRecipeView(scaled);
-                } catch (NumberFormatException e) {
-                    Toast.makeText(ViewRecipeActivity.this, "Invalid number", Toast.LENGTH_SHORT).show();
-                } catch (Exception e) {
-                    Toast.makeText(ViewRecipeActivity.this, e.getMessage(), Toast.LENGTH_SHORT).show();
-                }
-            }
-
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-            }
-        });
-
-        // Ingredient list.
-        ingredientsList.removeAllViews();
-        for (Ingredient ing : recipe.getIngredients()) {
-            TextView tv = new TextView(this);
-            tv.setText(ing.getQuantity() + " " + ing.getUnit() + " " + ing.getName());
-            tv.setTextSize(16);
-            tv.setPadding(0, 8, 0, 8);
-            ingredientsList.addView(tv);
-        }
-
-        // Steps list.
-        stepsList.removeAllViews();
-        for (InstructionStep step : recipe.getSteps()) {
-            TextView tv = new TextView(this);
-            if (step instanceof TimedInstructionStep) {
-                int sec = ((TimedInstructionStep) step).getSeconds();
-                int min = sec / 60;
-                int remainingSec = sec % 60;
-                tv.setText(step.getDescription() + " (" + min + "m " + remainingSec + "s)");
-            } else {
-                tv.setText(step.getDescription());
-            }
-            tv.setTextSize(16);
-            tv.setPadding(0, 8, 0, 8);
-            stepsList.addView(tv);
-        }
-
-        //total cook time.
-        int totalMinutes = recipeManager.getTotalCookMinutes(recipe);
-        totalTime.setText("Total cook time: " + totalMinutes + " min");
+    private void handleTimerClick(TimedInstructionStep step, ImageButton timerButton) {
+        TimerDialogFragment dialog = TimerDialogFragment.newInstance(step.getSeconds(), timerButton);
+        dialog.show(getSupportFragmentManager(), "timer");
     }
 
     private void updateRecipeView(Recipe recipe) {
-        // clear and repopulate ingredients
-        ingredientsList.removeAllViews();
-        for (Ingredient ing : recipe.getIngredients()) {
-            TextView tv = new TextView(this);
-            tv.setText(ing.getQuantity() + " " + ing.getUnit() + " " + ing.getName());
-            tv.setTextSize(16);
-            tv.setPadding(0, 8, 0, 8);
-            ingredientsList.addView(tv);
-        }
+        displayIngredients(recipe);
+        displayCookTime(recipe);
+    }
 
-        // steps stay same, but total time might change if steps are timed
-        int totalMinutes = recipeManager.getTotalCookMinutes(recipe);
-        totalTime.setText("Total cook time: " + totalMinutes + " min");
+    private void showToast(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
     }
 }

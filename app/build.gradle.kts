@@ -53,14 +53,19 @@ dependencies {
     implementation(libs.activity)
     implementation(libs.constraintlayout)
     implementation(libs.junit.jupiter)
+    implementation(libs.sqlite)
+    implementation("androidx.sqlite:sqlite-framework:2.4.0")
 
-     // JUnit 5
+    // JUnit 5
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.jupiter.engine)
     testRuntimeOnly(libs.junit.platform.launcher)
 
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
+
+    testImplementation("org.mockito:mockito-core:5.+")
+    testImplementation("org.mockito:mockito-junit-jupiter:5.+")
 }
 
 tasks.withType<Test> {
