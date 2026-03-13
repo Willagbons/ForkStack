@@ -4,6 +4,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 
@@ -11,7 +12,9 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.forkstack.R;
+import com.example.forkstack.business.services.RecipeFormatter;
 import com.example.forkstack.models.Recipe;
+import com.example.forkstack.presentation.constants.UIMessages;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -79,8 +82,9 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         // Set UI values.
         holder.title.setText(recipe.getName());
         holder.description.setText(recipe.getDescription());
-        holder.servings.setText("Servings: " + recipe.getServings());
-        holder.tags.setText(formatTags(recipe));
+        holder.servings.setText(UIMessages.SERVINGS_PREFIX + RecipeFormatter.formatQuantity(recipe.getServings()));
+
+        TagChipHelper.renderTags(holder.tagsContainer, recipe.getTagNames());
 
         // Set open recipe on click listener.
         holder.itemView.setOnClickListener(v -> listener.onOpenRecipe(recipe));
@@ -111,20 +115,13 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         });
     }
 
-    private String formatTags(Recipe recipe) {
-        if (recipe.getTagNames().isEmpty()) {
-            return "Tags: None";
-        }
-
-        return "Tags: " + String.join(", ", recipe.getTagNames());
-    }
 
     @Override
     public int getItemCount() { return recipes.size(); }
 
     protected void clearRecipes() {
         recipes.clear();
-        notifyDataSetChanged();;
+        notifyDataSetChanged();
     }
 
     static class RecipeViewHolder extends RecyclerView.ViewHolder {
@@ -132,7 +129,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         final TextView description;
         final TextView servings;
         final ImageButton menu;
-        final TextView tags;
+        final LinearLayout tagsContainer;
 
         RecipeViewHolder(@NonNull View recipeView) {
             super(recipeView);
@@ -140,7 +137,9 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
             description = recipeView.findViewById(R.id.recipe_description);
             servings = recipeView.findViewById(R.id.recipe_servings);
             menu = recipeView.findViewById(R.id.recipe_menu);
-            tags = recipeView.findViewById(R.id.recipe_tags);
+            tagsContainer = recipeView.findViewById(R.id.recipe_tags_container);
         }
     }
+
+
 }

@@ -1,6 +1,7 @@
 package com.example.forkstack.presentation;
 
 import android.content.Context;
+import android.text.InputFilter;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
@@ -9,6 +10,7 @@ import android.widget.LinearLayout;
 import android.widget.Spinner;
 
 import com.example.forkstack.R;
+import com.example.forkstack.business.constants.ValidationMessages;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.Unit;
 
@@ -32,6 +34,7 @@ public class IngredientsViewManager extends ViewManager<Ingredient> {
 
         // Sets up the dropdown for unit.
         setupUnitSpinner(unitSpinner);
+        qtyInput.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(7) });
 
         // Populates the row with preset values.
         if (preset != null) {
@@ -53,7 +56,7 @@ public class IngredientsViewManager extends ViewManager<Ingredient> {
 
         // Extract string value from name and validate it.
         String name = nameInput.getText().toString().trim();
-        if (name.isEmpty()) throw new IllegalArgumentException("Ingredient name is required.");
+        if (name.isEmpty()) throw new IllegalArgumentException(ValidationMessages.INGREDIENT_NAME_REQUIRED);
 
         // Get double value for quantity.
         String qtyStr = qtyInput.getText().toString().trim();
@@ -114,18 +117,18 @@ public class IngredientsViewManager extends ViewManager<Ingredient> {
      * @return the quantity as a double.
      */
     private double validateAndParseQuantity(String qtyStr) {
-        if (qtyStr.isEmpty()) throw new IllegalArgumentException("Ingredient quantity is required.");
+        if (qtyStr.isEmpty()) throw new IllegalArgumentException(ValidationMessages.INGREDIENT_QUANTITY_REQUIRED);
 
         try {
             double quantity = Double.parseDouble(qtyStr);
 
             if (quantity <= 0) {
-                throw new IllegalArgumentException("Ingredient quantity must be greater than 0.");
+                throw new IllegalArgumentException(ValidationMessages.INGREDIENT_QUANTITY_INVALID);
             }
 
             return quantity;
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Ingredient quantity must be a valid number.");
+            throw new IllegalArgumentException(ValidationMessages.INGREDIENT_QUANTITY_NOT_NUMBER);
         }
     }
 }

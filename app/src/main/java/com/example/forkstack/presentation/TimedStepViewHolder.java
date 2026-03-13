@@ -7,6 +7,7 @@ import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.forkstack.R;
+import com.example.forkstack.business.services.RecipeFormatter;
 import com.example.forkstack.models.TimedInstructionStep;
 
 public class TimedStepViewHolder extends RecyclerView.ViewHolder {
@@ -30,26 +31,11 @@ public class TimedStepViewHolder extends RecyclerView.ViewHolder {
         String descriptionText = position + 1 + ". " + step.getDescription();
         description.setText(descriptionText);
 
-        String time = formatTime(step);
-        seconds.setText(time);
+        seconds.setText(RecipeFormatter.formatTime(step));
 
         timer.setOnClickListener(v -> listener.onOpenTimer(step, timer));
     }
 
-    /**
-     * Formats the time from the step into Mm Ss, where
-     * M: number of minutes left.
-     * S: number of remaining seconds.
-     *
-     * @param step to format the time for.
-     * @return an Mm Ss formatted string.
-     */
-    private String formatTime(TimedInstructionStep step) {
-        int sec = step.getSeconds();
-        int min = sec / 60;
-        int remainingSec = sec % 60;
 
-        if (min == 0) return remainingSec + "s";
-        return min + "m " + remainingSec + "s";
-    }
+
 }

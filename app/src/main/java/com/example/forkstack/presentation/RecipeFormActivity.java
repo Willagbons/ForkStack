@@ -1,6 +1,7 @@
 package com.example.forkstack.presentation;
 
 import android.os.Bundle;
+import android.text.InputFilter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -16,6 +17,8 @@ import com.example.forkstack.business.services.TagManager;
 import com.example.forkstack.business.validation.RecipeValidator;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
+import com.example.forkstack.models.dtos.RecipeFormData;
+import com.example.forkstack.presentation.constants.UIMessages;
 
 import java.util.List;
 import java.util.Set;
@@ -68,7 +71,7 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
      * Uses RecipeManager to save a recipe.
      * @param viewModel for building a Recipe object.
      */
-    protected abstract void saveRecipe(RecipeViewModel viewModel);
+    protected abstract void saveRecipe(RecipeFormData viewModel);
 
     /**
      * Display a toast with a message.
@@ -94,6 +97,8 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
         servingsInput = findViewById(R.id.input_servings);
         saveButton = findViewById(R.id.btn_save_recipe);
 
+        servingsInput.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(7) });
+
         LinearLayout ingredientContainer = findViewById(R.id.container_ingredients);
         LinearLayout stepContainer = findViewById(R.id.container_steps);
         ImageButton addIngredientButton = findViewById(R.id.btn_add_ingredient);
@@ -114,7 +119,7 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
         userId = getIntent().getStringExtra(DashboardActivity.EXTRA_USER_ID);
 
         if (userId == null || userId.isBlank()) {
-            showToast("Missing user session. Please login again.");
+            showToast(UIMessages.MISSING_USER_SESSION);
             finish();
             return false;
         }
@@ -130,7 +135,7 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
      * Collects recipe information from user input.
      * @return A new recipe view model object with user input information.
      */
-    private RecipeViewModel collectRecipeInformation() {
+    private RecipeFormData collectRecipeInformation() {
         String name = getTrimmedTextInput(nameInput);
         String description = getTrimmedTextInput(descriptionInput);
         String servingsStr = getTrimmedTextInput(servingsInput);
@@ -139,7 +144,7 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
         List<InstructionStep> steps = stepsManager.collectItems();
         Set<String> tagNames = tagsManager.getSelectedTagNames();
 
-        return new RecipeViewModel(name, description, servingsStr, ingredients, steps,tagNames);
+        return new RecipeFormData(name, description, servingsStr, ingredients, steps,tagNames);
     }
 
     private String getTrimmedTextInput(EditText input) {
@@ -151,7 +156,7 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
      */
     private void handleSaveRecipe() {
         try {
-            RecipeViewModel model = collectRecipeInformation();
+            RecipeFormData model = collectRecipeInformation();
             saveRecipe(model);
             showToast(getSuccessMessage());
             finish();

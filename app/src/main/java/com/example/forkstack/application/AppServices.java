@@ -9,12 +9,25 @@ import com.example.forkstack.business.services.UserServiceImpl;
 import com.example.forkstack.business.validation.RecipeValidator;
 import com.example.forkstack.business.validation.TagValidator;
 import com.example.forkstack.business.validation.UserValidator;
+import com.example.forkstack.models.Ingredient;
+import com.example.forkstack.models.InstructionStep;
+import com.example.forkstack.models.TimedInstructionStep;
+import com.example.forkstack.models.Unit;
+import com.example.forkstack.persistence.IngredientPersistence;
+import com.example.forkstack.persistence.InstructionStepPersistence;
 import com.example.forkstack.persistence.RecipePersistence;
 import com.example.forkstack.persistence.TagPersistence;
 import com.example.forkstack.persistence.UserPersistence;
 import com.example.forkstack.persistence.fake.RecipePersistenceStub;
 import com.example.forkstack.persistence.fake.TagPersistenceStub;
 import com.example.forkstack.persistence.fake.UserPersistenceStub;
+import com.example.forkstack.persistence.sqlite.IngredientSQLite;
+import com.example.forkstack.persistence.sqlite.InstructionStepSQLite;
+import com.example.forkstack.persistence.sqlite.RecipeSQLite;
+import com.example.forkstack.persistence.sqlite.TagSQLite;
+import com.example.forkstack.persistence.sqlite.UserSQLite;
+
+import java.util.List;
 
 /**
  * Makes sure each screen uses the same instance of the core objects.
@@ -28,9 +41,16 @@ public class AppServices {
     private static TagManager tagManager;
     private static TagPersistence tagPersistence;
 
+    private static final boolean USE_STUBS = false;
+
     public static UserPersistence getUserPersistence() {
         if (userPersistence == null) {
-            userPersistence = new UserPersistenceStub();
+            if(USE_STUBS){
+                userPersistence = new UserPersistenceStub();
+            }else{
+                userPersistence = new UserSQLite(DatabaseManager.getHelper());
+            }
+
         }
         return userPersistence;
     }
@@ -44,7 +64,20 @@ public class AppServices {
 
     public static RecipePersistence getRecipePersistence() {
         if (recipePersistence == null) {
-            recipePersistence = new RecipePersistenceStub();
+            if(USE_STUBS){
+                recipePersistence = new RecipePersistenceStub();
+            }else{
+                IngredientPersistence ingredientRepo = new IngredientSQLite(DatabaseManager.getHelper());
+
+                InstructionStepPersistence stepRepo = new InstructionStepSQLite(DatabaseManager.getHelper());
+
+                recipePersistence = new RecipeSQLite(
+                        DatabaseManager.getHelper(),
+                        ingredientRepo,
+                        stepRepo
+                );
+            }
+
         }
         return recipePersistence;
     }
@@ -64,15 +97,62 @@ public class AppServices {
 
     public static TagPersistence getTagPersistence() {
         if (tagPersistence == null) {
-            tagPersistence = new TagPersistenceStub();
+
+            if (USE_STUBS) {
+                tagPersistence = new TagPersistenceStub();
+            } else {
+                tagPersistence = new TagSQLite(DatabaseManager.getHelper());
+            }
         }
         return tagPersistence;
     }
 
     public static TagManager getTagManager() {
         if (tagManager == null) {
-            tagManager = new TagManagerImpl(getTagPersistence(), new TagValidator());
+            tagManager = new TagManagerImpl(getTagPersistence());
         }
         return tagManager;
+    }
+
+    public static void reset() {
+        userService = null;
+        userPersistence = null;
+        recipeManager = null;
+        recipePersistence = null;
+        tagManager = null;
+        tagPersistence = null;
+    }
+
+    public static void seedSampleRecipesIfEmpty(String userId) {
+        RecipeManagerImpl manager = getRecipeManager();
+
+        if (!manager.getRecipesByUser(userId).isEmpty()) return;
+
+        manager.createRecipe(userId, "Pasta Carbonara", "A classic Italian pasta dish", 2,
+                List.of(
+                        new Ingredient("Spaghetti", 200, Unit.GRAMS),
+                        new Ingredient("Eggs", 2, Unit.NONE),
+                        new Ingredient("Parmesan", 100, Unit.GRAMS),
+                        new Ingredient("Bacon", 150, Unit.GRAMS)
+                ),
+                List.of(
+                        new TimedInstructionStep("Boil pasta until al dente", 600),
+                        new InstructionStep("Fry bacon until crispy"),
+                        new TimedInstructionStep("Mix eggs and parmesan, then combine all ingredients off the heat", 120)
+                )
+        );
+
+        manager.createRecipe(userId, "Scrambled Eggs", "Simple and fluffy scrambled eggs", 1,
+                List.of(
+                        new Ingredient("Eggs", 3, Unit.NONE),
+                        new Ingredient("Butter", 10, Unit.GRAMS),
+                        new Ingredient("Salt", 1, Unit.GRAMS)
+                ),
+                List.of(
+                        new InstructionStep("Whisk eggs with salt"),
+                        new TimedInstructionStep("Melt butter in pan on low heat", 60),
+                        new TimedInstructionStep("Add eggs and stir slowly until just set", 180)
+                )
+        );
     }
 }

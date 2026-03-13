@@ -23,8 +23,19 @@ public class Recipe {
     private final List<InstructionStep> steps = new ArrayList<>();
     private Set<String> tagNames = new HashSet<>();
 
+
+    // For creating a new recipe.
     public Recipe(String userId, String name, String description, double servings){
         this.id = String.valueOf(UUID.randomUUID());
+        this.userId = userId;
+        this.name = name;
+        this.description = description;
+        this.servings = servings;
+    }
+
+    // For pulling recipes from the database.
+    public Recipe(String id, String userId, String name, String description, double servings){
+        this.id = id;
         this.userId = userId;
         this.name = name;
         this.description = description;

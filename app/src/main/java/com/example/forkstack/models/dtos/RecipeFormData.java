@@ -1,4 +1,4 @@
-package com.example.forkstack.presentation;
+package com.example.forkstack.models.dtos;
 
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
@@ -6,7 +6,7 @@ import com.example.forkstack.models.InstructionStep;
 import java.util.List;
 import java.util.Set;
 
-public class RecipeViewModel {
+public class RecipeFormData {
     private final String name;
     private final String description;
     private final String servingsStr;
@@ -14,7 +14,7 @@ public class RecipeViewModel {
     private final List<InstructionStep> stepList;
     private final Set<String> tagNames;
 
-    public RecipeViewModel(String name, String description, String servingsStr, List<Ingredient> ingredientList, List<InstructionStep> stepList, Set<String> tagNames) {
+    public RecipeFormData(String name, String description, String servingsStr, List<Ingredient> ingredientList, List<InstructionStep> stepList, Set<String> tagNames) {
         this.name = name;
         this.description = description;
         this.servingsStr = servingsStr;
