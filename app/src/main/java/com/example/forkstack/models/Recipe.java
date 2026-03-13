@@ -1,6 +1,5 @@
 package com.example.forkstack.models;
 
-import com.example.forkstack.business.constants.ValidationMessages;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -105,7 +104,7 @@ public class Recipe {
     public void setDescription(String description) { this.description = description; }
 
     public void setServings(double servings) {
-        if (servings < 0) throw new IllegalArgumentException("Servings must be non-negative");
+        if (servings <= 0) throw new IllegalArgumentException("Servings must be non-negative");
         this.servings = servings;
     }
 

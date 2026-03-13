@@ -23,30 +23,30 @@ import java.util.Set;
 
 public class RecipeSQLite implements RecipePersistence {
 
+
     private final SupportSQLiteOpenHelper dbHelper;
     private final IngredientPersistence ingredientRepo;
     private final InstructionStepPersistence stepRepo;
 
-    public RecipeSQLite(SupportSQLiteOpenHelper dbHelper,
-                        IngredientPersistence ingredientRepo,
+    public RecipeSQLite(SupportSQLiteOpenHelper dbHelper, IngredientPersistence ingredientRepo,
                         InstructionStepPersistence stepRepo) {
         this.dbHelper = dbHelper;
         this.ingredientRepo = ingredientRepo;
         this.stepRepo = stepRepo;
     }
 
+
+    /**
+     * retrevies every recipe associated with a given userID.
+     * @param userId the target user's ID.
+     * @return list of every recipe connected to a userID
+     */
     @Override
     public List<Recipe> getRecipesByUser(String userId) {
-
         SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
-
-        Cursor cursor = db.query(
-                RecipeSQL.GET_BY_USER,
-                new Object[]{userId}
-        );
+        Cursor cursor = db.query(RecipeSQL.GET_BY_USER, new Object[]{userId});
 
         List<Recipe> recipes = new ArrayList<>();
-
         while (cursor.moveToNext()) {
             recipes.add(mapRecipe(cursor));
         }
@@ -55,14 +55,21 @@ public class RecipeSQLite implements RecipePersistence {
         return recipes;
     }
 
+
+    /**
+     * inserts a recipe into the database, along with all of it's associated steps and ingredient
+     * and timestamp objects into the database. using transactions to ensure partial insertions
+     * don't occur.
+     * @param recipe recipe object to be added to database
+     * @return recipe that was just inserted
+     */
     @Override
     public Recipe insertRecipe(Recipe recipe) {
 
         SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
-        db.beginTransaction();
+        db.beginTransaction();//transaciton to ensure everything is inserted correctly.
         try {
-            db.execSQL(
-                    RecipeSQL.INSERT_RECIPE,
+            db.execSQL(RecipeSQL.INSERT_RECIPE,
                     new Object[]{
                             recipe.getId(),
                             recipe.getUserId(),
@@ -75,12 +82,10 @@ public class RecipeSQLite implements RecipePersistence {
                     }
             );
 
-
             // Insert ingredient of recipe.
             for (Ingredient ingredient : recipe.getIngredients()) {
                 ingredientRepo.insertIngredient(recipe.getId(), ingredient);
             }
-
 
             // Insert steps of recipe.
             int stepNumber = 1;
@@ -98,17 +103,21 @@ public class RecipeSQLite implements RecipePersistence {
             db.endTransaction();
         }
 
-
         return recipe;
     }
 
+
+    /**
+     * finds a recipe with the ID and UserID of a given recipe
+     * @param userId users ID for target recipe
+     * @param recipeId recipe's primary key.
+     * @return returns result of the queried recipe.
+     */
     @Override
     public Recipe getRecipeById(String userId, String recipeId) {
-
         SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
 
-        Cursor cursor = db.query(
-                RecipeSQL.GET_BY_ID,
+        Cursor cursor = db.query(RecipeSQL.GET_BY_ID,
                 new Object[]{userId, recipeId}
         );
 
@@ -122,35 +131,36 @@ public class RecipeSQLite implements RecipePersistence {
         return recipe;
     }
 
+
+    /**
+     * updates a recipe in the database including every nested object contained in the recipe (
+     * ingredients, steps and time stamps) utilizing a transaction ensuring no partial insertions occur.
+     * @param recipe recipe you want to get updated.
+     * @return the recipe object you just updated the database with.
+     */
     @Override
     public Recipe updateRecipe(Recipe recipe) {
-
         SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
         db.beginTransaction();
         try {
-
-            db.execSQL(
-                    RecipeSQL.UPDATE_RECIPE,
+            db.execSQL(RecipeSQL.UPDATE_RECIPE,
                     new Object[]{
                             recipe.getName(),
                             recipe.getDescription(),
                             recipe.getServings(),
                             recipe.getTimestamps().getUpdatedAt().toEpochSecond(java.time.ZoneOffset.UTC),
-                            recipe.getTimestamps().getLastViewedAt() == null ? null :
-                                    recipe.getTimestamps().getLastViewedAt().toEpochSecond(java.time.ZoneOffset.UTC),
+                            recipe.getTimestamps().getLastViewedAt() == null ? null : recipe.getTimestamps().getLastViewedAt().toEpochSecond(java.time.ZoneOffset.UTC),
                             recipe.getId()
                     }
             );
             // Update ingredients.
             ingredientRepo.deleteIngredientsForRecipe(recipe.getId());
-
             for (Ingredient ingredient : recipe.getIngredients()) {
                 ingredientRepo.insertIngredient(recipe.getId(), ingredient);
             }
 
             // Update steps.
             stepRepo.deleteStepsForRecipe(recipe.getId());
-
             int stepNumber = 1;
             for (InstructionStep step : recipe.getSteps()) {
                 stepRepo.insertStep(recipe.getId(), stepNumber, step);
@@ -165,7 +175,6 @@ public class RecipeSQLite implements RecipePersistence {
 
             // reinsert current tags
             insertTags(recipe.getId(), recipe.getTagNames());
-
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();
@@ -173,19 +182,23 @@ public class RecipeSQLite implements RecipePersistence {
         return recipe;
     }
 
+
+
     @Override
     public boolean deleteRecipe(String userId, String recipeId) {
-
         SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
-
-        db.execSQL(
-                RecipeSQL.DELETE_RECIPE,
+        db.execSQL(RecipeSQL.DELETE_RECIPE,
                 new Object[]{userId, recipeId}
         );
-
         return true;
     }
 
+
+    /**
+     * maps a recipe and its corresponding components from the database to an actual recipe objecct.
+     * @param cursor cursor object to map a recipe from the database into a recipe object
+     * @return recipe that was retrieved from the database
+     */
     private Recipe mapRecipe(Cursor cursor) {
 
         String id = cursor.getString(cursor.getColumnIndexOrThrow("id"));
@@ -200,9 +213,12 @@ public class RecipeSQLite implements RecipePersistence {
         int viewedIndex = cursor.getColumnIndexOrThrow("last_viewed_at");
         Long lastViewed = cursor.isNull(viewedIndex) ? null : cursor.getLong(viewedIndex);
 
+        //new time stamp object
         Timestamps timestamps = new Timestamps(createdAt, updatedAt, lastViewed);
 
+        //new recipe object with the timestamps
         Recipe recipe = new Recipe(id, userId, name, description, servings, timestamps);
+
         // load ingredients for this recipe.
         List<Ingredient> ingredients = ingredientRepo.getIngredientsForRecipe(id);
         ingredients.forEach(recipe::addIngredient);
@@ -211,92 +227,46 @@ public class RecipeSQLite implements RecipePersistence {
         List<InstructionStep> steps = stepRepo.getStepsForRecipe(id);
         steps.forEach(recipe::addStep);
 
-        recipe.setTagNames(
-                new HashSet<>(getTagsForRecipe(id))
-        );
+        recipe.setTagNames(new HashSet<>(getTagsForRecipe(id)));//sets the tags for that recipe.
         return recipe;
     }
 
+
+
+    //helper method to insert tags into a recipe.
     private void insertTags(String recipeId, Set<String> tags) {
-
         SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
-
         for (String tag : tags) {
-
             db.execSQL(TagSQL.INSERT_TAG, new Object[]{tag});
-
-            db.execSQL(
-                    TagSQL.INSERT_RECIPE_TAG,
+            db.execSQL(TagSQL.INSERT_RECIPE_TAG,
                     new Object[]{recipeId, tag}
             );
         }
     }
 
+    //helper method to loop through and retrieve tags from a recipe.
     private List<String> getTagsForRecipe(String recipeId) {
-
         SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
-
-        Cursor cursor = db.query(
-                TagSQL.GET_TAGS_FOR_RECIPE,
+        Cursor cursor = db.query(TagSQL.GET_TAGS_FOR_RECIPE,
                 new Object[]{recipeId}
         );
 
         List<String> tags = new ArrayList<>();
-
         while (cursor.moveToNext()) {
-            tags.add(
-                    cursor.getString(
-                            cursor.getColumnIndexOrThrow("tag_name")
-                    )
-            );
+            tags.add(cursor.getString(cursor.getColumnIndexOrThrow("tag_name")));
         }
 
         cursor.close();
-
         return tags;
     }
 
-    @Override
-    public List<Recipe> getRecipesByUserSorted(String userId, String orderColumn, boolean ascending) {
-
-        SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
-
-        String query = RecipeSQL.getSortedQuery(orderColumn, ascending);
-
-        Cursor cursor = db.query(query, new Object[]{userId});
-
-        List<Recipe> recipes = new ArrayList<>();
-
-        while (cursor.moveToNext()) {
-            recipes.add(mapRecipe(cursor));
-        }
-
-        cursor.close();
-
-        return recipes;
-    }
-
-    @Override
-    public List<Recipe> getRecipesByUserAndTag(String userId, String tagName) {
-
-        SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
-
-        Cursor cursor = db.query(
-                TagSQL.GET_RECIPES_BY_TAG,
-                new Object[]{userId, tagName}
-        );
-
-        List<Recipe> recipes = new ArrayList<>();
-
-        while (cursor.moveToNext()) {
-            recipes.add(mapRecipe(cursor));
-        }
-
-        cursor.close();
-
-        return recipes;
-    }
-
+    /**
+     * gets a list of recipes, based upon a sort order and selected tag filters.
+     * @param userId user id of the target user
+     * @param tagFilter applied filter to look at
+     * @param sortOption option selected on which sort ordering.
+     * @return list of recipes given the specifications on order and tags.
+     */
     @Override
     public List<Recipe> getRecipes(String userId, String tagFilter, RecipeSortOption sortOption) {
         SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
@@ -325,22 +295,18 @@ public class RecipeSQLite implements RecipePersistence {
         return recipes;
     }
 
+
+    //helper method to get a string for querying based upon enumeration.
     private String getOrderBy(RecipeSortOption sortOption) {
-
         switch (sortOption) {
-
             case CREATED_ASC:
                 return "created_at ASC";
-
             case CREATED_DESC:
                 return "created_at DESC";
-
             case VIEWED_ASC:
                 return "last_viewed_at ASC";
-
             case VIEWED_DESC:
                 return "last_viewed_at DESC";
-
             default:
                 return "created_at DESC";
         }

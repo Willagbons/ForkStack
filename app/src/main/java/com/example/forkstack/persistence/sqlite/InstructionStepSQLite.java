@@ -13,48 +13,43 @@ import com.example.forkstack.persistence.sql.InstructionStepSQL;
 import java.util.ArrayList;
 import java.util.List;
 
-public class InstructionStepSQLite implements InstructionStepPersistence {
-
+public class  InstructionStepSQLite implements InstructionStepPersistence {
     private final SupportSQLiteOpenHelper dbHelper;
-
     public InstructionStepSQLite(SupportSQLiteOpenHelper dbHelper) {
         this.dbHelper = dbHelper;
     }
 
+
+
     @Override
     public List<InstructionStep> getStepsForRecipe(String recipeId) {
-
         SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
 
-        Cursor cursor = db.query(
-                InstructionStepSQL.GET_STEPS_BY_RECIPE,
+        Cursor cursor = db.query(InstructionStepSQL.GET_STEPS_BY_RECIPE,
                 new Object[]{recipeId}
         );
 
         List<InstructionStep> steps = new ArrayList<>();
-
         while (cursor.moveToNext()) {
             steps.add(mapStep(cursor));
         }
 
         cursor.close();
-
         return steps;
     }
 
+    //inserts steps into the database.
     @Override
     public void insertStep(String recipeId, int stepNumber, InstructionStep step) {
-
         SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
-
         Integer seconds = null;
 
+        //checks if the step is timed.
         if (step instanceof TimedInstructionStep) {
             seconds = ((TimedInstructionStep) step).getSeconds();
         }
 
-        db.execSQL(
-                InstructionStepSQL.INSERT_STEP,
+        db.execSQL(InstructionStepSQL.INSERT_STEP,
                 new Object[]{
                         step.getId(),
                         recipeId,
@@ -65,26 +60,22 @@ public class InstructionStepSQLite implements InstructionStepPersistence {
         );
     }
 
+
+
     @Override
     public void deleteStepsForRecipe(String recipeId) {
-
         SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
-
-        db.execSQL(
-                InstructionStepSQL.DELETE_STEPS_BY_RECIPE,
+        db.execSQL(InstructionStepSQL.DELETE_STEPS_BY_RECIPE,
                 new Object[]{recipeId}
         );
     }
 
+
+
+    //maps from database to an actual object, adjusting for time conversions as well if it's a timed step.
     private InstructionStep mapStep(Cursor cursor) {
-
-        String id = cursor.getString(
-                cursor.getColumnIndexOrThrow("id")
-        );
-
-        String description = cursor.getString(
-                cursor.getColumnIndexOrThrow("description")
-        );
+        String id = cursor.getString(cursor.getColumnIndexOrThrow("id"));
+        String description = cursor.getString(cursor.getColumnIndexOrThrow("description"));
 
         int secondsIndex = cursor.getColumnIndexOrThrow("seconds");
 

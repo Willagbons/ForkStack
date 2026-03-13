@@ -8,8 +8,6 @@ import com.example.forkstack.models.TimedInstructionStep;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
-
 public class CookTimeEstimatorTest {
 
     @Test

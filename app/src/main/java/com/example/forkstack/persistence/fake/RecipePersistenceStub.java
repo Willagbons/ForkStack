@@ -64,6 +64,8 @@ public class RecipePersistenceStub implements RecipePersistence{
     }
 
 
+
+    //recipe deletion via user and recipe id.
     public boolean deleteRecipe(String userID, String recipeID){
         for(int i = 0; i < recipes.size(); i++){
             Recipe currRecipe = recipes.get(i);
@@ -78,15 +80,6 @@ public class RecipePersistenceStub implements RecipePersistence{
         return false;
     }
 
-    @Override
-    public List<Recipe> getRecipesByUserSorted(String userId, String orderColumn, boolean ascending) {
-        return Collections.emptyList();
-    }
-
-    @Override
-    public List<Recipe> getRecipesByUserAndTag(String userId, String tagName) {
-        return Collections.emptyList();
-    }
 
     @Override
     public List<Recipe> getRecipes(String userId, String tagFilter, RecipeSortOption sortOption) {

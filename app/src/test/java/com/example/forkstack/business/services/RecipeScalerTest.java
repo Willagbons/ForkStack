@@ -10,8 +10,6 @@ import com.example.forkstack.models.Unit;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
-
 public class RecipeScalerTest {
 
     @Test
