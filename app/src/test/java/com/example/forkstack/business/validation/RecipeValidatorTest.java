@@ -187,4 +187,27 @@ public class RecipeValidatorTest {
         assertThrows(IllegalArgumentException.class, () -> estimator.estimateMinutes(mockRecipe));
     }
 
+    @Test
+    void validate_throwsOnServingsExceedingMaxLength() {
+        RecipeValidator validator = new RecipeValidator();
+        assertThrows(ValidationException.class, () ->
+                validator.validate("u1", "Name", "Desc", 10000000, List.of(), List.of()));
+    }
+
+    @Test
+    void validate_acceptsServingsAtMaxLength() {
+        RecipeValidator validator = new RecipeValidator();
+        assertDoesNotThrow(() ->
+                validator.validate("u1", "Name", "Desc", 9999999, List.of(), List.of()));
+    }
+
+    @Test
+    void validate_acceptsIngredientQuantityAtMaxLength() {
+        RecipeValidator validator = new RecipeValidator();
+        assertDoesNotThrow(() ->
+                validator.validate("u1", "Name", "Desc", 1,
+                        List.of(new Ingredient("Flour", 9999999, Unit.GRAMS)),
+                        List.of()));
+    }
+
 }

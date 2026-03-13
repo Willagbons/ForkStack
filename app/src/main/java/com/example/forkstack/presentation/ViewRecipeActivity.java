@@ -3,6 +3,7 @@ package com.example.forkstack.presentation;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.InputFilter;
 import android.text.TextWatcher;
 import android.widget.Button;
 import android.widget.EditText;
@@ -85,6 +86,8 @@ public class ViewRecipeActivity extends AppCompatActivity {
         editRecipeButton = findViewById(R.id.edit_recipe_button);
         totalTime = findViewById(R.id.recipe_total_time);
         tagsContainer = findViewById(R.id.recipe_tags_container);
+
+        servings.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(7) });
     }
 
     /**
@@ -131,7 +134,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
     private void displayRecipe(Recipe recipe) {
         title.setText(recipe.getName());
         description.setText(recipe.getDescription());
-        servings.setText(String.valueOf(recipe.getServings()));
+        servings.setText(RecipeFormatter.formatQuantity(recipe.getServings()));
 
         displayIngredients(recipe);
         displaySteps(recipe);
