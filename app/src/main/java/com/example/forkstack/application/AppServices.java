@@ -41,7 +41,7 @@ public class AppServices {
     private static TagManager tagManager;
     private static TagPersistence tagPersistence;
 
-    private static final boolean USE_STUBS = true;
+    private static final boolean USE_STUBS = false;
 
     public static UserPersistence getUserPersistence() {
         if (userPersistence == null) {

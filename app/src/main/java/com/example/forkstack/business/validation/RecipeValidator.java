@@ -1,6 +1,7 @@
 package com.example.forkstack.business.validation;
 
 import com.example.forkstack.business.constants.ValidationMessages;
+import com.example.forkstack.business.constants.ValidationRules;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.TimedInstructionStep;
@@ -79,6 +80,10 @@ public class RecipeValidator {
         if (servings <= 0) {
             throw new ValidationException(ValidationMessages.SERVINGS_INVALID);
         }
+        if (String.valueOf((long) servings).length() > ValidationRules.MAX_NUMERIC_INPUT_LENGTH) {
+            throw new ValidationException(ValidationMessages.SERVINGS_TOO_LARGE);
+        }
+
     }
 
     private void validateIngredients(List<Ingredient> ingredients) {

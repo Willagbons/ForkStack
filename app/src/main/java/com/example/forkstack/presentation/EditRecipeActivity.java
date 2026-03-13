@@ -2,6 +2,7 @@ package com.example.forkstack.presentation;
 
 import com.example.forkstack.R;
 import com.example.forkstack.business.constants.ValidationMessages;
+import com.example.forkstack.business.services.RecipeFormatter;
 import com.example.forkstack.business.validation.RecipeNotFoundException;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
@@ -73,7 +74,7 @@ public class EditRecipeActivity extends RecipeFormActivity {
     private void populateForm(String name, String description, double servings, List<Ingredient> ingredients, List<InstructionStep> steps, Set<String> tagNames) {
         nameInput.setText(name);
         descriptionInput.setText(description);
-        servingsInput.setText(String.valueOf(servings));
+        servingsInput.setText(RecipeFormatter.formatQuantity(servings));
 
         // Clear existing rows.
         ingredientsManager.clear();
