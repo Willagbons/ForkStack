@@ -204,14 +204,12 @@ public class RecipeSQLite implements RecipePersistence {
 
         Recipe recipe = new Recipe(id, userId, name, description, servings, timestamps);
         // load ingredients for this recipe.
-        recipe.setIngredients(
-                ingredientRepo.getIngredientsForRecipe(id)
-        );
+        List<Ingredient> ingredients = ingredientRepo.getIngredientsForRecipe(id);
+        ingredients.forEach(recipe::addIngredient);
 
         // Load steps for this recipe.
-        recipe.setSteps(
-                stepRepo.getStepsForRecipe(id)
-        );
+        List<InstructionStep> steps = stepRepo.getStepsForRecipe(id);
+        steps.forEach(recipe::addStep);
 
         recipe.setTagNames(
                 new HashSet<>(getTagsForRecipe(id))

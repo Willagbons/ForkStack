@@ -19,14 +19,12 @@ public class RecipeScalerTest {
         RecipeScaler scaler = new RecipeScaler();
 
         Recipe original = new Recipe("u1", "Pancakes", "Yummy Pancakes", 2);
-        original.setIngredients(List.of(
-                new Ingredient("Flour", 100, Unit.GRAMS),
-                new Ingredient("Milk", 1, Unit.CUPS)
-        ));
-        original.setSteps(List.of(
-                new InstructionStep("Mix"),
-                new InstructionStep("Cook")
-        ));
+
+        original.addIngredient(new Ingredient("Flour", 100, Unit.GRAMS));
+        original.addIngredient(new Ingredient("Milk", 1, Unit.CUPS));
+
+        original.addStep(new InstructionStep("Mix"));
+        original.addStep(new InstructionStep("Cook"));
 
         Recipe scaled = scaler.scalePreview(original, 2.0);
 
@@ -47,8 +45,9 @@ public class RecipeScalerTest {
         RecipeScaler scaler = new RecipeScaler();
 
         Recipe original = new Recipe("u1", "Rice cakes", "uhhh", 2);
-        original.setIngredients(List.of(new Ingredient("Sugar", 10, Unit.GRAMS)));
-        original.setSteps(List.of(new InstructionStep("Do thing")));
+
+        original.addIngredient(new Ingredient("Sugar", 10, Unit.GRAMS));
+        original.addStep(new InstructionStep("Do thing"));
 
         Recipe scaled = scaler.scalePreview(original, 2.0);
 
@@ -61,8 +60,9 @@ public class RecipeScalerTest {
         RecipeScaler scaler = new RecipeScaler();
 
         Recipe original = new Recipe("u1", "Pancakes", "Desc", 2);
-        original.setIngredients(List.of(new Ingredient("Flour", 100, Unit.GRAMS)));
-        original.setSteps(List.of(new InstructionStep("Mix")));
+
+        original.addIngredient(new Ingredient("Flour", 100, Unit.GRAMS));
+        original.addStep(new InstructionStep("Mix"));
 
         Recipe scaled = scaler.scalePreview(original, 2.0);
 

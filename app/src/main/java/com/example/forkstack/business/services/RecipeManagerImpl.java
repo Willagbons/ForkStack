@@ -46,8 +46,9 @@ public class RecipeManagerImpl implements RecipeManager {
         recipeValidator.validate(userId, name, description, servings, ingredients, steps);
 
         Recipe recipe = new Recipe(userId, name.trim(), description.trim(), servings);
-        recipe.setIngredients(ingredients);
-        recipe.setSteps(steps);
+
+        populateIngredients(recipe, ingredients);
+        populateSteps(recipe, steps);
 
         return recipePersistence.insertRecipe(recipe);
     }
@@ -59,8 +60,6 @@ public class RecipeManagerImpl implements RecipeManager {
     public Recipe updateRecipe(String userId, String recipeId, String name, String description, double servings,
                                List<Ingredient> ingredients,
                                List<InstructionStep> steps) {
-
-
         recipeValidator.validate(userId, name, description, servings, ingredients, steps);
 
         // Check if the recipe exists.
@@ -113,7 +112,6 @@ public class RecipeManagerImpl implements RecipeManager {
         return recipeScaler.scalePreview(original, multiplier);
     }
 
-
     public int getEstimatedCookTime(Recipe recipe) {
         return cookTimeEstimator.estimateMinutes(recipe);
     }
@@ -122,8 +120,11 @@ public class RecipeManagerImpl implements RecipeManager {
         recipe.setName(name.trim());
         recipe.setDescription(description.trim());
         recipe.setServings(servings);
-        recipe.setIngredients(ingredients);
-        recipe.setSteps(steps);
+
+        recipe.clearIngredients();
+        populateIngredients(recipe, ingredients);
+        recipe.clearSteps();
+        populateSteps(recipe, steps);
     }
 
     private void validateIds(String userId, String recipeId) {
@@ -185,6 +186,20 @@ public class RecipeManagerImpl implements RecipeManager {
 
         updated.getTimestamps().markUpdated();
         return updated;
+    }
+
+    private void populateIngredients(Recipe recipe, List<Ingredient> ingredients) {
+        ingredients.forEach(ingredient -> {
+            recipeValidator.validateIngredient(ingredient);
+            recipe.addIngredient(ingredient);
+        });
+    }
+
+    private void populateSteps(Recipe recipe, List<InstructionStep> steps) {
+        steps.forEach(step -> {
+            recipeValidator.validateStep(step);
+            recipe.addStep(step);
+        });
     }
 
     public Recipe syncTags(String userId, String recipeId, Set<String> desiredTagNames) {

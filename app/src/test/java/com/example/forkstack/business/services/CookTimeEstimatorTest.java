@@ -17,10 +17,8 @@ public class CookTimeEstimatorTest {
         CookTimeEstimator estimator = new CookTimeEstimator();
         Recipe recipe = new Recipe("u1", "Rice cakes", "Good Rice", 2);
 
-        recipe.setSteps(List.of(
-                new InstructionStep("Chop onions"),
-                new InstructionStep("Serve")
-        ));
+        recipe.addStep(new InstructionStep("Chop onions"));
+        recipe.addStep(new InstructionStep("Serve"));
 
         assertEquals(0, estimator.estimateMinutes(recipe));
     }
@@ -30,9 +28,7 @@ public class CookTimeEstimatorTest {
         CookTimeEstimator estimator = new CookTimeEstimator();
         Recipe recipe = new Recipe("u1", "Rice cakes", "Good Rice", 2);
 
-        recipe.setSteps(List.of(
-                new TimedInstructionStep("Simmer", 61)
-        ));
+        recipe.addStep(new TimedInstructionStep("Simmer", 61));
 
         assertEquals(2, estimator.estimateMinutes(recipe));
     }
@@ -42,11 +38,9 @@ public class CookTimeEstimatorTest {
         CookTimeEstimator estimator = new CookTimeEstimator();
         Recipe recipe = new Recipe("u1", "Rice cakes", "GoodRice", 2);
 
-        recipe.setSteps(List.of(
-                new TimedInstructionStep("Step 1", 60),
-                new TimedInstructionStep("Step 2", 60),
-                new TimedInstructionStep("Step 3", 1)   // total 121 => ceil(121/60)=3
-        ));
+        recipe.addStep(new TimedInstructionStep("Step 1", 60));
+        recipe.addStep(new TimedInstructionStep("Step 2", 60));
+        recipe.addStep(new TimedInstructionStep("Step 3", 1));   // total 121 => ceil(121/60)=3);
 
         assertEquals(3, estimator.estimateMinutes(recipe));
     }
@@ -56,11 +50,9 @@ public class CookTimeEstimatorTest {
         CookTimeEstimator estimator = new CookTimeEstimator();
         Recipe recipe = new Recipe("u1", "Rice cake", "Description", 2);
 
-        recipe.setSteps(List.of(
-                new InstructionStep("Prep"),
-                new TimedInstructionStep("Cook", 60),
-                new InstructionStep("Serve")
-        ));
+        recipe.addStep(new InstructionStep("Prep"));
+        recipe.addStep(new TimedInstructionStep("Cook", 60));
+        recipe.addStep(new InstructionStep("Serve"));
 
         assertEquals(1, estimator.estimateMinutes(recipe));
     }
