@@ -1,6 +1,10 @@
 package com.example.forkstack.presentation;
 
 import com.example.forkstack.R;
+import com.example.forkstack.business.constants.ValidationMessages;
+import com.example.forkstack.models.Recipe;
+import com.example.forkstack.models.dtos.RecipeFormData;
+import com.example.forkstack.models.dtos.RecipeRequest;
 
 public class AddRecipeActivity extends RecipeFormActivity {
     @Override
@@ -14,7 +18,21 @@ public class AddRecipeActivity extends RecipeFormActivity {
         stepsManager.addEmptyRow();
     }
 
-    protected void saveRecipe(RecipeViewModel viewModel) {
-        recipeManager.createRecipe(userId, viewModel.getName(), viewModel.getDescription(), viewModel.getServingsAsDouble(), viewModel.getIngredientList(), viewModel.getStepList());
+    @Override
+    protected void saveRecipe(RecipeFormData viewModel) {
+        Recipe created = recipeManager.createRecipe(
+                new RecipeRequest(userId, viewModel.getName(), viewModel.getDescription(), viewModel.getServingsAsDouble(), viewModel.getCaloriesAsInt()),
+                viewModel.getIngredientList(),
+                viewModel.getStepList()
+        );
+
+        for (String tagName : viewModel.getTagNames()) {
+            recipeManager.addTag(userId, created.getId(), tagName);
+        }
+    }
+
+    @Override
+    protected String getSuccessMessage() {
+        return ValidationMessages.RECIPE_CREATED;
     }
 }

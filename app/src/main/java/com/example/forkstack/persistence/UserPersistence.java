@@ -15,17 +15,8 @@ public interface UserPersistence {
      */
     public void updateUser(User user);
 
-    /**
-     * Delete a user from the fake database using their ID.
-     * @param id - ID of the user that is to be deleted.
-     */
-    public void deleteUser(String id);
-
     // Getters
     public User getUserById(String id);
     public User getUserByUsername(String username);
     public User getUserByEmail(String email);
-
-    // Helper function for login purposes.
-    public User getUserByUsernameOrEmail(String usernameOrEmail);
 }

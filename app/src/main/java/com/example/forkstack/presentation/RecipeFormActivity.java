@@ -1,6 +1,7 @@
 package com.example.forkstack.presentation;
 
 import android.os.Bundle;
+import android.text.InputFilter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -11,26 +12,33 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
-import com.example.forkstack.business.services.RecipeManagerImpl;
+import com.example.forkstack.business.services.RecipeManager;
+import com.example.forkstack.business.services.TagManager;
 import com.example.forkstack.business.validation.RecipeValidator;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
+import com.example.forkstack.models.dtos.RecipeFormData;
+import com.example.forkstack.presentation.constants.UIMessages;
 
 import java.util.List;
+import java.util.Set;
 
 public abstract class RecipeFormActivity extends AppCompatActivity {
-    protected RecipeManagerImpl recipeManager;
+    protected RecipeManager recipeManager;
     protected RecipeValidator recipeValidator;
 
     protected IngredientsViewManager ingredientsManager;
     protected StepsViewManager stepsManager;
-
+    protected TagManager tagManager;
+    protected TagsViewManager tagsManager;
     protected EditText nameInput;
     protected EditText descriptionInput;
     protected EditText servingsInput;
+    protected EditText caloriesInput;
     protected Button saveButton;
 
     protected String userId;
+    protected abstract String getSuccessMessage();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -64,7 +72,7 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
      * Uses RecipeManager to save a recipe.
      * @param viewModel for building a Recipe object.
      */
-    protected abstract void saveRecipe(RecipeViewModel viewModel);
+    protected abstract void saveRecipe(RecipeFormData viewModel);
 
     /**
      * Display a toast with a message.
@@ -77,6 +85,7 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
     private void initializeDependencies() {
         recipeManager = AppServices.getRecipeManager();
         recipeValidator = new RecipeValidator();
+        tagManager = AppServices.getTagManager();
     }
 
     /**
@@ -87,15 +96,22 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
         nameInput = findViewById(R.id.input_recipe_name);
         descriptionInput = findViewById(R.id.input_recipe_description);
         servingsInput = findViewById(R.id.input_servings);
+        caloriesInput = findViewById(R.id.input_calories);
         saveButton = findViewById(R.id.btn_save_recipe);
+
+        servingsInput.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(7) });
+        caloriesInput.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(7) });
 
         LinearLayout ingredientContainer = findViewById(R.id.container_ingredients);
         LinearLayout stepContainer = findViewById(R.id.container_steps);
         ImageButton addIngredientButton = findViewById(R.id.btn_add_ingredient);
         ImageButton addStepButton = findViewById(R.id.btn_add_step);
+        LinearLayout tagContainer = findViewById(R.id.container_tags);
+        Button addTagButton = findViewById(R.id.btn_add_tag);
 
         ingredientsManager = new IngredientsViewManager(this, ingredientContainer, addIngredientButton);
         stepsManager = new StepsViewManager(this, stepContainer, addStepButton);
+        tagsManager = new TagsViewManager(this, tagContainer, addTagButton, tagManager);
     }
 
     /**
@@ -106,7 +122,7 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
         userId = getIntent().getStringExtra(DashboardActivity.EXTRA_USER_ID);
 
         if (userId == null || userId.isBlank()) {
-            showToast("Missing user session. Please login again.");
+            showToast(UIMessages.MISSING_USER_SESSION);
             finish();
             return false;
         }
@@ -122,15 +138,17 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
      * Collects recipe information from user input.
      * @return A new recipe view model object with user input information.
      */
-    private RecipeViewModel collectRecipeInformation() {
+    private RecipeFormData collectRecipeInformation() {
         String name = getTrimmedTextInput(nameInput);
         String description = getTrimmedTextInput(descriptionInput);
         String servingsStr = getTrimmedTextInput(servingsInput);
+        String caloriesStr = getTrimmedTextInput(caloriesInput);
 
         List<Ingredient> ingredients = ingredientsManager.collectItems();
         List<InstructionStep> steps = stepsManager.collectItems();
+        Set<String> tagNames = tagsManager.getSelectedTagNames();
 
-        return new RecipeViewModel(name, description, servingsStr, ingredients, steps);
+        return new RecipeFormData(name, description, servingsStr, caloriesStr, ingredients, steps, tagNames);
     }
 
     private String getTrimmedTextInput(EditText input) {
@@ -142,11 +160,9 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
      */
     private void handleSaveRecipe() {
         try {
-            RecipeViewModel model = collectRecipeInformation();
-            recipeValidator.validate(model);
-
+            RecipeFormData model = collectRecipeInformation();
             saveRecipe(model);
-            showToast("Recipe created!");
+            showToast(getSuccessMessage());
             finish();
         } catch (IllegalArgumentException e) {
             showToast(e.getMessage());

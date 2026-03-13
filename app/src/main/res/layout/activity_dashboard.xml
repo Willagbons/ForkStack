@@ -19,7 +19,7 @@
                 android:layout_height="64dp"
                 android:src="@drawable/forkstack_logo"/>
             <Space
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"/>
 <!--            <SearchView-->
@@ -29,6 +29,15 @@
 <!--                android:iconifiedByDefault="false"-->
 <!--                android:queryHint="Search Recipes..."/>-->
             <ImageButton
+                android:id="@+id/sort_button"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/ic_sort_24"
+                android:backgroundTint="@android:color/transparent"
+                android:contentDescription="Sort Recipes"
+                app:tint="@color/primary"/>
+
+            <ImageButton
                 android:id="@+id/account_button"
                 android:layout_width="64dp"
                 android:layout_height="64dp"
@@ -37,13 +46,19 @@
                 android:backgroundTint="@android:color/transparent"/>
         </LinearLayout>
 
+        <Spinner
+            android:id="@+id/tag_filter_spinner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="8dp"/>
         <!-- Recipe list -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recipe_list"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:padding="16dp"
-            android:scrollbars="none"/>
+            android:scrollbars="vertical"/>
     </LinearLayout>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton

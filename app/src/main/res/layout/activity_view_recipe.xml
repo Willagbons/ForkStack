@@ -60,13 +60,36 @@
 
         <EditText
             android:id="@+id/recipe_servings_input"
-            android:layout_width="32dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:maxLength="7"
             android:inputType="number"
-            android:hint="1"
             android:gravity="center"
             android:padding="4dp"/>
     </LinearLayout>
+
+        <TextView
+            android:id="@+id/recipe_calories"
+            android:layout_width="match_parent"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="Calories"
+            android:textSize="16sp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Tags"
+            android:textSize="16sp"
+            android:paddingTop="8dp"
+            android:paddingBottom="4dp" />
+
+        <LinearLayout
+            android:id="@+id/recipe_tags_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="8dp" />
 
 
     <View
@@ -108,11 +131,10 @@
             android:textSize="16sp"
             android:paddingBottom="4dp"
             android:text="Steps"/>
-        <LinearLayout
+        <com.example.forkstack.presentation.WrappingRecyclerView
             android:id="@+id/steps_list"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"/>
+            android:layout_height="wrap_content"/>
     </LinearLayout>
         <View
             android:layout_width="match_parent"

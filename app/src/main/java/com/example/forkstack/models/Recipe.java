@@ -1,10 +1,13 @@
 package com.example.forkstack.models;
 
-import androidx.annotation.NonNull;
+
+import com.example.forkstack.models.dtos.RecipeRequest;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 public class Recipe {
@@ -12,20 +15,53 @@ public class Recipe {
     private final String userId;
     private String name;
     private String description;
-    private int imageResourceId; // Recipe image.
+    //private int imageResourceId; // Recipe image.
     private double servings;
+    private int calories;
 
-    private final Timestamps timestamps = new Timestamps();
+    private Timestamps timestamps;
 
-    private List<Ingredient> ingredients = new ArrayList<>();
-    private List<InstructionStep> steps = new ArrayList<>();
+    private final List<Ingredient> ingredients = new ArrayList<>();
+    private final List<InstructionStep> steps = new ArrayList<>();
+    private Set<String> tagNames = new HashSet<>();
 
-    public Recipe(String userId, String name, String description, double servings){
+
+    // For creating a new recipe.
+    public Recipe(RecipeRequest req) {
         this.id = String.valueOf(UUID.randomUUID());
-        this.userId = userId;
-        this.name = name;
-        this.description = description;
-        this.servings = servings;
+        this.userId = req.getUserId();
+        this.name = req.getName();
+        this.description = req.getDescription();
+        this.servings = req.getServings();
+        this.calories = req.getCalories();
+        this.timestamps = new Timestamps();
+    }
+
+    // For pulling recipes from the database.
+    public Recipe(String id, RecipeRequest req, Timestamps timestamps) {
+        this.id = id;
+        this.userId = req.getUserId();
+        this.name = req.getName();
+        this.description = req.getDescription();
+        this.servings = req.getServings();
+        this.calories = req.getCalories();
+        this.timestamps = timestamps;
+    }
+
+    public void addIngredient(Ingredient ingredient) {
+        this.ingredients.add(ingredient);
+    }
+
+    public void clearIngredients() {
+        this.ingredients.clear();
+    }
+
+    public void addStep(InstructionStep step) {
+        this.steps.add(step);
+    }
+
+    public void clearSteps() {
+        this.steps.clear();
     }
 
     // Getters
@@ -43,10 +79,14 @@ public class Recipe {
 
     public String getDescription() { return this.description; }
 
-    public int getImageResourceId() { return this.imageResourceId; }
+    //public int getImageResourceId() { return this.imageResourceId; }
 
     public double getServings() {
         return this.servings;
+    }
+
+    public int getCalories() {
+        return this.calories;
     }
 
     public List<Ingredient> getIngredients() {
@@ -61,6 +101,10 @@ public class Recipe {
         return this.timestamps;
     }
 
+    public Set<String> getTagNames(){
+        return Collections.unmodifiableSet(this.tagNames);
+    }
+
     // Setters
     public void setName(String name) {
         this.name = name;
@@ -69,15 +113,27 @@ public class Recipe {
     public void setDescription(String description) { this.description = description; }
 
     public void setServings(double servings) {
-        if (servings < 0) throw new IllegalArgumentException("Servings must be non-negative");
         this.servings = servings;
     }
 
-    public void setIngredients(List<Ingredient> ingredients) {
-        this.ingredients = ingredients;
+    public void setCalories(int calories) {
+        this.calories = calories;
     }
 
-    public void setSteps(List<InstructionStep> steps) {
-        this.steps = steps;
+    public void setTagNames(Set <String> tagNames) {
+        if (tagNames == null) {
+            this.tagNames = new HashSet<>();
+        } else{
+            this.tagNames = new HashSet<>(tagNames);
+        }
+    }
+
+    // Helpers
+    public void addTagName(String tagName) {
+        this.tagNames.add(tagName);
+    }
+
+    public void removeTagName(String tagName) {
+        this.tagNames.remove(tagName);
     }
 }

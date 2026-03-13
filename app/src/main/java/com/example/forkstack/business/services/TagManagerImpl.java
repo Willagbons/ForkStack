@@ -1,0 +1,27 @@
+package com.example.forkstack.business.services;
+
+import com.example.forkstack.business.constants.TagCatalog;
+import com.example.forkstack.models.Tag;
+import com.example.forkstack.persistence.TagPersistence;
+
+import java.util.List;
+
+public class TagManagerImpl implements TagManager {
+    private final TagPersistence tagPersistence;
+
+
+    public TagManagerImpl(TagPersistence tagPersistence) {
+        this.tagPersistence = tagPersistence;
+    }
+
+    public List<Tag> getAllTags() {
+        return tagPersistence.getAllTags();
+    }
+
+    public String normalize(String rawTagName) {
+        return TagCatalog.normalizeTagName(rawTagName);
+    }
+
+
+
+}

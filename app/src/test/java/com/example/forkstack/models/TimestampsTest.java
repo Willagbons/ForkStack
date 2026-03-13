@@ -1,11 +1,9 @@
-package com.example.forkstack.business.services;
+package com.example.forkstack.models;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import com.example.forkstack.models.Timestamps;
 
 import org.junit.jupiter.api.Test;
 

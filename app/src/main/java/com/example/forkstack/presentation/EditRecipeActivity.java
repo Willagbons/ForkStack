@@ -1,29 +1,18 @@
 package com.example.forkstack.presentation;
 
-import android.os.Bundle;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.ImageButton;
-import android.widget.LinearLayout;
-import android.widget.Spinner;
-import android.widget.Toast;
-
-import androidx.appcompat.app.AppCompatActivity;
-
 import com.example.forkstack.R;
-import com.example.forkstack.application.AppServices;
-import com.example.forkstack.business.services.RecipeManagerImpl;
+import com.example.forkstack.business.constants.ValidationMessages;
+import com.example.forkstack.business.services.RecipeFormatter;
+import com.example.forkstack.business.validation.RecipeNotFoundException;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
-import com.example.forkstack.models.TimedInstructionStep;
-import com.example.forkstack.models.Unit;
+import com.example.forkstack.models.dtos.RecipeFormData;
+import com.example.forkstack.models.dtos.RecipeRequest;
+import com.example.forkstack.presentation.constants.UIMessages;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 public class EditRecipeActivity extends RecipeFormActivity {
     private String recipeId;
@@ -38,7 +27,7 @@ public class EditRecipeActivity extends RecipeFormActivity {
         recipeId = getIntent().getStringExtra(DashboardActivity.EXTRA_RECIPE_ID);
 
         if (recipeId == null || recipeId.isBlank()) {
-            showToast("Invalid recipe.");
+            showToast(UIMessages.INVALID_RECIPE);
             finish();
             return;
         }
@@ -47,8 +36,15 @@ public class EditRecipeActivity extends RecipeFormActivity {
     }
 
     @Override
-    protected void saveRecipe(RecipeViewModel viewModel) {
-        recipeManager.updateRecipe(userId, recipeId, viewModel.getName(), viewModel.getDescription(), viewModel.getServingsAsDouble(), viewModel.getIngredientList(), viewModel.getStepList());
+    protected void saveRecipe(RecipeFormData viewModel) {
+        recipeManager.updateRecipe(
+                recipeId,
+                new RecipeRequest(userId, viewModel.getName(), viewModel.getDescription(), viewModel.getServingsAsDouble(), viewModel.getCaloriesAsInt()),
+                viewModel.getIngredientList(),
+                viewModel.getStepList()
+        );
+
+        recipeManager.syncTags(userId, recipeId, viewModel.getTagNames());
     }
 
     /**
@@ -62,11 +58,13 @@ public class EditRecipeActivity extends RecipeFormActivity {
                     recipe.getName(),
                     recipe.getDescription(),
                     recipe.getServings(),
+                    recipe.getCalories(),
                     recipe.getIngredients(),
-                    recipe.getSteps()
+                    recipe.getSteps(),
+                    recipe.getTagNames()
             );
-        } catch (Exception e) {
-            showToast("Failed to get recipe: " + e.getMessage());
+        } catch (RecipeNotFoundException e) {
+            showToast(UIMessages.ERROR_FETCHING_RECIPE + e.getMessage());
             finish();
         }
     }
@@ -76,17 +74,20 @@ public class EditRecipeActivity extends RecipeFormActivity {
      * @param name of the recipe.
      * @param description of the recipe.
      * @param servings of the recipe.
+     * @param calories of the recipe.
      * @param ingredients of the recipe.
      * @param steps of the recipe.
      */
-    private void populateForm(String name, String description, double servings, List<Ingredient> ingredients, List<InstructionStep> steps) {
+    private void populateForm(String name, String description, double servings, int calories, List<Ingredient> ingredients, List<InstructionStep> steps, Set<String> tagNames) {
         nameInput.setText(name);
         descriptionInput.setText(description);
-        servingsInput.setText(String.valueOf(servings));
+        servingsInput.setText(RecipeFormatter.formatQuantity(servings));
+        caloriesInput.setText(String.valueOf(calories));
 
         // Clear existing rows.
         ingredientsManager.clear();
         stepsManager.clear();
+        tagsManager.setTags(tagNames);
 
         // Add rows for each ingredient.
         for (Ingredient ingredient : ingredients) {
@@ -97,5 +98,10 @@ public class EditRecipeActivity extends RecipeFormActivity {
         for (InstructionStep step : steps) {
             stepsManager.addRow(step);
         }
+    }
+
+    @Override
+    protected String getSuccessMessage() {
+        return ValidationMessages.RECIPE_UPDATED;
     }
 }

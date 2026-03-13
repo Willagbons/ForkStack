@@ -1,5 +1,6 @@
 package com.example.forkstack.models;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 public class Timestamps {
     private final LocalDateTime createdAt;
@@ -11,6 +12,18 @@ public class Timestamps {
         this.createdAt = now;
         this.updatedAt = now;
         this.lastViewedAt = null;
+    }
+
+    // Used when loading from database
+    public Timestamps(long createdAt, long updatedAt, Long lastViewedAt) {
+        this.createdAt = LocalDateTime.ofEpochSecond(createdAt, 0, ZoneOffset.UTC);
+        this.updatedAt = LocalDateTime.ofEpochSecond(updatedAt, 0, ZoneOffset.UTC);
+
+        if (lastViewedAt != null) {
+            this.lastViewedAt = LocalDateTime.ofEpochSecond(lastViewedAt, 0, ZoneOffset.UTC);
+        } else {
+            this.lastViewedAt = null;
+        }
     }
 
     public LocalDateTime getCreatedAt(){
