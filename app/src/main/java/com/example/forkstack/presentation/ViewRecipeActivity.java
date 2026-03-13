@@ -30,10 +30,10 @@ public class ViewRecipeActivity extends AppCompatActivity {
 
     private RecipeManager recipeManager;
 
-    private ImageView recipeImage;
     private TextView title;
     private TextView description;
     private EditText servings;
+    private TextView calories;
 
     private LinearLayout ingredientsList;
     private WrappingRecyclerView stepsList;
@@ -76,10 +76,10 @@ public class ViewRecipeActivity extends AppCompatActivity {
     }
 
     private void initializeViews() {
-        recipeImage = findViewById(R.id.recipe_image);
         title = findViewById(R.id.recipe_title);
         description = findViewById(R.id.recipe_description);
         servings = findViewById(R.id.recipe_servings_input);
+        calories = findViewById(R.id.recipe_calories);
         ingredientsList = findViewById(R.id.ingredient_list);
         stepsList = findViewById(R.id.steps_list);
         stepsList.setLayoutManager(new LinearLayoutManager(this));
@@ -135,6 +135,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
         title.setText(recipe.getName());
         description.setText(recipe.getDescription());
         servings.setText(RecipeFormatter.formatQuantity(recipe.getServings()));
+        calories.setText(recipe.getCalories());
 
         displayIngredients(recipe);
         displaySteps(recipe);
@@ -159,7 +160,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
 
     private void displaySteps(Recipe recipe) {
         StepAdapter stepAdapter = new StepAdapter(recipe.getSteps(),
-                (step, timer) -> handleTimerClick(step, timer));
+                this::handleTimerClick);
         stepsList.setAdapter(stepAdapter);
     }
 

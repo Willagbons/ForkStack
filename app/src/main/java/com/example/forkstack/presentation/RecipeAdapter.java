@@ -64,10 +64,6 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         notifyDataSetChanged();
     }
 
-    protected Recipe getRecipeAt(int position) {
-        return recipes.get(position);
-    }
-
     @NonNull
     @Override
     public RecipeViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -83,8 +79,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         holder.title.setText(recipe.getName());
         holder.description.setText(recipe.getDescription());
         holder.servings.setText(UIMessages.SERVINGS_PREFIX + RecipeFormatter.formatQuantity(recipe.getServings()));
-
-
+        holder.calories.setText(UIMessages.CALORIES_PREFIX + recipe.getCalories());
 
         TagChipHelper.renderTags(holder.tagsContainer, recipe.getTagNames());
 
@@ -130,6 +125,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         final TextView title;
         final TextView description;
         final TextView servings;
+        final TextView calories;
         final ImageButton menu;
         final LinearLayout tagsContainer;
 
@@ -138,6 +134,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
             title = recipeView.findViewById(R.id.recipe_title);
             description = recipeView.findViewById(R.id.recipe_description);
             servings = recipeView.findViewById(R.id.recipe_servings);
+            calories = recipeView.findViewById(R.id.recipe_calories);
             menu = recipeView.findViewById(R.id.recipe_menu);
             tagsContainer = recipeView.findViewById(R.id.recipe_tags_container);
         }

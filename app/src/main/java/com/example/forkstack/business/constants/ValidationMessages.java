@@ -31,8 +31,8 @@ public class ValidationMessages {
     public static final String RECIPE_NO_STEPS = "Recipe does not have any steps.";
     public static final String RECIPE_NAME_REQUIRED = "Recipe name is required.";
     public static final String RECIPE_DESCRIPTION_REQUIRED = "Recipe description is required.";
-    public static final String SERVINGS_INVALID = "Servings must be non-negative.";
-    public static final String CALORIES_INVALID = "Servings must be non-negative.";
+    public static final String SERVINGS_INVALID = "Servings must be greater than 0.";
+    public static final String CALORIES_INVALID = "Calories must be non-negative.";
     public static final String INGREDIENT_ID_REQUIRED = "Ingredient ID is required.";
     public static final String INGREDIENT_INVALID = "Ingredient entry is invalid.";
     public static final String INGREDIENT_NAME_REQUIRED = "Ingredient name is required.";
@@ -54,5 +54,6 @@ public class ValidationMessages {
     public static final String TOO_MANY_TAGS = "Recipe has too many tags.";
 
     public static final String SERVINGS_TOO_LARGE = "Servings must be 7 digits or fewer.";
+    public static final String CALORIES_TOO_LARGE = "Calories must be 7 digits or fewer.";
     public static final String INGREDIENT_QUANTITY_TOO_LARGE = "Ingredient quantity must be 7 digits or fewer.";
 }

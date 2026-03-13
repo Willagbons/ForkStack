@@ -16,11 +16,12 @@ public class RecipeValidator {
         }
     }
 
-    public void validate(String userId, String name, String description, double servings, List<Ingredient> ingredients, List<InstructionStep> steps){
+    public void validate(String userId, String name, String description, double servings, int calories, List<Ingredient> ingredients, List<InstructionStep> steps){
         validateUserId(userId);
         validateRecipeName(name);
         validateRecipeDescription(description);
         validateServings(servings);
+        validateCalories(calories);
         validateIngredients(ingredients);
         validateSteps(steps);
     }
@@ -87,6 +88,15 @@ public class RecipeValidator {
             throw new ValidationException(ValidationMessages.SERVINGS_TOO_LARGE);
         }
 
+    }
+
+    private void validateCalories(int calories) {
+        if (calories < 0) {
+            throw new ValidationException(ValidationMessages.CALORIES_INVALID);
+        }
+        if (String.valueOf(calories).length() > ValidationRules.MAX_NUMERIC_INPUT_LENGTH) {
+            throw new ValidationException(ValidationMessages.CALORIES_TOO_LARGE);
+        }
     }
 
     private void validateIngredients(List<Ingredient> ingredients) {

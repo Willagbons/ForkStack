@@ -43,7 +43,7 @@ public class RecipeManagerImpl implements RecipeManager {
     public Recipe createRecipe(RecipeRequest req,
                                List<Ingredient> ingredients,
                                List<InstructionStep> steps) {
-        recipeValidator.validate(req.getUserId(), req.getName(), req.getDescription(), req.getServings(), ingredients, steps);
+        recipeValidator.validate(req.getUserId(), req.getName(), req.getDescription(), req.getServings(), req.getCalories(), ingredients, steps);
 
         Recipe recipe = new Recipe(req);
 
@@ -60,7 +60,7 @@ public class RecipeManagerImpl implements RecipeManager {
     public Recipe updateRecipe(String recipeId, RecipeRequest req,
                                List<Ingredient> ingredients,
                                List<InstructionStep> steps) {
-        recipeValidator.validate(req.getUserId(), req.getName(), req.getDescription(), req.getServings(), ingredients, steps);
+        recipeValidator.validate(req.getUserId(), req.getName(), req.getDescription(), req.getServings(), req.getCalories(), ingredients, steps);
 
         Recipe existing = recipePersistence.getRecipeById(req.getUserId(), recipeId);
         if (existing == null) throw new RecipeNotFoundException(ValidationMessages.RECIPE_NOT_FOUND);
