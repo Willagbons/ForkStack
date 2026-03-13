@@ -2,11 +2,13 @@ package com.example.forkstack.presentation;
 
 import com.example.forkstack.R;
 import com.example.forkstack.business.constants.ValidationMessages;
+import com.example.forkstack.business.services.RecipeFormatter;
 import com.example.forkstack.business.validation.RecipeNotFoundException;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.dtos.RecipeFormData;
+import com.example.forkstack.models.dtos.RecipeRequest;
 import com.example.forkstack.presentation.constants.UIMessages;
 
 import java.util.List;
@@ -35,8 +37,12 @@ public class EditRecipeActivity extends RecipeFormActivity {
 
     @Override
     protected void saveRecipe(RecipeFormData viewModel) {
-
-        recipeManager.updateRecipe(userId, recipeId, viewModel.getName(), viewModel.getDescription(), viewModel.getServingsAsDouble(), viewModel.getIngredientList(), viewModel.getStepList());
+        recipeManager.updateRecipe(
+                recipeId,
+                new RecipeRequest(userId, viewModel.getName(), viewModel.getDescription(), viewModel.getServingsAsDouble(), viewModel.getCaloriesAsInt()),
+                viewModel.getIngredientList(),
+                viewModel.getStepList()
+        );
 
         recipeManager.syncTags(userId, recipeId, viewModel.getTagNames());
     }
@@ -52,6 +58,7 @@ public class EditRecipeActivity extends RecipeFormActivity {
                     recipe.getName(),
                     recipe.getDescription(),
                     recipe.getServings(),
+                    recipe.getCalories(),
                     recipe.getIngredients(),
                     recipe.getSteps(),
                     recipe.getTagNames()
@@ -67,13 +74,15 @@ public class EditRecipeActivity extends RecipeFormActivity {
      * @param name of the recipe.
      * @param description of the recipe.
      * @param servings of the recipe.
+     * @param calories of the recipe.
      * @param ingredients of the recipe.
      * @param steps of the recipe.
      */
-    private void populateForm(String name, String description, double servings, List<Ingredient> ingredients, List<InstructionStep> steps, Set<String> tagNames) {
+    private void populateForm(String name, String description, double servings, int calories, List<Ingredient> ingredients, List<InstructionStep> steps, Set<String> tagNames) {
         nameInput.setText(name);
         descriptionInput.setText(description);
-        servingsInput.setText(String.valueOf(servings));
+        servingsInput.setText(RecipeFormatter.formatQuantity(servings));
+        caloriesInput.setText(String.valueOf(calories));
 
         // Clear existing rows.
         ingredientsManager.clear();
@@ -90,6 +99,7 @@ public class EditRecipeActivity extends RecipeFormActivity {
             stepsManager.addRow(step);
         }
     }
+
     @Override
     protected String getSuccessMessage() {
         return ValidationMessages.RECIPE_UPDATED;

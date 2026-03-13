@@ -67,6 +67,11 @@
             android:layout_height="wrap_content"
             android:text="Servings"/>
         <TextView
+            android:id="@+id/recipe_calories"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Calories"/>
+        <TextView
             android:id="@+id/recently_viewed_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

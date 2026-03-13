@@ -1,6 +1,7 @@
 package com.example.forkstack.presentation;
 
 import android.content.Context;
+import android.text.InputFilter;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
@@ -33,6 +34,7 @@ public class IngredientsViewManager extends ViewManager<Ingredient> {
 
         // Sets up the dropdown for unit.
         setupUnitSpinner(unitSpinner);
+        qtyInput.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(7) });
 
         // Populates the row with preset values.
         if (preset != null) {

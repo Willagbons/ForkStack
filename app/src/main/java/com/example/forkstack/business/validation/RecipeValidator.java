@@ -1,6 +1,7 @@
 package com.example.forkstack.business.validation;
 
 import com.example.forkstack.business.constants.ValidationMessages;
+import com.example.forkstack.business.constants.ValidationRules;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.TimedInstructionStep;
@@ -15,11 +16,12 @@ public class RecipeValidator {
         }
     }
 
-    public void validate(String userId, String name, String description, double servings, List<Ingredient> ingredients, List<InstructionStep> steps){
+    public void validate(String userId, String name, String description, double servings, int calories, List<Ingredient> ingredients, List<InstructionStep> steps){
         validateUserId(userId);
         validateRecipeName(name);
         validateRecipeDescription(description);
         validateServings(servings);
+        validateCalories(calories);
         validateIngredients(ingredients);
         validateSteps(steps);
     }
@@ -36,6 +38,9 @@ public class RecipeValidator {
         }
         if (ingredient.getQuantity() <= 0) {
             throw new ValidationException(ValidationMessages.INGREDIENT_QUANTITY_INVALID);
+        }
+        if (String.valueOf((long) ingredient.getQuantity()).length() > ValidationRules.MAX_NUMERIC_INPUT_LENGTH) {
+            throw new ValidationException(ValidationMessages.INGREDIENT_QUANTITY_TOO_LARGE);
         }
         if (ingredient.getUnit() == null) {
             throw new ValidationException(ValidationMessages.INGREDIENT_UNIT_REQUIRED);
@@ -78,6 +83,19 @@ public class RecipeValidator {
     private void validateServings(double servings) {
         if (servings <= 0) {
             throw new ValidationException(ValidationMessages.SERVINGS_INVALID);
+        }
+        if (String.valueOf((long) servings).length() > ValidationRules.MAX_NUMERIC_INPUT_LENGTH) {
+            throw new ValidationException(ValidationMessages.SERVINGS_TOO_LARGE);
+        }
+
+    }
+
+    private void validateCalories(int calories) {
+        if (calories < 0) {
+            throw new ValidationException(ValidationMessages.CALORIES_INVALID);
+        }
+        if (String.valueOf(calories).length() > ValidationRules.MAX_NUMERIC_INPUT_LENGTH) {
+            throw new ValidationException(ValidationMessages.CALORIES_TOO_LARGE);
         }
     }
 

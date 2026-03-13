@@ -7,10 +7,13 @@ public class Tag {
         this.name = normalize(name);
     }
 
+
+    //normalizer
     private static String normalize(String value) {
         return value == null ? "" : value.trim();
     }
 
+    //getters
     public String getName() {
         return name;
     }

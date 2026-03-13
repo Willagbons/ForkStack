@@ -1,6 +1,7 @@
 package com.example.forkstack.presentation;
 
 import android.os.Bundle;
+import android.text.InputFilter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -33,6 +34,7 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
     protected EditText nameInput;
     protected EditText descriptionInput;
     protected EditText servingsInput;
+    protected EditText caloriesInput;
     protected Button saveButton;
 
     protected String userId;
@@ -94,7 +96,11 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
         nameInput = findViewById(R.id.input_recipe_name);
         descriptionInput = findViewById(R.id.input_recipe_description);
         servingsInput = findViewById(R.id.input_servings);
+        caloriesInput = findViewById(R.id.input_calories);
         saveButton = findViewById(R.id.btn_save_recipe);
+
+        servingsInput.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(7) });
+        caloriesInput.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(7) });
 
         LinearLayout ingredientContainer = findViewById(R.id.container_ingredients);
         LinearLayout stepContainer = findViewById(R.id.container_steps);
@@ -136,12 +142,13 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
         String name = getTrimmedTextInput(nameInput);
         String description = getTrimmedTextInput(descriptionInput);
         String servingsStr = getTrimmedTextInput(servingsInput);
+        String caloriesStr = getTrimmedTextInput(caloriesInput);
 
         List<Ingredient> ingredients = ingredientsManager.collectItems();
         List<InstructionStep> steps = stepsManager.collectItems();
         Set<String> tagNames = tagsManager.getSelectedTagNames();
 
-        return new RecipeFormData(name, description, servingsStr, ingredients, steps,tagNames);
+        return new RecipeFormData(name, description, servingsStr, caloriesStr, ingredients, steps, tagNames);
     }
 
     private String getTrimmedTextInput(EditText input) {

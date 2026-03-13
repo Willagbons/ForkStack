@@ -13,6 +13,7 @@ import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.TimedInstructionStep;
 import com.example.forkstack.models.Unit;
+import com.example.forkstack.models.dtos.RecipeRequest;
 import com.example.forkstack.persistence.IngredientPersistence;
 import com.example.forkstack.persistence.InstructionStepPersistence;
 import com.example.forkstack.persistence.RecipePersistence;
@@ -41,7 +42,7 @@ public class AppServices {
     private static TagManager tagManager;
     private static TagPersistence tagPersistence;
 
-    private static final boolean USE_STUBS = true;
+    private static final boolean USE_STUBS = false;
 
     public static UserPersistence getUserPersistence() {
         if (userPersistence == null) {
@@ -61,7 +62,6 @@ public class AppServices {
         }
         return userService;
     }
-
     public static RecipePersistence getRecipePersistence() {
         if (recipePersistence == null) {
             if(USE_STUBS){
@@ -128,7 +128,8 @@ public class AppServices {
 
         if (!manager.getRecipesByUser(userId).isEmpty()) return;
 
-        manager.createRecipe(userId, "Pasta Carbonara", "A classic Italian pasta dish", 2,
+        manager.createRecipe(
+                new RecipeRequest(userId, "Pasta Carbonara", "A classic Italian pasta dish", 2, 670),
                 List.of(
                         new Ingredient("Spaghetti", 200, Unit.GRAMS),
                         new Ingredient("Eggs", 2, Unit.NONE),
@@ -142,7 +143,8 @@ public class AppServices {
                 )
         );
 
-        manager.createRecipe(userId, "Scrambled Eggs", "Simple and fluffy scrambled eggs", 1,
+        manager.createRecipe(
+                new RecipeRequest(userId, "Scrambled Eggs", "Simple and fluffy scrambled eggs", 1, 100),
                 List.of(
                         new Ingredient("Eggs", 3, Unit.NONE),
                         new Ingredient("Butter", 10, Unit.GRAMS),

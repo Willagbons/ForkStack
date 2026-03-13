@@ -20,26 +20,26 @@ public class TagSQLite implements TagPersistence {
         this.dbHelper = dbHelper;
     }
 
+
+    /**
+     * Queries all tags then iterates the produced cursor to add to a list that can return every tag
+     * in the database.
+     * @return list of tags pulled from the databse.
+     */
     @Override
     public List<Tag> getAllTags() {
-
         SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
-
         Cursor cursor = db.query(TagSQL.GET_ALL_TAGS);
-
         List<Tag> tags = new ArrayList<>();
 
         while (cursor.moveToNext()) {
-
             String name = cursor.getString(
                     cursor.getColumnIndexOrThrow("name")
             );
-
             tags.add(new Tag(name));
         }
 
         cursor.close();
-
         return tags;
     }
 

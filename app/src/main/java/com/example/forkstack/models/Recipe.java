@@ -1,6 +1,7 @@
 package com.example.forkstack.models;
 
-import com.example.forkstack.business.constants.ValidationMessages;
+
+import com.example.forkstack.models.dtos.RecipeRequest;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -16,8 +17,9 @@ public class Recipe {
     private String description;
     //private int imageResourceId; // Recipe image.
     private double servings;
+    private int calories;
 
-    private final Timestamps timestamps = new Timestamps();
+    private Timestamps timestamps;
 
     private final List<Ingredient> ingredients = new ArrayList<>();
     private final List<InstructionStep> steps = new ArrayList<>();
@@ -25,21 +27,25 @@ public class Recipe {
 
 
     // For creating a new recipe.
-    public Recipe(String userId, String name, String description, double servings){
+    public Recipe(RecipeRequest req) {
         this.id = String.valueOf(UUID.randomUUID());
-        this.userId = userId;
-        this.name = name;
-        this.description = description;
-        this.servings = servings;
+        this.userId = req.getUserId();
+        this.name = req.getName();
+        this.description = req.getDescription();
+        this.servings = req.getServings();
+        this.calories = req.getCalories();
+        this.timestamps = new Timestamps();
     }
 
     // For pulling recipes from the database.
-    public Recipe(String id, String userId, String name, String description, double servings){
+    public Recipe(String id, RecipeRequest req, Timestamps timestamps) {
         this.id = id;
-        this.userId = userId;
-        this.name = name;
-        this.description = description;
-        this.servings = servings;
+        this.userId = req.getUserId();
+        this.name = req.getName();
+        this.description = req.getDescription();
+        this.servings = req.getServings();
+        this.calories = req.getCalories();
+        this.timestamps = timestamps;
     }
 
     public void addIngredient(Ingredient ingredient) {
@@ -79,6 +85,10 @@ public class Recipe {
         return this.servings;
     }
 
+    public int getCalories() {
+        return this.calories;
+    }
+
     public List<Ingredient> getIngredients() {
         return Collections.unmodifiableList(this.ingredients);
     }
@@ -103,8 +113,11 @@ public class Recipe {
     public void setDescription(String description) { this.description = description; }
 
     public void setServings(double servings) {
-        if (servings < 0) throw new IllegalArgumentException("Servings must be non-negative");
         this.servings = servings;
+    }
+
+    public void setCalories(int calories) {
+        this.calories = calories;
     }
 
     public void setTagNames(Set <String> tagNames) {
@@ -116,10 +129,6 @@ public class Recipe {
     }
 
     // Helpers
-    public boolean hasTagName(String tagName) {
-        return this.tagNames.contains(tagName);
-    }
-
     public void addTagName(String tagName) {
         this.tagNames.add(tagName);
     }
