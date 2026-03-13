@@ -27,4 +27,9 @@ public class TagSQL {
 
     public static final String GET_TAGS_FOR_RECIPE =
             "SELECT tag_name FROM recipe_tags WHERE recipe_id = ?";
+
+    public static final String GET_RECIPES_BY_TAG =
+            "SELECT r.* FROM recipes r " +
+                    "JOIN recipe_tags rt ON r.id = rt.recipe_id " +
+                    "WHERE r.user_id = ? AND rt.tag_name = ?";
 }

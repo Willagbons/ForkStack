@@ -5,9 +5,11 @@ import android.database.Cursor;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 import androidx.sqlite.db.SupportSQLiteOpenHelper;
 
+import com.example.forkstack.business.constants.RecipeSortOption;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
+import com.example.forkstack.models.Timestamps;
 import com.example.forkstack.persistence.IngredientPersistence;
 import com.example.forkstack.persistence.InstructionStepPersistence;
 import com.example.forkstack.persistence.RecipePersistence;
@@ -134,6 +136,8 @@ public class RecipeSQLite implements RecipePersistence {
                             recipe.getDescription(),
                             recipe.getServings(),
                             recipe.getTimestamps().getUpdatedAt().toEpochSecond(java.time.ZoneOffset.UTC),
+                            recipe.getTimestamps().getLastViewedAt() == null ? null :
+                                    recipe.getTimestamps().getLastViewedAt().toEpochSecond(java.time.ZoneOffset.UTC),
                             recipe.getId()
                     }
             );
@@ -190,8 +194,15 @@ public class RecipeSQLite implements RecipePersistence {
         String description = cursor.getString(cursor.getColumnIndexOrThrow("description"));
         double servings = cursor.getDouble(cursor.getColumnIndexOrThrow("servings"));
 
-        Recipe recipe = new Recipe(id, userId, name, description, servings);
+        long createdAt = cursor.getLong(cursor.getColumnIndexOrThrow("created_at"));
+        long updatedAt = cursor.getLong(cursor.getColumnIndexOrThrow("updated_at"));
 
+        int viewedIndex = cursor.getColumnIndexOrThrow("last_viewed_at");
+        Long lastViewed = cursor.isNull(viewedIndex) ? null : cursor.getLong(viewedIndex);
+
+        Timestamps timestamps = new Timestamps(createdAt, updatedAt, lastViewed);
+
+        Recipe recipe = new Recipe(id, userId, name, description, servings, timestamps);
         // load ingredients for this recipe.
         List<Ingredient> ingredients = ingredientRepo.getIngredientsForRecipe(id);
         ingredients.forEach(recipe::addIngredient);
@@ -243,5 +254,95 @@ public class RecipeSQLite implements RecipePersistence {
         cursor.close();
 
         return tags;
+    }
+
+    @Override
+    public List<Recipe> getRecipesByUserSorted(String userId, String orderColumn, boolean ascending) {
+
+        SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
+
+        String query = RecipeSQL.getSortedQuery(orderColumn, ascending);
+
+        Cursor cursor = db.query(query, new Object[]{userId});
+
+        List<Recipe> recipes = new ArrayList<>();
+
+        while (cursor.moveToNext()) {
+            recipes.add(mapRecipe(cursor));
+        }
+
+        cursor.close();
+
+        return recipes;
+    }
+
+    @Override
+    public List<Recipe> getRecipesByUserAndTag(String userId, String tagName) {
+
+        SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
+
+        Cursor cursor = db.query(
+                TagSQL.GET_RECIPES_BY_TAG,
+                new Object[]{userId, tagName}
+        );
+
+        List<Recipe> recipes = new ArrayList<>();
+
+        while (cursor.moveToNext()) {
+            recipes.add(mapRecipe(cursor));
+        }
+
+        cursor.close();
+
+        return recipes;
+    }
+
+    @Override
+    public List<Recipe> getRecipes(String userId, String tagFilter, RecipeSortOption sortOption) {
+        SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
+        String orderBy = getOrderBy(sortOption);
+        String query;
+        Object[] args;
+
+        if (tagFilter == null) {
+            query = "SELECT * FROM recipes WHERE user_id = ? ORDER BY " + orderBy;
+            args = new Object[]{userId};
+        } else {
+            query = "SELECT r.* FROM recipes r " +
+                            "JOIN recipe_tags rt ON r.id = rt.recipe_id " +
+                            "WHERE r.user_id = ? AND rt.tag_name = ? " +
+                            "ORDER BY " + orderBy;
+            args = new Object[]{userId, tagFilter};
+        }
+
+        Cursor cursor = db.query(query, args);
+        List<Recipe> recipes = new ArrayList<>();
+        while (cursor.moveToNext()) {
+            recipes.add(mapRecipe(cursor));
+        }
+
+        cursor.close();
+        return recipes;
+    }
+
+    private String getOrderBy(RecipeSortOption sortOption) {
+
+        switch (sortOption) {
+
+            case CREATED_ASC:
+                return "created_at ASC";
+
+            case CREATED_DESC:
+                return "created_at DESC";
+
+            case VIEWED_ASC:
+                return "last_viewed_at ASC";
+
+            case VIEWED_DESC:
+                return "last_viewed_at DESC";
+
+            default:
+                return "created_at DESC";
+        }
     }
 }

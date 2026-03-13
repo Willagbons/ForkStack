@@ -3,6 +3,10 @@ package com.example.forkstack.presentation;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Spinner;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -11,6 +15,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
+import com.example.forkstack.business.constants.RecipeSortOption;
+import com.example.forkstack.business.constants.TagCatalog;
 import com.example.forkstack.business.services.RecipeManager;
 import com.example.forkstack.business.services.UserService;
 import com.example.forkstack.business.validation.RecipeNotFoundException;
@@ -33,6 +39,11 @@ public class DashboardActivity extends AppCompatActivity {
 
     private List<Recipe> currentRecipes = new ArrayList<>();
 
+    private RecipeSortOption currentSort = RecipeSortOption.CREATED_DESC;
+
+
+    private String activeTagFilter = null;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -41,6 +52,8 @@ public class DashboardActivity extends AppCompatActivity {
         injectUserId();
         recipeManager = AppServices.getRecipeManager();
         AppServices.seedSampleRecipesIfEmpty(userId);
+
+        setupTagFilterSpinner();
 
         RecyclerView recipeRecyclerView = findViewById(R.id.recipe_list);
         setupRecyclerView(recipeRecyclerView);
@@ -95,13 +108,13 @@ public class DashboardActivity extends AppCompatActivity {
             intent.putExtra(EXTRA_USER_ID, userId);
             startActivity(intent);
         });
-
+        findViewById(R.id.sort_button).setOnClickListener(v -> showSortMenu(v));
         findViewById(R.id.account_button).setOnClickListener(v -> confirmLogout());
     }
 
     private void refreshList() {
         try {
-            currentRecipes = recipeManager.getRecipesByUser(userId);
+            currentRecipes = recipeManager.getRecipes(userId, activeTagFilter, currentSort);
             adapter.clearRecipes();
             adapter.setRecipes(currentRecipes);
         } catch (RecipeNotFoundException e) {
@@ -147,4 +160,59 @@ public class DashboardActivity extends AppCompatActivity {
                 .setNegativeButton(UIMessages.BUTTON_CANCEL, null)
                 .show();
     }
+
+    private void showSortMenu(android.view.View view) {
+        android.widget.PopupMenu menu = new android.widget.PopupMenu(this, view);
+
+        menu.getMenu().add("Created v");
+        menu.getMenu().add("Created ^");
+        menu.getMenu().add("Viewed v");
+        menu.getMenu().add("Viewed ^");
+
+        menu.setOnMenuItemClickListener(item -> {
+            switch(item.getTitle().toString()) {
+                case "Created v":
+                    currentSort = RecipeSortOption.CREATED_DESC;
+                    break;
+                case "Created ^":
+                    currentSort = RecipeSortOption.CREATED_ASC;
+                    break;
+                case "Viewed v":
+                    currentSort = RecipeSortOption.VIEWED_DESC;
+                    break;
+                case "Viewed ^":
+                    currentSort = RecipeSortOption.VIEWED_ASC;
+                    break;
+            }
+            refreshList();
+            return true;
+        });
+        menu.show();
+    }
+
+
+    private void setupTagFilterSpinner() {
+        Spinner spinner = findViewById(R.id.tag_filter_spinner);
+
+        List<String> options = new ArrayList<>();
+        options.add("All");
+        options.addAll(TagCatalog.PREBUILT_TAGS);
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, options);
+
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinner.setAdapter(adapter);
+        spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                String selected = parent.getItemAtPosition(position).toString();
+                activeTagFilter = selected.equals("All") ? null : selected;
+                refreshList();
+            }
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
+    }
+
+
 }
