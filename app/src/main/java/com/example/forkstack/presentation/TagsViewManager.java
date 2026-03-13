@@ -33,11 +33,6 @@ public class TagsViewManager {
         this.addTagButton.setOnClickListener(v -> showTagPicker());
     }
 
-    public void clear() {
-        selectedTagNames.clear();
-        renderTags();
-    }
-
     public void setTags(Set<String> tagNames) {
         selectedTagNames.clear();
         if (tagNames != null) {

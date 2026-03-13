@@ -108,7 +108,7 @@ public class DashboardActivity extends AppCompatActivity {
             intent.putExtra(EXTRA_USER_ID, userId);
             startActivity(intent);
         });
-        findViewById(R.id.sort_button).setOnClickListener(v -> showSortMenu(v));
+        findViewById(R.id.sort_button).setOnClickListener(this::showSortMenu);
         findViewById(R.id.account_button).setOnClickListener(v -> confirmLogout());
     }
 
@@ -168,6 +168,8 @@ public class DashboardActivity extends AppCompatActivity {
         menu.getMenu().add("Created ^");
         menu.getMenu().add("Viewed v");
         menu.getMenu().add("Viewed ^");
+        menu.getMenu().add("Calories v");
+        menu.getMenu().add("Calories ^");
 
         menu.setOnMenuItemClickListener(item -> {
             switch(item.getTitle().toString()) {
@@ -182,6 +184,12 @@ public class DashboardActivity extends AppCompatActivity {
                     break;
                 case "Viewed ^":
                     currentSort = RecipeSortOption.VIEWED_ASC;
+                    break;
+                case "Calories v":
+                    currentSort = RecipeSortOption.CALORIES_DESC;
+                    break;
+                case "Calories ^":
+                    currentSort = RecipeSortOption.CALORIES_ASC;
                     break;
             }
             refreshList();

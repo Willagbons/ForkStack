@@ -9,6 +9,7 @@ import com.example.forkstack.business.validation.UserValidator;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
+import com.example.forkstack.models.dtos.RecipeRequest;
 import com.example.forkstack.persistence.RecipePersistence;
 
 import java.util.HashSet;
@@ -25,7 +26,6 @@ public class RecipeManagerImpl implements RecipeManager {
     private final TagValidator tagValidator;
     private final TagManager tagManager;
 
-
     public RecipeManagerImpl(RecipePersistence recipePersistence, RecipeValidator recipeValidator, UserValidator userValidator, TagManager tagManager, TagValidator tagValidator) {
         this.recipePersistence = recipePersistence;
         this.recipeValidator = recipeValidator;
@@ -36,16 +36,16 @@ public class RecipeManagerImpl implements RecipeManager {
         this.tagValidator = tagValidator;
     }
 
-    public Recipe createRecipe(String userId, String name, String description, double servings) {
-        return createRecipe(userId, name, description, servings, List.of(), List.of());
+    public Recipe createRecipe(RecipeRequest req) {
+        return createRecipe(req, List.of(), List.of());
     }
 
-    public Recipe createRecipe(String userId, String name, String description, double servings,
+    public Recipe createRecipe(RecipeRequest req,
                                List<Ingredient> ingredients,
                                List<InstructionStep> steps) {
-        recipeValidator.validate(userId, name, description, servings, ingredients, steps);
+        recipeValidator.validate(req.getUserId(), req.getName(), req.getDescription(), req.getServings(), ingredients, steps);
 
-        Recipe recipe = new Recipe(userId, name.trim(), description.trim(), servings);
+        Recipe recipe = new Recipe(req);
 
         populateIngredients(recipe, ingredients);
         populateSteps(recipe, steps);
@@ -53,22 +53,20 @@ public class RecipeManagerImpl implements RecipeManager {
         return recipePersistence.insertRecipe(recipe);
     }
 
-    public Recipe updateRecipe(String userId, String recipeId, String name, String description, double servings) {
-        return updateRecipe(userId, recipeId, name, description, servings, List.of(), List.of());
+    public Recipe updateRecipe(String recipeId, RecipeRequest req) {
+        return updateRecipe(recipeId, req, List.of(), List.of());
     }
 
-    public Recipe updateRecipe(String userId, String recipeId, String name, String description, double servings,
+    public Recipe updateRecipe(String recipeId, RecipeRequest req,
                                List<Ingredient> ingredients,
                                List<InstructionStep> steps) {
-        recipeValidator.validate(userId, name, description, servings, ingredients, steps);
+        recipeValidator.validate(req.getUserId(), req.getName(), req.getDescription(), req.getServings(), ingredients, steps);
 
-        // Check if the recipe exists.
-        Recipe existing = recipePersistence.getRecipeById(userId, recipeId);
+        Recipe existing = recipePersistence.getRecipeById(req.getUserId(), recipeId);
         if (existing == null) throw new RecipeNotFoundException(ValidationMessages.RECIPE_NOT_FOUND);
 
-        setRecipe(existing, name, description, servings, ingredients, steps);
+        setRecipe(existing, req.getName(), req.getDescription(), req.getServings(), ingredients, steps);
 
-        // Update the recipe.
         Recipe updated = recipePersistence.updateRecipe(existing);
         if (updated == null) throw new RecipeNotFoundException(ValidationMessages.RECIPE_NOT_FOUND);
         updated.getTimestamps().markUpdated();
@@ -78,7 +76,7 @@ public class RecipeManagerImpl implements RecipeManager {
     public boolean deleteRecipe(String userId, String recipeId) {
         validateIds(userId, recipeId);
 
-        boolean deleted =  recipePersistence.deleteRecipe(userId, recipeId);
+        boolean deleted = recipePersistence.deleteRecipe(userId, recipeId);
 
         if (!deleted) {
             throw new RecipeNotFoundException(ValidationMessages.RECIPE_NOT_FOUND);
@@ -87,7 +85,6 @@ public class RecipeManagerImpl implements RecipeManager {
     }
 
     public Recipe getRecipeById(String userId, String recipeId) {
-
         validateIds(userId, recipeId);
 
         Recipe recipe = recipePersistence.getRecipeById(userId, recipeId);
@@ -114,22 +111,6 @@ public class RecipeManagerImpl implements RecipeManager {
 
     public int getEstimatedCookTime(Recipe recipe) {
         return cookTimeEstimator.estimateMinutes(recipe);
-    }
-
-    private void setRecipe(Recipe recipe, String name, String description, double servings, List<Ingredient> ingredients, List<InstructionStep> steps) {
-        recipe.setName(name.trim());
-        recipe.setDescription(description.trim());
-        recipe.setServings(servings);
-
-        recipe.clearIngredients();
-        populateIngredients(recipe, ingredients);
-        recipe.clearSteps();
-        populateSteps(recipe, steps);
-    }
-
-    private void validateIds(String userId, String recipeId) {
-        userValidator.validateUserId(userId);
-        recipeValidator.validateRecipeId(recipeId);
     }
 
     public Recipe addTag(String userId, String recipeId, String rawTagName) {
@@ -188,25 +169,8 @@ public class RecipeManagerImpl implements RecipeManager {
         return updated;
     }
 
-    private void populateIngredients(Recipe recipe, List<Ingredient> ingredients) {
-        ingredients.forEach(ingredient -> {
-            recipeValidator.validateIngredient(ingredient);
-            recipe.addIngredient(ingredient);
-        });
-    }
-
-    private void populateSteps(Recipe recipe, List<InstructionStep> steps) {
-        steps.forEach(step -> {
-            recipeValidator.validateStep(step);
-            recipe.addStep(step);
-        });
-    }
-
-
-    //helper method for replacing a tag and validation.
     public Recipe syncTags(String userId, String recipeId, Set<String> desiredTagNames) {
         Recipe recipe = getRecipeById(userId, recipeId);
-
 
         Set<String> existingTags = new HashSet<>(recipe.getTagNames());
 
@@ -225,10 +189,6 @@ public class RecipeManagerImpl implements RecipeManager {
         return getRecipeById(userId, recipeId);
     }
 
-
-
-
-
     public List<Recipe> getRecipes(String userId, String tagFilter, RecipeSortOption sortOption) {
         userValidator.validateUserId(userId);
         if (tagFilter != null) {
@@ -237,7 +197,33 @@ public class RecipeManagerImpl implements RecipeManager {
         return recipePersistence.getRecipes(userId, tagFilter, sortOption);
     }
 
+    private void setRecipe(Recipe recipe, String name, String description, double servings, List<Ingredient> ingredients, List<InstructionStep> steps) {
+        recipe.setName(name.trim());
+        recipe.setDescription(description.trim());
+        recipe.setServings(servings);
 
+        recipe.clearIngredients();
+        populateIngredients(recipe, ingredients);
+        recipe.clearSteps();
+        populateSteps(recipe, steps);
+    }
 
+    private void validateIds(String userId, String recipeId) {
+        userValidator.validateUserId(userId);
+        recipeValidator.validateRecipeId(recipeId);
+    }
+
+    private void populateIngredients(Recipe recipe, List<Ingredient> ingredients) {
+        ingredients.forEach(ingredient -> {
+            recipeValidator.validateIngredient(ingredient);
+            recipe.addIngredient(ingredient);
+        });
+    }
+
+    private void populateSteps(Recipe recipe, List<InstructionStep> steps) {
+        steps.forEach(step -> {
+            recipeValidator.validateStep(step);
+            recipe.addStep(step);
+        });
+    }
 }
-

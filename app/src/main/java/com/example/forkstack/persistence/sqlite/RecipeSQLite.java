@@ -10,6 +10,7 @@ import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.Timestamps;
+import com.example.forkstack.models.dtos.RecipeRequest;
 import com.example.forkstack.persistence.IngredientPersistence;
 import com.example.forkstack.persistence.InstructionStepPersistence;
 import com.example.forkstack.persistence.RecipePersistence;
@@ -76,6 +77,7 @@ public class RecipeSQLite implements RecipePersistence {
                             recipe.getName(),
                             recipe.getDescription(),
                             recipe.getServings(),
+                            recipe.getCalories(),
                             recipe.getTimestamps().getCreatedAt().toEpochSecond(java.time.ZoneOffset.UTC),
                             recipe.getTimestamps().getUpdatedAt().toEpochSecond(java.time.ZoneOffset.UTC),
                             null
@@ -148,6 +150,7 @@ public class RecipeSQLite implements RecipePersistence {
                             recipe.getName(),
                             recipe.getDescription(),
                             recipe.getServings(),
+                            recipe.getCalories(),
                             recipe.getTimestamps().getUpdatedAt().toEpochSecond(java.time.ZoneOffset.UTC),
                             recipe.getTimestamps().getLastViewedAt() == null ? null : recipe.getTimestamps().getLastViewedAt().toEpochSecond(java.time.ZoneOffset.UTC),
                             recipe.getId()
@@ -206,6 +209,7 @@ public class RecipeSQLite implements RecipePersistence {
         String name = cursor.getString(cursor.getColumnIndexOrThrow("name"));
         String description = cursor.getString(cursor.getColumnIndexOrThrow("description"));
         double servings = cursor.getDouble(cursor.getColumnIndexOrThrow("servings"));
+        int calories = cursor.getInt(cursor.getColumnIndexOrThrow("calories"));
 
         long createdAt = cursor.getLong(cursor.getColumnIndexOrThrow("created_at"));
         long updatedAt = cursor.getLong(cursor.getColumnIndexOrThrow("updated_at"));
@@ -217,7 +221,7 @@ public class RecipeSQLite implements RecipePersistence {
         Timestamps timestamps = new Timestamps(createdAt, updatedAt, lastViewed);
 
         //new recipe object with the timestamps
-        Recipe recipe = new Recipe(id, userId, name, description, servings, timestamps);
+        Recipe recipe = new Recipe(id, new RecipeRequest(userId, name, description, servings, calories), timestamps);
 
         // load ingredients for this recipe.
         List<Ingredient> ingredients = ingredientRepo.getIngredientsForRecipe(id);
@@ -279,9 +283,9 @@ public class RecipeSQLite implements RecipePersistence {
             args = new Object[]{userId};
         } else {
             query = "SELECT r.* FROM recipes r " +
-                            "JOIN recipe_tags rt ON r.id = rt.recipe_id " +
-                            "WHERE r.user_id = ? AND rt.tag_name = ? " +
-                            "ORDER BY " + orderBy;
+                    "JOIN recipe_tags rt ON r.id = rt.recipe_id " +
+                    "WHERE r.user_id = ? AND rt.tag_name = ? " +
+                    "ORDER BY " + orderBy;
             args = new Object[]{userId, tagFilter};
         }
 
@@ -307,6 +311,10 @@ public class RecipeSQLite implements RecipePersistence {
                 return "last_viewed_at ASC";
             case VIEWED_DESC:
                 return "last_viewed_at DESC";
+            case CALORIES_ASC:
+                return "calories ASC";
+            case CALORIES_DESC:
+                return "calories DESC";
             default:
                 return "created_at DESC";
         }

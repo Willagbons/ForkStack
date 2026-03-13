@@ -31,7 +31,8 @@ public class ValidationMessages {
     public static final String RECIPE_NO_STEPS = "Recipe does not have any steps.";
     public static final String RECIPE_NAME_REQUIRED = "Recipe name is required.";
     public static final String RECIPE_DESCRIPTION_REQUIRED = "Recipe description is required.";
-    public static final String SERVINGS_INVALID = "Servings must be > 0";
+    public static final String SERVINGS_INVALID = "Servings must be non-negative.";
+    public static final String CALORIES_INVALID = "Servings must be non-negative.";
     public static final String INGREDIENT_ID_REQUIRED = "Ingredient ID is required.";
     public static final String INGREDIENT_INVALID = "Ingredient entry is invalid.";
     public static final String INGREDIENT_NAME_REQUIRED = "Ingredient name is required.";

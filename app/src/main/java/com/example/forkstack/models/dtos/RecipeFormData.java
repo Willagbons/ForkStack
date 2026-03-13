@@ -10,14 +10,16 @@ public class RecipeFormData {
     private final String name;
     private final String description;
     private final String servingsStr;
+    private final String caloriesStr;
     private final List<Ingredient> ingredientList;
     private final List<InstructionStep> stepList;
     private final Set<String> tagNames;
 
-    public RecipeFormData(String name, String description, String servingsStr, List<Ingredient> ingredientList, List<InstructionStep> stepList, Set<String> tagNames) {
+    public RecipeFormData(String name, String description, String servingsStr, String caloriesStr, List<Ingredient> ingredientList, List<InstructionStep> stepList, Set<String> tagNames) {
         this.name = name;
         this.description = description;
         this.servingsStr = servingsStr;
+        this.caloriesStr = caloriesStr;
         this.ingredientList = ingredientList;
         this.stepList = stepList;
         this.tagNames = tagNames;
@@ -26,6 +28,8 @@ public class RecipeFormData {
     public double getServingsAsDouble() {
         return Double.parseDouble(servingsStr);
     }
+
+    public int getCaloriesAsInt() { return Integer.parseInt(caloriesStr); }
 
     public String getName() {
         return this.name;

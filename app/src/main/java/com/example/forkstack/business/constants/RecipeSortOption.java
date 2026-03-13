@@ -4,5 +4,7 @@ public enum RecipeSortOption {
     CREATED_ASC,
     CREATED_DESC,
     VIEWED_ASC,
-    VIEWED_DESC
+    VIEWED_DESC,
+    CALORIES_ASC,
+    CALORIES_DESC
 }

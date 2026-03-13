@@ -4,6 +4,7 @@ import com.example.forkstack.business.constants.RecipeSortOption;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
+import com.example.forkstack.models.dtos.RecipeRequest;
 
 import java.util.List;
 import java.util.Set;
@@ -12,15 +13,15 @@ import java.util.Set;
  * Manages business logic to Recipe entities
  */
 public interface RecipeManager {
-    Recipe createRecipe(String userId, String name, String description, double servings);
+    Recipe createRecipe(RecipeRequest req);
 
-    Recipe createRecipe(String userId, String name, String description, double servings,
+    Recipe createRecipe(RecipeRequest req,
                         List<Ingredient> ingredients,
                         List<InstructionStep> steps);
 
-    Recipe updateRecipe(String userId, String recipeId, String name, String description, double servings);
+    Recipe updateRecipe(String recipeId, RecipeRequest req);
 
-    Recipe updateRecipe(String userId, String recipeId, String name, String description, double servings,
+    Recipe updateRecipe(String recipeId, RecipeRequest req,
                         List<Ingredient> ingredients,
                         List<InstructionStep> steps);
 

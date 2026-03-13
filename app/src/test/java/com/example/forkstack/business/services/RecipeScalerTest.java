@@ -7,6 +7,7 @@ import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.Unit;
+import com.example.forkstack.models.dtos.RecipeRequest;
 
 import org.junit.jupiter.api.Test;
 
@@ -16,7 +17,8 @@ public class RecipeScalerTest {
     void scalePreview_scalesServingsAndIngredientQuantities() {
         RecipeScaler scaler = new RecipeScaler();
 
-        Recipe original = new Recipe("u1", "Pancakes", "Yummy Pancakes", 2);
+        RecipeRequest req = new RecipeRequest("u1", "Pancakes", "Yummy Pancakes", 2, 67);
+        Recipe original = new Recipe(req);
 
         original.addIngredient(new Ingredient("Flour", 100, Unit.GRAMS));
         original.addIngredient(new Ingredient("Milk", 1, Unit.CUPS));
@@ -42,7 +44,8 @@ public class RecipeScalerTest {
     void scalePreview_returnsNewRecipeInstance() {
         RecipeScaler scaler = new RecipeScaler();
 
-        Recipe original = new Recipe("u1", "Rice cakes", "uhhh", 2);
+        RecipeRequest req = new RecipeRequest("u1", "Rice cakes", "uhhh", 2, 5);
+        Recipe original = new Recipe(req);
 
         original.addIngredient(new Ingredient("Sugar", 10, Unit.GRAMS));
         original.addStep(new InstructionStep("Do thing"));
@@ -57,7 +60,8 @@ public class RecipeScalerTest {
     void scalePreview_preservesIngredientNameAndUnit() {
         RecipeScaler scaler = new RecipeScaler();
 
-        Recipe original = new Recipe("u1", "Pancakes", "Desc", 2);
+        RecipeRequest req = new RecipeRequest("u1", "Pancakes", "Desc", 2, 100);
+        Recipe original = new Recipe(req);
 
         original.addIngredient(new Ingredient("Flour", 100, Unit.GRAMS));
         original.addStep(new InstructionStep("Mix"));

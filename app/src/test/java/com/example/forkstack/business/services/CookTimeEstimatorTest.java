@@ -5,15 +5,20 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.TimedInstructionStep;
+import com.example.forkstack.models.dtos.RecipeRequest;
 
 import org.junit.jupiter.api.Test;
 
 public class CookTimeEstimatorTest {
 
+    private static Recipe recipe(String name) {
+        return new Recipe(new RecipeRequest("u1", name, "Description", 2, 0));
+    }
+
     @Test
     void estimateMinutes_returnsZeroWhenNoTimedSteps() {
         CookTimeEstimator estimator = new CookTimeEstimator();
-        Recipe recipe = new Recipe("u1", "Rice cakes", "Good Rice", 2);
+        Recipe recipe = recipe("Rice cakes");
 
         recipe.addStep(new InstructionStep("Chop onions"));
         recipe.addStep(new InstructionStep("Serve"));
@@ -24,7 +29,7 @@ public class CookTimeEstimatorTest {
     @Test
     void estimateMinutes_roundsUpToNextMinute() {
         CookTimeEstimator estimator = new CookTimeEstimator();
-        Recipe recipe = new Recipe("u1", "Rice cakes", "Good Rice", 2);
+        Recipe recipe = recipe("Rice cakes");
 
         recipe.addStep(new TimedInstructionStep("Simmer", 61));
 
@@ -34,11 +39,11 @@ public class CookTimeEstimatorTest {
     @Test
     void estimateMinutes_sumsMultipleTimedSteps() {
         CookTimeEstimator estimator = new CookTimeEstimator();
-        Recipe recipe = new Recipe("u1", "Rice cakes", "GoodRice", 2);
+        Recipe recipe = recipe("Rice cakes");
 
         recipe.addStep(new TimedInstructionStep("Step 1", 60));
         recipe.addStep(new TimedInstructionStep("Step 2", 60));
-        recipe.addStep(new TimedInstructionStep("Step 3", 1));   // total 121 => ceil(121/60)=3);
+        recipe.addStep(new TimedInstructionStep("Step 3", 1));
 
         assertEquals(3, estimator.estimateMinutes(recipe));
     }
@@ -46,7 +51,7 @@ public class CookTimeEstimatorTest {
     @Test
     void estimateMinutes_ignoresNonTimedStepsButCountsTimed() {
         CookTimeEstimator estimator = new CookTimeEstimator();
-        Recipe recipe = new Recipe("u1", "Rice cake", "Description", 2);
+        Recipe recipe = recipe("Rice cake");
 
         recipe.addStep(new InstructionStep("Prep"));
         recipe.addStep(new TimedInstructionStep("Cook", 60));
