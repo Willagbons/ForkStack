@@ -38,6 +38,9 @@ public class RecipeValidator {
         if (ingredient.getQuantity() <= 0) {
             throw new ValidationException(ValidationMessages.INGREDIENT_QUANTITY_INVALID);
         }
+        if (String.valueOf((long) ingredient.getQuantity()).length() > ValidationRules.MAX_NUMERIC_INPUT_LENGTH) {
+            throw new ValidationException(ValidationMessages.INGREDIENT_QUANTITY_TOO_LARGE);
+        }
         if (ingredient.getUnit() == null) {
             throw new ValidationException(ValidationMessages.INGREDIENT_UNIT_REQUIRED);
         }
