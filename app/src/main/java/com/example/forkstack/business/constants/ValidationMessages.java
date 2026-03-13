@@ -35,14 +35,16 @@ public class ValidationMessages {
     public static final String INGREDIENT_ID_REQUIRED = "Ingredient ID is required.";
     public static final String INGREDIENT_INVALID = "Ingredient entry is invalid.";
     public static final String INGREDIENT_NAME_REQUIRED = "Ingredient name is required.";
+    public static final String INGREDIENT_QUANTITY_REQUIRED = "Ingredient quantity is required.";
     public static final String INGREDIENT_QUANTITY_INVALID = "Ingredient quantity must be greater than 0.";
+    public static final String INGREDIENT_QUANTITY_NOT_NUMBER = "Ingredient quantity must be a valid number.";
     public static final String INGREDIENT_UNIT_REQUIRED = "Ingredient unit is required.";
     public static final String STEP_ID_REQUIRED = "Step ID is required.";
 
     public static final String STEP_INVALID = "Instruction step is invalid.";
     public static final String STEP_DESCRIPTION_REQUIRED = "Instruction step description is required.";
     public static final String STEP_TIME_INVALID = "Step time must be 0 seconds or more.";
-
+    public static final String STEP_SECONDS_NOT_NUMBER = "Step seconds must be a valid number.";
 
     public static final String TAG_REQUIRED = "Tag is required.";
     public static final String TAG_NOT_PREBUILT = "Tag must be chosen from the prebuilt list.";

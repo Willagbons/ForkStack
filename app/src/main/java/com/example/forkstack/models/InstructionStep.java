@@ -15,6 +15,11 @@ public class InstructionStep {
         this.description = description;
     }
 
+    public InstructionStep(String id, String description) {
+        this.id = id;
+        this.description = description;
+    }
+
 
     // Getters
     public String getId() { return id; }

@@ -3,6 +3,7 @@ package com.example.forkstack.presentation;
 import com.example.forkstack.R;
 import com.example.forkstack.business.constants.ValidationMessages;
 import com.example.forkstack.models.Recipe;
+import com.example.forkstack.models.dtos.RecipeFormData;
 
 public class AddRecipeActivity extends RecipeFormActivity {
     @Override
@@ -17,7 +18,7 @@ public class AddRecipeActivity extends RecipeFormActivity {
     }
 
     @Override
-    protected void saveRecipe(RecipeViewModel viewModel) {
+    protected void saveRecipe(RecipeFormData viewModel) {
         Recipe created = recipeManager.createRecipe(
                 userId,
                 viewModel.getName(),

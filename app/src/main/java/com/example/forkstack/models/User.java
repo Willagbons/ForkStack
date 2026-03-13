@@ -19,6 +19,15 @@ public class User {
         this.isLoggedIn = false;
     }
 
+    //used for existing users.
+    public User(String id, String username, String email, String password, boolean isLoggedIn) {
+        this.id = id;
+        this.username = username;
+        this.email = email;
+        this.password = password;
+        this.isLoggedIn = isLoggedIn;
+    }
+
     // Getters
     public String getId() {
         return this.id;

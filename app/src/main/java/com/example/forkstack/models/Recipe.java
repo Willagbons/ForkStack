@@ -14,7 +14,7 @@ public class Recipe {
     private final String userId;
     private String name;
     private String description;
-    private int imageResourceId; // Recipe image.
+    //private int imageResourceId; // Recipe image.
     private double servings;
 
     private final Timestamps timestamps = new Timestamps();
@@ -23,8 +23,19 @@ public class Recipe {
     private final List<InstructionStep> steps = new ArrayList<>();
     private Set<String> tagNames = new HashSet<>();
 
+
+    // For creating a new recipe.
     public Recipe(String userId, String name, String description, double servings){
         this.id = String.valueOf(UUID.randomUUID());
+        this.userId = userId;
+        this.name = name;
+        this.description = description;
+        this.servings = servings;
+    }
+
+    // For pulling recipes from the database.
+    public Recipe(String id, String userId, String name, String description, double servings){
+        this.id = id;
         this.userId = userId;
         this.name = name;
         this.description = description;
@@ -62,7 +73,7 @@ public class Recipe {
 
     public String getDescription() { return this.description; }
 
-    public int getImageResourceId() { return this.imageResourceId; }
+    //public int getImageResourceId() { return this.imageResourceId; }
 
     public double getServings() {
         return this.servings;

@@ -17,12 +17,14 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
+import com.example.forkstack.business.services.RecipeFormatter;
+import com.example.forkstack.business.services.RecipeManagerImpl;
+import com.example.forkstack.business.validation.RecipeNotFoundException;
 import com.example.forkstack.business.services.RecipeManager;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.TimedInstructionStep;
-
-import java.util.Locale;
+import com.example.forkstack.presentation.constants.UIMessages;
 
 public class ViewRecipeActivity extends AppCompatActivity {
 
@@ -35,17 +37,15 @@ public class ViewRecipeActivity extends AppCompatActivity {
 
     private LinearLayout ingredientsList;
     private WrappingRecyclerView stepsList;
+    private TextView totalTime;
+    private LinearLayout tagsContainer;
 
     Button editRecipeButton;
 
     private String userId;
     private String recipeId;
 
-    private TextView totalTime;
-
     private boolean isFirstLoad = true;
-
-    private LinearLayout tagsContainer;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -90,34 +90,23 @@ public class ViewRecipeActivity extends AppCompatActivity {
 
     /**
      * Validates and extracts IDs (userId and recipeId) into class variables.
-     * @return True if valid IDs.
+     * @return true if both IDs are valid.
      */
     private boolean validateAndExtractIds() {
         // Validate user session.
         userId = getIntent().getStringExtra(DashboardActivity.EXTRA_USER_ID);
-        boolean isValid = validateId(userId, "Missing user session. Please log in again.");
-        // Return false if it is invalid.
-        if (!isValid) return false;
+        if (!validateId(userId, UIMessages.MISSING_USER_SESSION)) return false;
 
-        // Validate recipeId.
         recipeId = getIntent().getStringExtra(DashboardActivity.EXTRA_RECIPE_ID);
-        // Return false if it is invalid, or true if both are valid.
-        return validateId(recipeId, "Invalid recipe.");
+        return validateId(recipeId, UIMessages.INVALID_RECIPE);
     }
 
-    /**
-     * Validates an ID by checking if it is null or blank.
-     * @param id that needs to be validated.
-     * @param message to show upon encountering an invalid ID.
-     * @return True if ID is valid.
-     */
     private boolean validateId(String id, String message) {
         if (id == null || id.isBlank()) {
-            Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+            showToast(message);
             finish();
             return false;
         }
-
         return true;
     }
 
@@ -129,8 +118,9 @@ public class ViewRecipeActivity extends AppCompatActivity {
         try {
             Recipe recipe = recipeManager.getRecipeById(userId, recipeId);
             displayRecipe(recipe);
-        } catch (Exception e) {
-            showToast("Error loading recipe: " + e.getMessage());
+            setupServingsListener();
+        } catch (RecipeNotFoundException e) {
+            showToast(UIMessages.ERROR_LOADING_RECIPE + e.getMessage());
             finish();
         }
     }
@@ -140,7 +130,6 @@ public class ViewRecipeActivity extends AppCompatActivity {
      * @param recipe that needs to be displayed.
      */
     private void displayRecipe(Recipe recipe) {
-        recipeImage.setImageResource(recipe.getImageResourceId());
         title.setText(recipe.getName());
         description.setText(recipe.getDescription());
         servings.setText(String.valueOf(recipe.getServings()));
@@ -148,84 +137,35 @@ public class ViewRecipeActivity extends AppCompatActivity {
         displayIngredients(recipe);
         displaySteps(recipe);
         displayCookTime(recipe);
-        displayTags(recipe);
+        TagChipHelper.renderTags(tagsContainer, recipe.getTagNames());
     }
 
     /**
-     * Displays all ingredients in a recipe.
-     * @param recipe that needs to be displayed.
+     * Renders each ingredient using RecipeFormatter so formatting logic stays in the business layer.
      */
     private void displayIngredients(Recipe recipe) {
-        // Clear the ingredients list.
         ingredientsList.removeAllViews();
 
-        // Iterate through each ingredient and display it.
         for (Ingredient ing : recipe.getIngredients()) {
             TextView tv = new TextView(this);
-            String ingredientStr = formatIngredient(ing);
-            tv.setText(ingredientStr);
+            tv.setText(RecipeFormatter.formatIngredient(ing));
             tv.setTextSize(16);
             tv.setPadding(0, 8, 0, 8);
             ingredientsList.addView(tv);
         }
     }
 
-    private String formatIngredient(Ingredient ing) {
-        String unit = ing.getUnit().toString() + " ";
-        if (unit.equals("none ")) {
-            unit = "";
-        }
-
-        return formatQuantity(ing.getQuantity()) + " " + unit + ing.getName();
-    }
-
-    private String formatQuantity(double qty) {
-        if (qty == Math.floor(qty)) return String.valueOf((int) qty);
-        return String.format(Locale.getDefault(), "%.1f", qty);
-    }
-
-    /**
-     * Displays all steps in a recipe.
-     * @param recipe to be displayed.
-     */
     private void displaySteps(Recipe recipe) {
-        StepAdapter stepAdapter = new StepAdapter(recipe.getSteps(), (step, timer) -> handleTimerClick(step, timer));
+        StepAdapter stepAdapter = new StepAdapter(recipe.getSteps(),
+                (step, timer) -> handleTimerClick(step, timer));
         stepsList.setAdapter(stepAdapter);
     }
 
-    /**
-     * Displays the total cook time for a recipe.
-     * @param recipe to be displayed.
-     */
     private void displayCookTime(Recipe recipe) {
         int totalMinutes = recipeManager.getEstimatedCookTime(recipe);
-        String cookTimeStr = "Estimated cook time: " + totalMinutes + " min";
-        totalTime.setText(cookTimeStr);
+        totalTime.setText(UIMessages.COOK_TIME_PREFIX + totalMinutes + UIMessages.COOK_TIME_SUFFIX);
     }
 
-    private void displayTags(Recipe recipe) {
-        tagsContainer.removeAllViews();
-
-        if (recipe.getTagNames().isEmpty()) {
-            TextView emptyView = new TextView(this);
-            emptyView.setText("No tags");
-            emptyView.setTextSize(16);
-            tagsContainer.addView(emptyView);
-            return;
-        }
-
-        for (String tagName : recipe.getTagNames()) {
-            TextView tv = new TextView(this);
-            tv.setText(tagName);
-            tv.setTextSize(16);
-            tv.setPadding(0, 8, 0, 8);
-            tagsContainer.addView(tv);
-        }
-    }
-
-    /**
-     * Sets up an event listener for when the number of servings is changed.
-     */
     private void setupServingsListener() {
         servings.addTextChangedListener(new TextWatcher() {
             @Override
@@ -233,24 +173,12 @@ public class ViewRecipeActivity extends AppCompatActivity {
                 onServingsChanged(editable);
             }
 
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-                // Not needed but required by interface.
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                // Not needed but required by interface.
-            }
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
         });
     }
 
-    /**
-     * Displays a new ingredients list when the number of servings is changed.
-     * @param editable The servings input field.
-     */
     private void onServingsChanged(Editable editable) {
-        // Validate servings input.
         String text = editable.toString().trim();
         if (text.isEmpty()) return;
 
@@ -259,19 +187,15 @@ public class ViewRecipeActivity extends AppCompatActivity {
             Recipe original = recipeManager.getRecipeById(userId, recipeId);
             double multiplier = newServings / original.getServings();
 
-            // Get the new recipe with scaled ingredients.
             Recipe scaled = recipeManager.previewScaledRecipe(userId, recipeId, multiplier);
             updateRecipeView(scaled);
         } catch (NumberFormatException e) {
-            Toast.makeText(ViewRecipeActivity.this, "Invalid number.", Toast.LENGTH_SHORT).show();
-        } catch (Exception e) {
-            Toast.makeText(ViewRecipeActivity.this, e.getMessage(), Toast.LENGTH_SHORT).show();
+            showToast(UIMessages.INVALID_NUMBER);
+        } catch (RecipeNotFoundException e) {
+            showToast(e.getMessage());
         }
     }
 
-    /**
-     * Sets up all event listeners needed for this activity.
-     */
     private void setupEventListeners() {
         editRecipeButton.setOnClickListener(v -> {
             Intent intent = new Intent(this, EditRecipeActivity.class);
