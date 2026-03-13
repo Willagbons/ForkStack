@@ -100,6 +100,7 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
         saveButton = findViewById(R.id.btn_save_recipe);
 
         servingsInput.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(7) });
+        caloriesInput.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(7) });
 
         LinearLayout ingredientContainer = findViewById(R.id.container_ingredients);
         LinearLayout stepContainer = findViewById(R.id.container_steps);
