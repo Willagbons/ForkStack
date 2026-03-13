@@ -46,6 +46,11 @@
                 android:backgroundTint="@android:color/transparent"/>
         </LinearLayout>
 
+        <Spinner
+            android:id="@+id/tag_filter_spinner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="8dp"/>
         <!-- Recipe list -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recipe_list"

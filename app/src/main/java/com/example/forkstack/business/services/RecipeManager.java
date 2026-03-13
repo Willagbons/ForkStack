@@ -43,4 +43,8 @@ public interface RecipeManager {
     Recipe syncTags(String userId, String recipeId, Set<String> desiredTagNames);
 
     List<Recipe> getRecipesSorted(String userId, RecipeSortOption currentSort);
+
+    List<Recipe> getRecipesByTag(String userId, String activeTagFilter);
+
+    List<Recipe> getRecipes(String userId, String activeTagFilter, RecipeSortOption currentSort);
 }

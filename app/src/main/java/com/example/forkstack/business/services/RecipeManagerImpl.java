@@ -211,40 +211,49 @@ public class RecipeManagerImpl implements RecipeManager {
 
 
     public List<Recipe> getRecipesSorted(String userId, RecipeSortOption option) {
-
         userValidator.validateUserId(userId);
-
         String column;
         boolean ascending;
 
         switch(option) {
-
             case CREATED_ASC:
                 column = "created_at";
                 ascending = true;
                 break;
-
             case CREATED_DESC:
                 column = "created_at";
                 ascending = false;
                 break;
-
             case VIEWED_ASC:
                 column = "last_viewed_at";
                 ascending = true;
                 break;
-
             case VIEWED_DESC:
                 column = "last_viewed_at";
                 ascending = false;
                 break;
-
             default:
                 return recipePersistence.getRecipesByUser(userId);
         }
 
         return recipePersistence.getRecipesByUserSorted(userId, column, ascending);
     }
+
+    public List<Recipe> getRecipesByTag(String userId, String tagName) {
+        userValidator.validateUserId(userId);
+        String normalizedTag = tagManager.normalize(tagName);
+        return recipePersistence.getRecipesByUserAndTag(userId, normalizedTag);
+    }
+
+    public List<Recipe> getRecipes(String userId, String tagFilter, RecipeSortOption sortOption) {
+        userValidator.validateUserId(userId);
+        if (tagFilter != null) {
+            tagFilter = tagManager.normalize(tagFilter);
+        }
+        return recipePersistence.getRecipes(userId, tagFilter, sortOption);
+    }
+
+
 
 }
 
