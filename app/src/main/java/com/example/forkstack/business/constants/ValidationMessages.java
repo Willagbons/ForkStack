@@ -26,18 +26,21 @@ public class ValidationMessages {
     public static final String RECIPE_CREATED = "Recipe created!";
     public static final String RECIPE_UPDATED = "Recipe updated!";
     public static final String INVALID_RECIPE_ID = "Invalid recipeId.";
-    public static final String USER_ID_REQUIRED = "User id required.";
+    public static final String USER_ID_REQUIRED = "User ID is required.";
     public static final String RECIPE_NOT_FOUND = "Recipe not found.";
     public static final String RECIPE_NO_STEPS = "Recipe does not have any steps.";
     public static final String RECIPE_NAME_REQUIRED = "Recipe name is required.";
     public static final String RECIPE_DESCRIPTION_REQUIRED = "Recipe description is required.";
     public static final String SERVINGS_INVALID = "Servings must be > 0";
+    public static final String INGREDIENT_ID_REQUIRED = "Ingredient ID is required.";
     public static final String INGREDIENT_INVALID = "Ingredient entry is invalid.";
     public static final String INGREDIENT_NAME_REQUIRED = "Ingredient name is required.";
     public static final String INGREDIENT_QUANTITY_REQUIRED = "Ingredient quantity is required.";
     public static final String INGREDIENT_QUANTITY_INVALID = "Ingredient quantity must be greater than 0.";
     public static final String INGREDIENT_QUANTITY_NOT_NUMBER = "Ingredient quantity must be a valid number.";
     public static final String INGREDIENT_UNIT_REQUIRED = "Ingredient unit is required.";
+    public static final String STEP_ID_REQUIRED = "Step ID is required.";
+
     public static final String STEP_INVALID = "Instruction step is invalid.";
     public static final String STEP_DESCRIPTION_REQUIRED = "Instruction step description is required.";
     public static final String STEP_TIME_INVALID = "Step time must be 0 seconds or more.";

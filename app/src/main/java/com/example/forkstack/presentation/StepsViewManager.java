@@ -79,8 +79,6 @@ public class StepsViewManager extends ViewManager<InstructionStep> {
         if (preset instanceof TimedInstructionStep) {
             TimedInstructionStep timedStep = (TimedInstructionStep) preset;
             secondsInput.setText(String.valueOf(timedStep.getSeconds()));
-            ImageButton timer = new ImageButton(context);
-            timer.setImageResource(R.drawable.ic_stopwatch_16);
         }
     }
 
