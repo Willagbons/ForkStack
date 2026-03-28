@@ -53,5 +53,11 @@ public class RecipeFormData {
         return tagNames;
     }
 
-    public String getImageUri() { return this.imageUri; }
+    public boolean isImageRemoved() {
+        return "".equals(imageUri);
+    }
+
+    public String getImageUri() {
+        return isImageRemoved() ? null : imageUri;
+    }
 }

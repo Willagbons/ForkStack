@@ -16,7 +16,7 @@ import java.util.Set;
 
 public class EditRecipeActivity extends RecipeFormActivity {
     private String recipeId;
-
+    private String existingImagePath;
     @Override
     protected int getLayoutResourceId() {
         return R.layout.activity_edit_recipe;
@@ -38,12 +38,20 @@ public class EditRecipeActivity extends RecipeFormActivity {
 
     @Override
     protected void saveRecipe(RecipeFormData viewModel) {
+        String imageUriToSave;
+        if (viewModel.isImageRemoved()) {
+            imageUriToSave = null;
+        } else if (viewModel.getImageUri() != null) {
+            imageUriToSave = viewModel.getImageUri();
+        } else {
+            imageUriToSave = existingImagePath;
+        }
         recipeManager.updateRecipe(
                 recipeId,
                 new RecipeRequest(userId, viewModel.getName(), viewModel.getDescription(), viewModel.getServingsAsDouble(), viewModel.getCaloriesAsInt()),
                 viewModel.getIngredientList(),
                 viewModel.getStepList(),
-                viewModel.getImageUri()
+                imageUriToSave
         );
 
         recipeManager.syncTags(userId, recipeId, viewModel.getTagNames());
@@ -55,6 +63,7 @@ public class EditRecipeActivity extends RecipeFormActivity {
     private void loadRecipe() {
         try {
             Recipe recipe = recipeManager.getRecipeById(userId, recipeId);
+            existingImagePath = recipe.getImagePath();
             populateForm(
                     recipe.getName(),
                     recipe.getDescription(),

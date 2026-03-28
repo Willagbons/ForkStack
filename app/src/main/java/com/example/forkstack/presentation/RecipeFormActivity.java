@@ -45,6 +45,7 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
     protected ImageView recipeImagePreview;
 
     private Uri imageUri = null;
+    private boolean imageRemoved = false;
     private ActivityResultLauncher<String> imagePicker;
 
     protected String userId;
@@ -99,6 +100,7 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
      * Allows subclasses to pre-populate the image preview when editing an existing recipe.
      */
     protected void setImageUri(String uriString) {
+        imageRemoved = false;
         if (uriString != null) {
             imageUri = Uri.parse(uriString);
             recipeImagePreview.setImageURI(imageUri);
@@ -171,6 +173,12 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
                     imagePicker.launch("image/*")
             );
         }
+
+        findViewById(R.id.btn_remove_image).setOnClickListener(v -> {
+            imageUri = null;
+            imageRemoved = true;
+            recipeImagePreview.setImageResource(R.drawable.placeholder);
+        });
     }
 
     /**
@@ -182,7 +190,12 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
         String description = getTrimmedTextInput(descriptionInput);
         String servingsStr = getTrimmedTextInput(servingsInput);
         String caloriesStr = getTrimmedTextInput(caloriesInput);
-        String imageUriStr = imageUri != null ? imageUri.toString() : null;
+        String imageUriStr;
+        if (imageRemoved) {
+            imageUriStr = "";
+        }else {
+            imageUriStr =   imageUri != null ? imageUri.toString() : null;
+        }
 
         List<Ingredient> ingredients = ingredientsManager.collectItems();
         List<InstructionStep> steps = stepsManager.collectItems();

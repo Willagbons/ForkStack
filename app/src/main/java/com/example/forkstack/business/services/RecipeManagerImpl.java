@@ -216,9 +216,8 @@ public class RecipeManagerImpl implements RecipeManager {
         recipe.setName(name.trim());
         recipe.setDescription(description.trim());
         recipe.setServings(servings);
-        if (imageUri != null) {
-            recipe.setImagePath(imageUri);
-        }
+        recipe.setImagePath(imageUri);
+
 
         recipe.clearIngredients();
         populateIngredients(recipe, ingredients);

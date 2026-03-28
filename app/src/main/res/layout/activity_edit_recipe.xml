@@ -30,13 +30,31 @@
             android:src="@drawable/placeholder"
             android:layout_marginBottom="8dp"/>
 
-        <Button
-            android:id="@+id/btn_choose_image"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Choose Image"
-            android:backgroundTint="@color/primary"
-            android:layout_marginBottom="8dp"/>
+            android:orientation="horizontal"
+            android:layout_marginBottom="8dp">
+
+            <Button
+                android:id="@+id/btn_choose_image"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="Choose Image"
+                android:backgroundTint="@color/primary"
+                android:layout_marginEnd="4dp"/>
+
+            <Button
+                android:id="@+id/btn_remove_image"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="Remove Image"
+                android:backgroundTint="@color/red"
+                android:layout_marginStart="4dp"/>
+
+        </LinearLayout>
 
         <EditText
             android:id="@+id/input_recipe_name"

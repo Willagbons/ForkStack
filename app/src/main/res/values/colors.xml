@@ -4,6 +4,7 @@
     <color name="white">#FFFFFFFF</color>
     <color name="primary">#43A047</color>
     <color name="secondary">#2E7D32</color>
+    <color name="red">#EA3323</color>
     <color name="accent">#5E35B1</color>
     <color name="tag_green">#C8E6C9</color>
     <color name="tag_blue">#BBDEFB</color>
