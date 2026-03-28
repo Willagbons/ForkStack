@@ -23,7 +23,7 @@ public class AddRecipeActivity extends RecipeFormActivity {
         Recipe created = recipeManager.createRecipe(
                 new RecipeRequest(userId, viewModel.getName(), viewModel.getDescription(), viewModel.getServingsAsDouble(), viewModel.getCaloriesAsInt()),
                 viewModel.getIngredientList(),
-                viewModel.getStepList()
+                viewModel.getStepList(), viewModel.getImageUri()
         );
 
         for (String tagName : viewModel.getTagNames()) {

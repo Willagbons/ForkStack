@@ -42,7 +42,8 @@ public class EditRecipeActivity extends RecipeFormActivity {
                 recipeId,
                 new RecipeRequest(userId, viewModel.getName(), viewModel.getDescription(), viewModel.getServingsAsDouble(), viewModel.getCaloriesAsInt()),
                 viewModel.getIngredientList(),
-                viewModel.getStepList()
+                viewModel.getStepList(),
+                viewModel.getImageUri()
         );
 
         recipeManager.syncTags(userId, recipeId, viewModel.getTagNames());
@@ -54,7 +55,6 @@ public class EditRecipeActivity extends RecipeFormActivity {
     private void loadRecipe() {
         try {
             Recipe recipe = recipeManager.getRecipeById(userId, recipeId);
-
             populateForm(
                     recipe.getName(),
                     recipe.getDescription(),
@@ -62,7 +62,8 @@ public class EditRecipeActivity extends RecipeFormActivity {
                     recipe.getCalories(),
                     recipe.getIngredients(),
                     recipe.getSteps(),
-                    recipe.getTagNames()
+                    recipe.getTagNames(),
+                    recipe.getImagePath()
             );
         } catch (RecipeNotFoundException e) {
             showToast(UIMessages.ERROR_FETCHING_RECIPE + e.getMessage());
@@ -79,11 +80,13 @@ public class EditRecipeActivity extends RecipeFormActivity {
      * @param ingredients of the recipe.
      * @param steps of the recipe.
      */
-    private void populateForm(String name, String description, double servings, int calories, List<Ingredient> ingredients, List<InstructionStep> steps, Set<String> tagNames) {
+    private void populateForm(String name, String description, double servings, int calories, List<Ingredient> ingredients, List<InstructionStep> steps, Set<String> tagNames, String imagePath) {
         nameInput.setText(name);
         descriptionInput.setText(description);
         servingsInput.setText(RecipeFormatter.formatQuantity(servings));
         caloriesInput.setText(String.valueOf(calories));
+
+        setImageUri(imagePath);
 
         // Clear existing rows.
         ingredientsManager.clear();
