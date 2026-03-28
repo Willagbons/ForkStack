@@ -10,14 +10,14 @@
         android:layout_width="0dp"
         android:layout_weight="2"
         android:layout_height="wrap_content"
-        android:hint="Name" />
+        android:hint="@string/hint_ingredient_name" />
 
     <EditText
         android:id="@+id/ing_qty"
         android:layout_width="0dp"
         android:layout_weight="1"
         android:layout_height="wrap_content"
-        android:hint="Qty"
+        android:hint="@string/hint_ingredient_qty"
         android:inputType="numberDecimal" />
 
     <Spinner
@@ -30,5 +30,5 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:src="@android:drawable/ic_menu_delete"
-        android:contentDescription="Delete ingredient" />
+        android:contentDescription="@string/cd_delete_ingredient" />
 </LinearLayout>

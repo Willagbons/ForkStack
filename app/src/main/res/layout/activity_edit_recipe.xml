@@ -17,7 +17,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Back"
+            android:contentDescription="@string/cd_back"
             android:src="@drawable/ic_arrow_back"
             android:padding="8dp"
             app:tint="@color/black" />
@@ -41,7 +41,7 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
-                android:text="Choose Image"
+                android:text="@string/btn_choose_image"
                 android:backgroundTint="@color/primary"
                 android:layout_marginEnd="4dp"/>
 
@@ -50,7 +50,7 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
-                android:text="Remove Image"
+                android:text="@string/btn_remove_image"
                 android:backgroundTint="@color/red"
                 android:layout_marginStart="4dp"/>
 
@@ -60,19 +60,19 @@
             android:id="@+id/input_recipe_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Recipe name" />
+            android:hint="@string/hint_recipe_name" />
 
         <EditText
             android:id="@+id/input_recipe_description"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Recipe description" />
+            android:hint="@string/hint_recipe_description" />
 
         <EditText
             android:id="@+id/input_servings"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Servings"
+            android:hint="@string/hint_servings"
             android:inputType="number"
             android:layout_marginTop="12dp" />
 
@@ -80,14 +80,14 @@
             android:id="@+id/input_calories"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Calories"
+            android:hint="@string/hint_calories"
             android:inputType="number"
             android:layout_marginTop="12dp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Tags"
+            android:text="@string/label_tags"
             android:textStyle="bold"
             android:layout_marginTop="16dp" />
 
@@ -97,9 +97,10 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:layout_marginTop="16dp" />
+
         <Button
             android:id="@+id/btn_add_tag"
-            android:text="Add Tag"
+            android:text="@string/btn_add_tag"
             android:layout_height="wrap_content"
             android:backgroundTint="@color/primary"
             android:layout_width="match_parent"/>
@@ -115,7 +116,7 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
-                android:text="Ingredients"
+                android:text="@string/label_ingredients"
                 android:textStyle="bold"/>
 
             <ImageButton
@@ -123,7 +124,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:src="@android:drawable/ic_input_add"
-                android:contentDescription="Add ingredient"/>
+                android:contentDescription="@string/cd_add_ingredient"/>
         </LinearLayout>
 
         <LinearLayout
@@ -143,7 +144,7 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
-                android:text="Steps"
+                android:text="@string/label_steps"
                 android:textStyle="bold"/>
 
             <ImageButton
@@ -151,7 +152,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:src="@android:drawable/ic_input_add"
-                android:contentDescription="Add step"/>
+                android:contentDescription="@string/cd_add_step"/>
         </LinearLayout>
 
         <LinearLayout
@@ -164,7 +165,7 @@
             android:id="@+id/btn_save_recipe"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Save Changes"
+            android:text="@string/btn_save_changes"
             android:backgroundTint="@color/primary"
             android:layout_marginTop="16dp" />
 
