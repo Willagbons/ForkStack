@@ -1,5 +1,6 @@
 package com.example.forkstack.application;
 
+import com.example.forkstack.R;
 import com.example.forkstack.business.services.RecipeManager;
 import com.example.forkstack.business.services.RecipeManagerImpl;
 import com.example.forkstack.business.services.TagManager;
@@ -128,6 +129,9 @@ public class AppServices {
 
         if (!manager.getRecipesByUser(userId).isEmpty()) return;
 
+        String pastaImage = drawableUri(R.drawable.recipe_pasta);
+        String eggsImage = drawableUri(R.drawable.recipe_eggs);
+
         manager.createRecipe(
                 new RecipeRequest(userId, "Pasta Carbonara", "A classic Italian pasta dish", 2, 670),
                 List.of(
@@ -140,7 +144,8 @@ public class AppServices {
                         new TimedInstructionStep("Boil pasta until al dente", 600),
                         new InstructionStep("Fry bacon until crispy"),
                         new TimedInstructionStep("Mix eggs and parmesan, then combine all ingredients off the heat", 120)
-                )
+                ),
+                pastaImage
         );
 
         manager.createRecipe(
@@ -154,7 +159,12 @@ public class AppServices {
                         new InstructionStep("Whisk eggs with salt"),
                         new TimedInstructionStep("Melt butter in pan on low heat", 60),
                         new TimedInstructionStep("Add eggs and stir slowly until just set", 180)
-                )
+                ),
+                eggsImage
         );
+    }
+
+    private static String drawableUri(int drawableResId) {
+        return "android.resource://com.example.forkstack/" + drawableResId;
     }
 }
