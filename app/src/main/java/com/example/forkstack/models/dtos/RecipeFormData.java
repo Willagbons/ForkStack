@@ -14,12 +14,14 @@ public class RecipeFormData {
     private final List<Ingredient> ingredientList;
     private final List<InstructionStep> stepList;
     private final Set<String> tagNames;
+    private final String imageUri;
 
-    public RecipeFormData(String name, String description, String servingsStr, String caloriesStr, List<Ingredient> ingredientList, List<InstructionStep> stepList, Set<String> tagNames) {
+    public RecipeFormData(String name, String description, String servingsStr, String caloriesStr, String imageUri, List<Ingredient> ingredientList, List<InstructionStep> stepList, Set<String> tagNames) {
         this.name = name;
         this.description = description;
         this.servingsStr = servingsStr;
         this.caloriesStr = caloriesStr;
+        this.imageUri = imageUri;
         this.ingredientList = ingredientList;
         this.stepList = stepList;
         this.tagNames = tagNames;
@@ -49,5 +51,13 @@ public class RecipeFormData {
 
     public Set<String> getTagNames(){
         return tagNames;
+    }
+
+    public boolean isImageRemoved() {
+        return "".equals(imageUri);
+    }
+
+    public String getImageUri() {
+        return isImageRemoved() ? null : imageUri;
     }
 }

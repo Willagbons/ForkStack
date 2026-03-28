@@ -19,7 +19,7 @@ public final class UIMessages {
     public static final String DIALOG_LOGOUT_TITLE    = "Logout?";
     public static final String DIALOG_LOGOUT_MESSAGE  = "Are you sure you want to logout of your account?";
 
-    public static final String TAGS_NONE              = "Tags: None";
+    public static final String TAGS_NONE              = "No Tags";
     public static final String COOK_TIME_PREFIX       = "Estimated cook time: ";
     public static final String COOK_TIME_SUFFIX       = " min";
     public static final String SERVINGS_PREFIX        = "Servings: ";
@@ -31,4 +31,6 @@ public final class UIMessages {
     public static final String BUTTON_DELETE          = "Delete";
     public static final String BUTTON_LOGOUT          = "Logout";
     public static final String BUTTON_CANCEL          = "Cancel";
+
+    public static final String TIMER = "timer";
 }
