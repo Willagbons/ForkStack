@@ -11,6 +11,32 @@
         android:padding="16dp"
         android:orientation="vertical">
 
+        <ImageButton
+            android:id="@+id/btn_back"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Back"
+            android:src="@drawable/ic_arrow_back"
+            android:padding="8dp"
+            android:tint="@color/black" />
+
+        <ImageView
+            android:id="@+id/recipe_image_preview"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/placeholder"
+            android:layout_marginBottom="8dp"/>
+
+        <Button
+            android:id="@+id/btn_choose_image"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Choose Image"
+            android:backgroundTint="@color/primary"
+            android:layout_marginBottom="8dp"/>
+
         <EditText
             android:id="@+id/input_recipe_name"
             android:layout_width="match_parent"
