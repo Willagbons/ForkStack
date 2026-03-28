@@ -23,6 +23,7 @@ public class RecipeManagerImpl implements RecipeManager {
     private final UserValidator userValidator;
     private final RecipeScaler recipeScaler;
     private final CookTimeEstimator cookTimeEstimator;
+    private final DifficultyEstimator difficultyEstimator;
     private final TagValidator tagValidator;
     private final TagManager tagManager;
 
@@ -32,6 +33,7 @@ public class RecipeManagerImpl implements RecipeManager {
         this.userValidator = userValidator;
         this.recipeScaler = new RecipeScaler();
         this.cookTimeEstimator = new CookTimeEstimator();
+        this.difficultyEstimator = new DifficultyEstimator();
         this.tagManager = tagManager;
         this.tagValidator = tagValidator;
     }
@@ -49,6 +51,7 @@ public class RecipeManagerImpl implements RecipeManager {
 
         populateIngredients(recipe, ingredients);
         populateSteps(recipe, steps);
+        recipe.setDifficulty(difficultyEstimator.getRecipeDifficulty(recipe));
 
         return recipePersistence.insertRecipe(recipe);
     }
@@ -70,6 +73,9 @@ public class RecipeManagerImpl implements RecipeManager {
         Recipe updated = recipePersistence.updateRecipe(existing);
         if (updated == null) throw new RecipeNotFoundException(ValidationMessages.RECIPE_NOT_FOUND);
         updated.getTimestamps().markUpdated();
+
+        updated.setDifficulty(difficultyEstimator.getRecipeDifficulty(updated));
+
         return updated;
     }
 

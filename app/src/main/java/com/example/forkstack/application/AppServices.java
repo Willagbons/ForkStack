@@ -9,8 +9,10 @@ import com.example.forkstack.business.services.UserServiceImpl;
 import com.example.forkstack.business.validation.RecipeValidator;
 import com.example.forkstack.business.validation.TagValidator;
 import com.example.forkstack.business.validation.UserValidator;
+import com.example.forkstack.models.Difficulty;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
+import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.TimedInstructionStep;
 import com.example.forkstack.models.Unit;
 import com.example.forkstack.models.dtos.RecipeRequest;
@@ -128,7 +130,7 @@ public class AppServices {
 
         if (!manager.getRecipesByUser(userId).isEmpty()) return;
 
-        manager.createRecipe(
+        Recipe default1 = manager.createRecipe(
                 new RecipeRequest(userId, "Pasta Carbonara", "A classic Italian pasta dish", 2, 670),
                 List.of(
                         new Ingredient("Spaghetti", 200, Unit.GRAMS),
@@ -143,7 +145,9 @@ public class AppServices {
                 )
         );
 
-        manager.createRecipe(
+        default1.setDifficulty(Difficulty.MEDIUM);
+
+        Recipe default2 = manager.createRecipe(
                 new RecipeRequest(userId, "Scrambled Eggs", "Simple and fluffy scrambled eggs", 1, 100),
                 List.of(
                         new Ingredient("Eggs", 3, Unit.NONE),
@@ -156,5 +160,7 @@ public class AppServices {
                         new TimedInstructionStep("Add eggs and stir slowly until just set", 180)
                 )
         );
+
+        default2.setDifficulty(Difficulty.BEGINNER);
     }
 }

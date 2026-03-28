@@ -18,6 +18,7 @@ public class Recipe {
     //private int imageResourceId; // Recipe image.
     private double servings;
     private int calories;
+    private Difficulty difficulty;
 
     private Timestamps timestamps;
 
@@ -34,6 +35,7 @@ public class Recipe {
         this.description = req.getDescription();
         this.servings = req.getServings();
         this.calories = req.getCalories();
+        this.difficulty = null;
         this.timestamps = new Timestamps();
     }
 
@@ -89,6 +91,8 @@ public class Recipe {
         return this.calories;
     }
 
+    public Difficulty getDifficulty() { return this.difficulty; }
+
     public List<Ingredient> getIngredients() {
         return Collections.unmodifiableList(this.ingredients);
     }
@@ -119,6 +123,8 @@ public class Recipe {
     public void setCalories(int calories) {
         this.calories = calories;
     }
+
+    public void setDifficulty(Difficulty difficulty) { this.difficulty = difficulty; }
 
     public void setTagNames(Set <String> tagNames) {
         if (tagNames == null) {
