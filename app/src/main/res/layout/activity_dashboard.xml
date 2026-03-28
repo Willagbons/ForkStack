@@ -38,11 +38,12 @@
                 app:tint="@color/primary"/>
 
             <ImageButton
-                android:id="@+id/account_button"
+                android:id="@+id/logout_button"
                 android:layout_width="64dp"
                 android:layout_height="64dp"
-                android:src="@drawable/ic_account_48"
+                android:src="@drawable/ic_logout"
                 app:tint="@color/primary"
+                android:contentDescription="Logout"
                 android:backgroundTint="@android:color/transparent"/>
         </LinearLayout>
 

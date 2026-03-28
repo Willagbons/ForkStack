@@ -109,7 +109,7 @@ public class DashboardActivity extends AppCompatActivity {
             startActivity(intent);
         });
         findViewById(R.id.sort_button).setOnClickListener(this::showSortMenu);
-        findViewById(R.id.account_button).setOnClickListener(v -> confirmLogout());
+        findViewById(R.id.logout_button).setOnClickListener(v -> confirmLogout());
     }
 
     private void refreshList() {
