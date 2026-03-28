@@ -31,4 +31,6 @@ public final class UIMessages {
     public static final String BUTTON_DELETE          = "Delete";
     public static final String BUTTON_LOGOUT          = "Logout";
     public static final String BUTTON_CANCEL          = "Cancel";
+
+    public static final String TIMER = "timer";
 }
