@@ -1,6 +1,5 @@
 package com.example.forkstack.application;
 
-import com.example.forkstack.R;
 import com.example.forkstack.business.services.RecipeManager;
 import com.example.forkstack.business.services.RecipeManagerImpl;
 import com.example.forkstack.business.services.TagManager;
@@ -124,13 +123,11 @@ public class AppServices {
         tagPersistence = null;
     }
 
-    public static void seedSampleRecipesIfEmpty(String userId) {
+    public static void seedSampleRecipesIfEmpty(String userId, String pastaImage, String eggsImage) {
         RecipeManager manager = getRecipeManager();
 
         if (!manager.getRecipesByUser(userId).isEmpty()) return;
 
-        String pastaImage = drawableUri(R.drawable.recipe_pasta);
-        String eggsImage = drawableUri(R.drawable.recipe_eggs);
 
         manager.createRecipe(
                 new RecipeRequest(userId, "Pasta Carbonara", "A classic Italian pasta dish", 2, 670),
@@ -164,7 +161,4 @@ public class AppServices {
         );
     }
 
-    private static String drawableUri(int drawableResId) {
-        return "android.resource://com.example.forkstack/" + drawableResId;
-    }
 }

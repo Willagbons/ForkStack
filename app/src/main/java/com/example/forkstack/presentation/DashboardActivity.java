@@ -51,7 +51,9 @@ public class DashboardActivity extends AppCompatActivity {
 
         injectUserId();
         recipeManager = AppServices.getRecipeManager();
-        AppServices.seedSampleRecipesIfEmpty(userId);
+        String pastaImage = "android.resource://com.example.forkstack/" + R.drawable.recipe_pasta;
+        String eggsImage = "android.resource://com.example.forkstack/" + R.drawable.recipe_eggs;
+        AppServices.seedSampleRecipesIfEmpty(userId, pastaImage, eggsImage);
 
         setupTagFilterSpinner();
 
