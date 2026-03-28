@@ -1,3 +1,63 @@
 <resources>
     <string name="app_name">ForkStack</string>
+
+    <!-- Navigation -->
+    <string name="cd_back">Back</string>
+    <string name="cd_sort_recipes">Sort Recipes</string>
+    <string name="cd_logout">Logout</string>
+    <string name="cd_add_recipe">Add Recipe</string>
+    <string name="cd_add_ingredient">Add ingredient</string>
+    <string name="cd_add_step">Add step</string>
+    <string name="cd_delete_ingredient">Delete ingredient</string>
+    <string name="cd_delete_step">Delete step</string>
+    <string name="cd_recipe_menu">Recipe menu</string>
+
+    <!-- Buttons -->
+    <string name="btn_choose_image">Choose Image</string>
+    <string name="btn_remove_image">Remove Image</string>
+    <string name="btn_add_tag">Add Tag</string>
+    <string name="btn_save">Save</string>
+    <string name="btn_save_changes">Save Changes</string>
+    <string name="btn_edit">Edit</string>
+    <string name="btn_add_recipe">Add Recipe</string>
+    <string name="btn_login">Login</string>
+    <string name="btn_register">Register</string>
+
+    <!-- Form labels -->
+    <string name="label_tags">Tags</string>
+    <string name="label_ingredients">Ingredients</string>
+    <string name="label_steps">Steps</string>
+    <string name="label_servings">Servings</string>
+    <string name="label_calories">Calories</string>
+    <string name="label_username">Username</string>
+    <string name="label_email">Email</string>
+    <string name="label_password">Password</string>
+
+    <!-- Hints -->
+    <string name="hint_recipe_name">Recipe name</string>
+    <string name="hint_recipe_description">Recipe description</string>
+    <string name="hint_servings">Servings</string>
+    <string name="hint_calories">Calories</string>
+    <string name="hint_ingredient_name">Name</string>
+    <string name="hint_ingredient_qty">Qty</string>
+    <string name="hint_step_description">Description</string>
+    <string name="hint_step_seconds">0s</string>
+    <string name="hint_username">Username</string>
+    <string name="hint_email">example@email.com</string>
+    <string name="hint_password">Password</string>
+
+    <!-- Placeholders -->
+    <string name="placeholder_title">Title</string>
+    <string name="placeholder_description">Description</string>
+    <string name="placeholder_servings">Servings</string>
+    <string name="placeholder_calories">Calories</string>
+    <string name="placeholder_cook_time">Total cook time: 0 min</string>
+
+    <!-- Auth screen -->
+    <string name="label_already_registered">Already registered?</string>
+    <string name="label_new_user">New user?</string>
+
+    <!-- Recipe card -->
+    <string name="label_recently_viewed">Recently Viewed</string>
+    <string name="label_recipe_tags">Tags</string>
 </resources>

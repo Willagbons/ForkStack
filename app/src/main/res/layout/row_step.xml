@@ -10,14 +10,14 @@
         android:layout_width="0dp"
         android:layout_weight="3"
         android:layout_height="wrap_content"
-        android:hint="Description" />
+        android:hint="@string/hint_step_description" />
 
     <EditText
         android:id="@+id/step_seconds"
         android:layout_width="0dp"
         android:layout_weight="1"
         android:layout_height="wrap_content"
-        android:hint="0s"
+        android:hint="@string/hint_step_seconds"
         android:inputType="number" />
 
     <ImageButton
@@ -25,5 +25,5 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:src="@android:drawable/ic_menu_delete"
-        android:contentDescription="Delete step" />
+        android:contentDescription="@string/cd_delete_step" />
 </LinearLayout>

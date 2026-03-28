@@ -15,7 +15,7 @@ public class Recipe {
     private final String userId;
     private String name;
     private String description;
-    //private int imageResourceId; // Recipe image.
+    private String imagePath;
     private double servings;
     private int calories;
 
@@ -79,7 +79,7 @@ public class Recipe {
 
     public String getDescription() { return this.description; }
 
-    //public int getImageResourceId() { return this.imageResourceId; }
+    public String getImagePath() { return this.imagePath; }
 
     public double getServings() {
         return this.servings;
@@ -119,6 +119,8 @@ public class Recipe {
     public void setCalories(int calories) {
         this.calories = calories;
     }
+
+    public void setImagePath(String imagePath) { this.imagePath = imagePath; }
 
     public void setTagNames(Set <String> tagNames) {
         if (tagNames == null) {
