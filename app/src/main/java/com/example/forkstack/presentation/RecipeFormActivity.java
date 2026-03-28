@@ -1,13 +1,19 @@
 package com.example.forkstack.presentation;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputFilter;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.forkstack.R;
@@ -36,6 +42,10 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
     protected EditText servingsInput;
     protected EditText caloriesInput;
     protected Button saveButton;
+    protected ImageView recipeImagePreview;
+
+    private Uri imageUri = null;
+    private ActivityResultLauncher<String> imagePicker;
 
     protected String userId;
     protected abstract String getSuccessMessage();
@@ -43,6 +53,17 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        imagePicker = registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+            if (uri != null) {
+                getContentResolver().takePersistableUriPermission(
+                        uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
+                );
+                imageUri = uri;
+                recipeImagePreview.setImageURI(uri);
+            }
+        });
+
         setContentView(getLayoutResourceId());
 
         initializeDependencies();
@@ -75,6 +96,16 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
     protected abstract void saveRecipe(RecipeFormData viewModel);
 
     /**
+     * Allows subclasses to pre-populate the image preview when editing an existing recipe.
+     */
+    protected void setImageUri(String uriString) {
+        if (uriString != null) {
+            imageUri = Uri.parse(uriString);
+            recipeImagePreview.setImageURI(imageUri);
+        }
+    }
+
+    /**
      * Display a toast with a message.
      * @param message to display.
      */
@@ -98,6 +129,7 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
         servingsInput = findViewById(R.id.input_servings);
         caloriesInput = findViewById(R.id.input_calories);
         saveButton = findViewById(R.id.btn_save_recipe);
+        recipeImagePreview = findViewById(R.id.recipe_image_preview);
 
         servingsInput.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(7) });
         caloriesInput.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(7) });
@@ -132,6 +164,13 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
 
     private void setupEventListeners() {
         saveButton.setOnClickListener(v -> handleSaveRecipe());
+
+        View chooseImageBtn = findViewById(R.id.btn_choose_image);
+        if (chooseImageBtn != null) {
+            chooseImageBtn.setOnClickListener(v ->
+                    imagePicker.launch("image/*")
+            );
+        }
     }
 
     /**
@@ -143,12 +182,13 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
         String description = getTrimmedTextInput(descriptionInput);
         String servingsStr = getTrimmedTextInput(servingsInput);
         String caloriesStr = getTrimmedTextInput(caloriesInput);
+        String imageUriStr = imageUri != null ? imageUri.toString() : null;
 
         List<Ingredient> ingredients = ingredientsManager.collectItems();
         List<InstructionStep> steps = stepsManager.collectItems();
         Set<String> tagNames = tagsManager.getSelectedTagNames();
 
-        return new RecipeFormData(name, description, servingsStr, caloriesStr, ingredients, steps, tagNames);
+        return new RecipeFormData(name, description, servingsStr, caloriesStr, imageUriStr, ingredients, steps, tagNames);
     }
 
     private String getTrimmedTextInput(EditText input) {
