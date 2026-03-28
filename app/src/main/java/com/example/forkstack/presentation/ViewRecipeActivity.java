@@ -169,6 +169,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
     }
 
     private void setupServingsListener() {
+        findViewById(R.id.btn_back).setOnClickListener(v -> finish());
         servings.addTextChangedListener(new TextWatcher() {
             @Override
             public void afterTextChanged(Editable editable) {

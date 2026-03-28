@@ -24,6 +24,7 @@ public class EditRecipeActivity extends RecipeFormActivity {
 
     @Override
     protected void onInitialized() {
+        findViewById(R.id.btn_back).setOnClickListener(v -> finish());
         recipeId = getIntent().getStringExtra(DashboardActivity.EXTRA_RECIPE_ID);
 
         if (recipeId == null || recipeId.isBlank()) {

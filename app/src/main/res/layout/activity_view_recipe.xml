@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -10,7 +11,18 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="32dp">
-    <ImageView
+
+        <ImageButton
+            android:id="@+id/btn_back"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Back"
+            android:src="@drawable/ic_arrow_back"
+            android:padding="8dp"
+            app:tint="@color/black" />
+
+        <ImageView
         android:id="@+id/recipe_image"
         android:layout_width="match_parent"
         android:layout_height="256dp"
@@ -56,6 +68,7 @@
             android:layout_weight="1"
             android:layout_height="wrap_content"
             android:text="Servings"
+            android:textStyle="bold"
             android:textSize="16sp"/>
 
         <EditText
@@ -74,12 +87,14 @@
             android:layout_weight="1"
             android:layout_height="wrap_content"
             android:text="Calories"
+            android:textStyle="bold"
             android:textSize="16sp"/>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Tags"
+            android:textStyle="bold"
             android:textSize="16sp"
             android:paddingTop="8dp"
             android:paddingBottom="4dp" />
@@ -107,6 +122,7 @@
             android:layout_height="wrap_content"
             android:textSize="16dp"
             android:paddingBottom="4dp"
+            android:textStyle="bold"
             android:text="Ingredients"/>
         <LinearLayout
             android:id="@+id/ingredient_list"
@@ -130,6 +146,7 @@
             android:layout_height="wrap_content"
             android:textSize="16sp"
             android:paddingBottom="4dp"
+            android:textStyle="bold"
             android:text="Steps"/>
         <com.example.forkstack.presentation.WrappingRecyclerView
             android:id="@+id/steps_list"
@@ -145,6 +162,7 @@
             android:id="@+id/recipe_total_time"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:textStyle="bold"
             android:text="Total cook time: 0 min"
             android:textSize="16sp"
             android:paddingTop="4dp"
