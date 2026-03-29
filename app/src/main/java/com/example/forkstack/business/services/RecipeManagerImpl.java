@@ -84,11 +84,11 @@ public class RecipeManagerImpl implements RecipeManager {
 
         setRecipe(existing, req.getName(), req.getDescription(), req.getServings(), ingredients, steps, imageUri);
 
+        existing.setDifficulty(difficultyEstimator.getRecipeDifficulty(existing));
+
         Recipe updated = recipePersistence.updateRecipe(existing);
         if (updated == null) throw new RecipeNotFoundException(ValidationMessages.RECIPE_NOT_FOUND);
         updated.getTimestamps().markUpdated();
-
-        updated.setDifficulty(difficultyEstimator.getRecipeDifficulty(updated));
 
         return updated;
     }
@@ -113,6 +113,8 @@ public class RecipeManagerImpl implements RecipeManager {
             throw new RecipeNotFoundException(ValidationMessages.RECIPE_NOT_FOUND);
         }
 
+        ensureDifficulty(recipe);
+
         recipe.getTimestamps().markViewed();
         recipePersistence.updateRecipe(recipe);
 
@@ -121,7 +123,9 @@ public class RecipeManagerImpl implements RecipeManager {
 
     public List<Recipe> getRecipesByUser(String userId) {
         userValidator.validateUserId(userId);
-        return recipePersistence.getRecipesByUser(userId);
+        List<Recipe> recipes = recipePersistence.getRecipesByUser(userId);
+        ensureDifficulty(recipes);
+        return recipes;
     }
 
     public Recipe previewScaledRecipe(String userId, String recipeId, double multiplier) {
@@ -214,7 +218,10 @@ public class RecipeManagerImpl implements RecipeManager {
         if (tagFilter != null) {
             tagFilter = tagManager.normalize(tagFilter);
         }
-        return recipePersistence.getRecipes(userId, tagFilter, sortOption);
+
+        List<Recipe> recipes = recipePersistence.getRecipes(userId, tagFilter, sortOption);
+        ensureDifficulty(recipes);
+        return recipes;
     }
 
     private void setRecipe(Recipe recipe, String name, String description, double servings,
@@ -248,5 +255,60 @@ public class RecipeManagerImpl implements RecipeManager {
             recipeValidator.validateStep(step);
             recipe.addStep(step);
         });
+    }
+
+    @Override
+    public Recipe duplicateRecipe(String userId, String recipeId) {
+        validateIds(userId, recipeId);
+
+        Recipe original = recipePersistence.getRecipeById(userId, recipeId);
+        if (original == null) {
+            throw new RecipeNotFoundException(ValidationMessages.RECIPE_NOT_FOUND);
+        }
+
+        Recipe duplicate = new Recipe(new RecipeRequest(
+                original.getUserId(),
+                "Copy of " + original.getName(),
+                original.getDescription(),
+                original.getServings(),
+                original.getCalories()
+        ));
+
+        duplicate.setImagePath(original.getImagePath());
+        duplicate.setTagNames(original.getTagNames());
+
+        for (Ingredient ingredient : original.getIngredients()) {
+            duplicate.addIngredient(new Ingredient(
+                    ingredient.getName(),
+                    ingredient.getQuantity(),
+                    ingredient.getUnit()
+            ));
+        }
+
+        for (InstructionStep step : original.getSteps()) {
+            if (step instanceof com.example.forkstack.models.TimedInstructionStep timedStep) {
+                duplicate.addStep(new com.example.forkstack.models.TimedInstructionStep(
+                        timedStep.getDescription(),
+                        timedStep.getSeconds()
+                ));
+            } else {
+                duplicate.addStep(new InstructionStep(step.getDescription()));
+            }
+        }
+        ensureDifficulty(duplicate);
+
+        return recipePersistence.insertRecipe(duplicate);
+    }
+
+    private void ensureDifficulty(Recipe recipe) {
+        if (recipe != null) {
+            recipe.setDifficulty(difficultyEstimator.getRecipeDifficulty(recipe));
+        }
+    }
+
+    private void ensureDifficulty(List<Recipe> recipes) {
+        for (Recipe recipe : recipes) {
+            ensureDifficulty(recipe);
+        }
     }
 }
