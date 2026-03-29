@@ -19,6 +19,7 @@ public class CookTimeEstimator {
             }
         }
 
-        return Math.ceilDiv(totalSeconds, 60);
+        return (int) Math.ceil((double) totalSeconds / 60);
+
     }
 }
