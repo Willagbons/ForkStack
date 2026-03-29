@@ -125,7 +125,7 @@ public class AppServices {
         tagPersistence = null;
     }
 
-    public static void seedSampleRecipesIfEmpty(String userId) {
+    public static void seedSampleRecipesIfEmpty(String userId, String pastaImage, String eggsImage) {
         RecipeManager manager = getRecipeManager();
 
         if (!manager.getRecipesByUser(userId).isEmpty()) return;
@@ -142,7 +142,8 @@ public class AppServices {
                         new TimedInstructionStep("Boil pasta until al dente", 600),
                         new InstructionStep("Fry bacon until crispy"),
                         new TimedInstructionStep("Mix eggs and parmesan, then combine all ingredients off the heat", 120)
-                )
+                ),
+                pastaImage
         );
 
         default1.setDifficulty(Difficulty.MEDIUM);
@@ -158,9 +159,11 @@ public class AppServices {
                         new InstructionStep("Whisk eggs with salt"),
                         new TimedInstructionStep("Melt butter in pan on low heat", 60),
                         new TimedInstructionStep("Add eggs and stir slowly until just set", 180)
-                )
+                ),
+                eggsImage
         );
 
         default2.setDifficulty(Difficulty.BEGINNER);
     }
+
 }

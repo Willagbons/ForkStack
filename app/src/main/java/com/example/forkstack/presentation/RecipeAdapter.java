@@ -1,9 +1,11 @@
 package com.example.forkstack.presentation;
 
+import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.TextView;
@@ -89,6 +91,12 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         holder.servings.setText(UIMessages.SERVINGS_PREFIX + RecipeFormatter.formatQuantity(recipe.getServings()));
         holder.calories.setText(UIMessages.CALORIES_PREFIX + recipe.getCalories());
 
+        if (recipe.getImagePath() != null) {
+            holder.recipeImage.setImageURI(Uri.parse(recipe.getImagePath()));
+        } else {
+            holder.recipeImage.setImageResource(R.drawable.placeholder);
+        }
+
         TagChipHelper.renderTags(holder.tagsContainer, recipe.getTagNames());
 
         // Set open recipe on click listener.
@@ -130,6 +138,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
     }
 
     static class RecipeViewHolder extends RecyclerView.ViewHolder {
+        final ImageView recipeImage;
         final TextView title;
         final TextView description;
         final View difficultyBadge;
@@ -141,6 +150,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
 
         RecipeViewHolder(@NonNull View recipeView) {
             super(recipeView);
+            recipeImage = recipeView.findViewById(R.id.recipe_image);
             title = recipeView.findViewById(R.id.recipe_title);
             description = recipeView.findViewById(R.id.recipe_description);
             difficultyBadge = recipeView.findViewById(R.id.recipe_difficulty_badge);

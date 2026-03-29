@@ -16,7 +16,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-
 public class RecipeManagerImpl implements RecipeManager {
     private final RecipePersistence recipePersistence;
     private final RecipeValidator recipeValidator;
@@ -39,15 +38,23 @@ public class RecipeManagerImpl implements RecipeManager {
     }
 
     public Recipe createRecipe(RecipeRequest req) {
-        return createRecipe(req, List.of(), List.of());
+        return createRecipe(req, List.of(), List.of(), null);
     }
 
     public Recipe createRecipe(RecipeRequest req,
                                List<Ingredient> ingredients,
                                List<InstructionStep> steps) {
+        return createRecipe(req, ingredients, steps, null);
+    }
+
+    public Recipe createRecipe(RecipeRequest req,
+                               List<Ingredient> ingredients,
+                               List<InstructionStep> steps,
+                               String imageUri) {
         recipeValidator.validate(req.getUserId(), req.getName(), req.getDescription(), req.getServings(), req.getCalories(), ingredients, steps);
 
         Recipe recipe = new Recipe(req);
+        recipe.setImagePath(imageUri);
 
         populateIngredients(recipe, ingredients);
         populateSteps(recipe, steps);
@@ -57,18 +64,25 @@ public class RecipeManagerImpl implements RecipeManager {
     }
 
     public Recipe updateRecipe(String recipeId, RecipeRequest req) {
-        return updateRecipe(recipeId, req, List.of(), List.of());
+        return updateRecipe(recipeId, req, List.of(), List.of(), null);
     }
 
     public Recipe updateRecipe(String recipeId, RecipeRequest req,
                                List<Ingredient> ingredients,
                                List<InstructionStep> steps) {
+        return updateRecipe(recipeId, req, ingredients, steps, null);
+    }
+
+    public Recipe updateRecipe(String recipeId, RecipeRequest req,
+                               List<Ingredient> ingredients,
+                               List<InstructionStep> steps,
+                               String imageUri) {
         recipeValidator.validate(req.getUserId(), req.getName(), req.getDescription(), req.getServings(), req.getCalories(), ingredients, steps);
 
         Recipe existing = recipePersistence.getRecipeById(req.getUserId(), recipeId);
         if (existing == null) throw new RecipeNotFoundException(ValidationMessages.RECIPE_NOT_FOUND);
 
-        setRecipe(existing, req.getName(), req.getDescription(), req.getServings(), ingredients, steps);
+        setRecipe(existing, req.getName(), req.getDescription(), req.getServings(), ingredients, steps, imageUri);
 
         Recipe updated = recipePersistence.updateRecipe(existing);
         if (updated == null) throw new RecipeNotFoundException(ValidationMessages.RECIPE_NOT_FOUND);
@@ -203,10 +217,13 @@ public class RecipeManagerImpl implements RecipeManager {
         return recipePersistence.getRecipes(userId, tagFilter, sortOption);
     }
 
-    private void setRecipe(Recipe recipe, String name, String description, double servings, List<Ingredient> ingredients, List<InstructionStep> steps) {
+    private void setRecipe(Recipe recipe, String name, String description, double servings,
+                           List<Ingredient> ingredients, List<InstructionStep> steps, String imageUri) {
         recipe.setName(name.trim());
         recipe.setDescription(description.trim());
         recipe.setServings(servings);
+        recipe.setImagePath(imageUri);
+
 
         recipe.clearIngredients();
         populateIngredients(recipe, ingredients);

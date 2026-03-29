@@ -1,6 +1,7 @@
 package com.example.forkstack.presentation;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.InputFilter;
@@ -9,6 +10,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -47,6 +49,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
 
     private String userId;
     private String recipeId;
+    private ImageView recipeImage;
 
     private boolean isFirstLoad = true;
 
@@ -79,6 +82,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
     }
 
     private void initializeViews() {
+        recipeImage = findViewById(R.id.recipe_image);
         title = findViewById(R.id.recipe_title);
         description = findViewById(R.id.recipe_description);
         difficultyBadge = findViewById(R.id.recipe_difficulty_badge);
@@ -144,6 +148,13 @@ public class ViewRecipeActivity extends AppCompatActivity {
         servings.setText(RecipeFormatter.formatQuantity(recipe.getServings()));
         calories.setText(UIMessages.CALORIES_PREFIX + recipe.getCalories());
 
+        if (recipe.getImagePath() != null) {
+            recipeImage.setImageURI(Uri.parse(recipe.getImagePath()));
+        } else {
+            recipeImage.setImageResource(R.drawable.placeholder);
+        }
+
+
         displayIngredients(recipe);
         displaySteps(recipe);
         displayCookTime(recipe);
@@ -177,6 +188,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
     }
 
     private void setupServingsListener() {
+        findViewById(R.id.btn_back).setOnClickListener(v -> finish());
         servings.addTextChangedListener(new TextWatcher() {
             @Override
             public void afterTextChanged(Editable editable) {
@@ -217,7 +229,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
 
     private void handleTimerClick(TimedInstructionStep step, ImageButton timerButton) {
         TimerDialogFragment dialog = TimerDialogFragment.newInstance(step.getSeconds(), timerButton);
-        dialog.show(getSupportFragmentManager(), "timer");
+        dialog.show(getSupportFragmentManager(), UIMessages.TIMER);
     }
 
     private void updateRecipeView(Recipe recipe) {

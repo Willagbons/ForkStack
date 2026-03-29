@@ -13,6 +13,7 @@ public class RecipeSQL {
                     "servings REAL," +
                     "calories INTEGER NOT NULL DEFAULT 0," +
                     "difficulty TEXT," +
+                    "image_path TEXT," +
                     "created_at INTEGER NOT NULL," +
                     "updated_at INTEGER NOT NULL," +
                     "last_viewed_at INTEGER" +
@@ -20,7 +21,7 @@ public class RecipeSQL {
 
     public static final String INSERT_RECIPE =
             "INSERT INTO " + TABLE_NAME +
-                    " (id, user_id, name, description, servings, calories, difficulty, created_at, updated_at, last_viewed_at) " +
+                    " (id, user_id, name, description, servings, calories, difficulty, image_path, created_at, updated_at, last_viewed_at) " +
                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
     public static final String GET_BY_ID =
@@ -33,7 +34,7 @@ public class RecipeSQL {
 
     public static final String UPDATE_RECIPE =
             "UPDATE " + TABLE_NAME +
-                    " SET name = ?, description = ?, servings = ?, calories = ?, difficulty = ?, updated_at = ?, last_viewed_at = ?" +
+                    " SET name = ?, description = ?, servings = ?, calories = ?, difficulty = ?, image_path = ?, updated_at = ?, last_viewed_at = ?" +
                     " WHERE id = ?";
 
     public static final String DELETE_RECIPE =
