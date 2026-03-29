@@ -6,6 +6,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 import androidx.sqlite.db.SupportSQLiteOpenHelper;
 
 import com.example.forkstack.business.constants.RecipeSortOption;
+import com.example.forkstack.models.Difficulty;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
@@ -78,6 +79,7 @@ public class RecipeSQLite implements RecipePersistence {
                             recipe.getDescription(),
                             recipe.getServings(),
                             recipe.getCalories(),
+                            recipe.getDifficulty() != null ? recipe.getDifficulty().name() : null,
                             recipe.getTimestamps().getCreatedAt().toEpochSecond(java.time.ZoneOffset.UTC),
                             recipe.getTimestamps().getUpdatedAt().toEpochSecond(java.time.ZoneOffset.UTC),
                             null
@@ -151,6 +153,7 @@ public class RecipeSQLite implements RecipePersistence {
                             recipe.getDescription(),
                             recipe.getServings(),
                             recipe.getCalories(),
+                            recipe.getDifficulty() != null ? recipe.getDifficulty().name() : null,
                             recipe.getTimestamps().getUpdatedAt().toEpochSecond(java.time.ZoneOffset.UTC),
                             recipe.getTimestamps().getLastViewedAt() == null ? null : recipe.getTimestamps().getLastViewedAt().toEpochSecond(java.time.ZoneOffset.UTC),
                             recipe.getId()
@@ -217,11 +220,16 @@ public class RecipeSQLite implements RecipePersistence {
         int viewedIndex = cursor.getColumnIndexOrThrow("last_viewed_at");
         Long lastViewed = cursor.isNull(viewedIndex) ? null : cursor.getLong(viewedIndex);
 
+        int difficultyIndex = cursor.getColumnIndexOrThrow("difficulty");
+        Difficulty difficulty = cursor.isNull(difficultyIndex)
+                ? null
+                : Difficulty.valueOf(cursor.getString(difficultyIndex));
+
         //new time stamp object
         Timestamps timestamps = new Timestamps(createdAt, updatedAt, lastViewed);
 
         //new recipe object with the timestamps
-        Recipe recipe = new Recipe(id, new RecipeRequest(userId, name, description, servings, calories), timestamps);
+        Recipe recipe = new Recipe(id, new RecipeRequest(userId, name, description, servings, calories), difficulty, null, timestamps);
 
         // load ingredients for this recipe.
         List<Ingredient> ingredients = ingredientRepo.getIngredientsForRecipe(id);

@@ -56,4 +56,8 @@ public class ValidationMessages {
     public static final String SERVINGS_TOO_LARGE = "Servings must be 7 digits or fewer.";
     public static final String CALORIES_TOO_LARGE = "Calories must be 7 digits or fewer.";
     public static final String INGREDIENT_QUANTITY_TOO_LARGE = "Ingredient quantity must be 7 digits or fewer.";
+
+    public static final String LLM_NOT_INITIALIZED = "LlmService not initialized.";
+
+    public static final String INTERNAL_ERROR = "An internal error occurred, please try again.";
 }
