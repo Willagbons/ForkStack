@@ -51,4 +51,6 @@ public interface RecipeManager {
     Recipe syncTags(String userId, String recipeId, Set<String> desiredTagNames);
 
     List<Recipe> getRecipes(String userId, String activeTagFilter, RecipeSortOption currentSort);
+
+    Recipe duplicateRecipe(String userId, String recipeId);
 }

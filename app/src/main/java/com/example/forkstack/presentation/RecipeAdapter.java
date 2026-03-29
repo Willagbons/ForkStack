@@ -54,6 +54,12 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
          * @param recipe to delete.
          */
         void onDeleteRecipe(Recipe recipe);
+
+        /**
+         *  Duplicate a recipe.
+         * @param recipe to duplicate
+         */
+        void onDuplicateRecipe(Recipe recipe);
     }
 
     /**
@@ -84,9 +90,19 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         holder.title.setText(recipe.getName());
         holder.description.setText(recipe.getDescription());
 
-        holder.difficulty.setText(difficulty.name());
-        holder.difficulty.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), DifficultyColorMapper.getTextColorRes(difficulty)));
-        holder.difficultyBadge.getBackground().setTint(ContextCompat.getColor(holder.itemView.getContext(), DifficultyColorMapper.getBgColorRes(difficulty)));
+        if (difficulty != null) {
+            holder.difficulty.setText(difficulty.name());
+            holder.difficulty.setTextColor(
+                    ContextCompat.getColor(holder.itemView.getContext(),
+                            DifficultyColorMapper.getTextColorRes(difficulty))
+            );
+            holder.difficultyBadge.getBackground().setTint(
+                    ContextCompat.getColor(holder.itemView.getContext(),
+                            DifficultyColorMapper.getBgColorRes(difficulty))
+            );
+        } else {
+            holder.difficulty.setText(UIMessages.DIFFICULTY_UNKNOWN);
+        }
 
         holder.servings.setText(UIMessages.SERVINGS_PREFIX + RecipeFormatter.formatQuantity(recipe.getServings()));
         holder.calories.setText(UIMessages.CALORIES_PREFIX + recipe.getCalories());
@@ -119,6 +135,9 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
                 } else if (id == R.id.menu_delete) {
                     listener.onDeleteRecipe(recipe);
                     return true;
+                //Duplicate option.
+                } else if (id == R.id.menu_duplicate) {
+                    listener.onDuplicateRecipe(recipe);
                 }
                 return false;
             });
