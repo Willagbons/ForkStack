@@ -6,6 +6,7 @@
     <color name="secondary">#2E7D32</color>
     <color name="red">#EA3323</color>
     <color name="accent">#5E35B1</color>
+
     <color name="tag_green">#C8E6C9</color>
     <color name="tag_blue">#BBDEFB</color>
     <color name="tag_yellow">#FFF9C4</color>
@@ -13,4 +14,19 @@
     <color name="tag_pink">#F8BBD0</color>
     <color name="tag_purple">#E1BEE7</color>
     <color name="tag_text_dark">#222222</color>
+
+    <color name="difficulty_beginner_bg">#E1F5EE</color>
+    <color name="difficulty_beginner_text">#085041</color>
+
+    <color name="difficulty_easy_bg">#EAF3DE</color>
+    <color name="difficulty_easy_text">#27500A</color>
+
+    <color name="difficulty_medium_bg">#FAEEDA</color>
+    <color name="difficulty_medium_text">#633806</color>
+
+    <color name="difficulty_hard_bg">#FAECE7</color>
+    <color name="difficulty_hard_text">#4A1B0C</color>
+
+    <color name="difficulty_expert_bg">#FCEBEB</color>
+    <color name="difficulty_expert_text">#501313</color>
 </resources>

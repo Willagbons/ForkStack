@@ -11,10 +11,12 @@ import android.widget.PopupMenu;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.forkstack.R;
 import com.example.forkstack.business.services.RecipeFormatter;
+import com.example.forkstack.models.Difficulty;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.presentation.constants.UIMessages;
 
@@ -76,10 +78,16 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
     @Override
     public void onBindViewHolder(@NonNull RecipeViewHolder holder, int position) {
         Recipe recipe = recipes.get(position);
+        Difficulty difficulty = recipe.getDifficulty();
 
         // Set UI values.
         holder.title.setText(recipe.getName());
         holder.description.setText(recipe.getDescription());
+
+        holder.difficulty.setText(difficulty.name());
+        holder.difficulty.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), DifficultyColorMapper.getTextColorRes(difficulty)));
+        holder.difficultyBadge.getBackground().setTint(ContextCompat.getColor(holder.itemView.getContext(), DifficultyColorMapper.getBgColorRes(difficulty)));
+
         holder.servings.setText(UIMessages.SERVINGS_PREFIX + RecipeFormatter.formatQuantity(recipe.getServings()));
         holder.calories.setText(UIMessages.CALORIES_PREFIX + recipe.getCalories());
 
@@ -133,6 +141,8 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         final ImageView recipeImage;
         final TextView title;
         final TextView description;
+        final View difficultyBadge;
+        final TextView difficulty;
         final TextView servings;
         final TextView calories;
         final ImageButton menu;
@@ -143,6 +153,8 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
             recipeImage = recipeView.findViewById(R.id.recipe_image);
             title = recipeView.findViewById(R.id.recipe_title);
             description = recipeView.findViewById(R.id.recipe_description);
+            difficultyBadge = recipeView.findViewById(R.id.recipe_difficulty_badge);
+            difficulty = recipeView.findViewById(R.id.recipe_difficulty);
             servings = recipeView.findViewById(R.id.recipe_servings);
             calories = recipeView.findViewById(R.id.recipe_calories);
             menu = recipeView.findViewById(R.id.recipe_menu);

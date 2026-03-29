@@ -55,6 +55,7 @@ dependencies {
     implementation(libs.junit.jupiter)
     implementation(libs.sqlite)
     implementation("androidx.sqlite:sqlite-framework:2.4.0")
+    implementation("com.google.mediapipe:tasks-genai:0.10.22")
 
     // JUnit 5
     testImplementation(libs.junit.jupiter)
