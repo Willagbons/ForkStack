@@ -3,77 +3,13 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:fitsSystemWindows="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="32dp">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
-        <TextView
-            android:id="@+id/recipe_title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:textSize="32sp"
-            android:paddingEnd="8dp"
-            android:text="Title"/>
-        <Button
-            android:id="@+id/edit_recipe_button"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:text="Edit"
-            android:backgroundTint="@color/primary"/>
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/recipe_description"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textSize="24sp"
-        android:text="Description"/>
-
-    <LinearLayout
-        android:id="@+id/recipe_difficulty_badge"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingHorizontal="10dp"
-        android:paddingVertical="4dp"
-        android:background="@drawable/difficulty_bg">
-        <TextView
-            android:id="@+id/recipe_difficulty"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textSize="13sp"
-            android:textStyle="bold"
-            android:text="Beginner"/>
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingVertical="8dp">
-
-        <TextView
-            android:id="@+id/recipe_servings"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:text="Servings"
-            android:textSize="16sp"/>
-
-        <EditText
-            android:id="@+id/recipe_servings_input"
+        android:padding="16dp">
 
         <ImageButton
             android:id="@+id/btn_back"
@@ -119,7 +55,25 @@
             android:text="@string/placeholder_description"/>
 
         <LinearLayout
+            android:id="@+id/recipe_difficulty_badge"
             android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="4dp"
+            android:background="@drawable/difficulty_bg">
+            <TextView
+                android:id="@+id/recipe_difficulty"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:text="Beginner"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
@@ -147,7 +101,6 @@
         <TextView
             android:id="@+id/recipe_calories"
             android:layout_width="match_parent"
-            android:layout_weight="1"
             android:layout_height="wrap_content"
             android:text="@string/label_calories"
             android:textStyle="bold"
@@ -182,7 +135,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textSize="16dp"
+                android:textSize="16sp"
                 android:paddingBottom="4dp"
                 android:textStyle="bold"
                 android:text="@string/label_ingredients"/>
@@ -231,5 +184,6 @@
             android:textSize="16sp"
             android:paddingTop="4dp"
             android:paddingBottom="8dp" />
+
     </LinearLayout>
 </ScrollView>

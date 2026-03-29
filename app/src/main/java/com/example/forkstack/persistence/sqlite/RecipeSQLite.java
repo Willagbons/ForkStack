@@ -225,7 +225,7 @@ public class RecipeSQLite implements RecipePersistence {
         Timestamps timestamps = new Timestamps(createdAt, updatedAt, lastViewed);
 
         //new recipe object with the timestamps
-        Recipe recipe = new Recipe(id, new RecipeRequest(userId, name, description, servings, calories), difficulty, null, timestamps);
+        Recipe recipe = new Recipe(id, new RecipeRequest(userId, name, description, servings, calories), difficulty, timestamps);
         recipe.setImagePath(imagePath);
 
         // load ingredients for this recipe.

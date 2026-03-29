@@ -17,7 +17,6 @@ public class Recipe {
     private String description;
     private String imagePath;
     private double servings;
-    private Macros macros;
     private int calories;
     private Difficulty difficulty;
 
@@ -37,12 +36,11 @@ public class Recipe {
         this.servings = req.getServings();
         this.calories = req.getCalories();
         this.difficulty = null;
-        this.macros = null;
         this.timestamps = new Timestamps();
     }
 
     // For pulling recipes from the database.
-    public Recipe(String id, RecipeRequest req, Difficulty difficulty, Macros macros, Timestamps timestamps) {
+    public Recipe(String id, RecipeRequest req, Difficulty difficulty, Timestamps timestamps) {
         this.id = id;
         this.userId = req.getUserId();
         this.name = req.getName();
@@ -50,7 +48,6 @@ public class Recipe {
         this.servings = req.getServings();
         this.calories = req.getCalories();
         this.difficulty = difficulty;
-        this.macros = macros;
         this.timestamps = timestamps;
     }
 
@@ -96,11 +93,6 @@ public class Recipe {
     }
 
     public Difficulty getDifficulty() { return this.difficulty; }
-
-    public int getProteins() { return this.macros.getProteins(); }
-
-    public int getCarbs() { return this.macros.getCarbs(); }
-    public int getFats() { return this.macros.getFats(); }
 
     public List<Ingredient> getIngredients() {
         return Collections.unmodifiableList(this.ingredients);

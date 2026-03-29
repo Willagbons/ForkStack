@@ -22,7 +22,7 @@ public class RecipeSQL {
     public static final String INSERT_RECIPE =
             "INSERT INTO " + TABLE_NAME +
                     " (id, user_id, name, description, servings, calories, difficulty, image_path, created_at, updated_at, last_viewed_at) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
     public static final String GET_BY_ID =
             "SELECT * FROM " + TABLE_NAME +

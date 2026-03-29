@@ -145,6 +145,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
         description.setText(recipe.getDescription());
         difficultyBadge.getBackground().setTint(ContextCompat.getColor(this, DifficultyColorMapper.getBgColorRes(recipe.getDifficulty())));
         difficulty.setText(recipe.getDifficulty().name());
+        difficulty.setTextColor(ContextCompat.getColor(this, DifficultyColorMapper.getTextColorRes(recipe.getDifficulty())));
         servings.setText(RecipeFormatter.formatQuantity(recipe.getServings()));
         calories.setText(UIMessages.CALORIES_PREFIX + recipe.getCalories());
 
