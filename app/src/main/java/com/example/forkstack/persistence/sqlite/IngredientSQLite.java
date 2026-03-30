@@ -32,15 +32,15 @@ public class IngredientSQLite implements IngredientPersistence {
         List<Ingredient> ingredients = new ArrayList<>();
         while(cursor.moveToNext()) {
             String name = cursor.getString(
-                    cursor.getColumnIndexOrThrow("name")
+                    cursor.getColumnIndexOrThrow(IngredientSQL.NAME)
             );
 
             double quantity = cursor.getDouble(
-                    cursor.getColumnIndexOrThrow("quantity")
+                    cursor.getColumnIndexOrThrow(IngredientSQL.QUANTITY)
             );
 
             String unitString = cursor.getString(
-                    cursor.getColumnIndexOrThrow("unit")
+                    cursor.getColumnIndexOrThrow(IngredientSQL.UNIT)
             );
 
             //converts unit if not null

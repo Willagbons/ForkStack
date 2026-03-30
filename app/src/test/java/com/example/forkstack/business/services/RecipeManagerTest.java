@@ -33,10 +33,12 @@ public class RecipeManagerTest {
         RecipePersistence persistence = new RecipePersistenceStub();
         RecipeValidator recipeValidator = new RecipeValidator();
         UserValidator userValidator = new UserValidator();
+        RecipeScaler recipeScaler = new RecipeScaler();
+        CookTimeEstimator cookTimeEstimator = new CookTimeEstimator();
         TagPersistence tagPersistence = new TagPersistenceStub();
         TagValidator tagValidator = new TagValidator();
         TagManager tagManager = new TagManagerImpl(tagPersistence);
-        return new RecipeManagerImpl(persistence, recipeValidator, userValidator, tagManager, tagValidator);
+        return new RecipeManagerImpl(persistence, recipeValidator, userValidator, recipeScaler, cookTimeEstimator, tagManager, tagValidator);
     }
 
     private static RecipeRequest req(String userId, String name, String description, double servings, int calories) {

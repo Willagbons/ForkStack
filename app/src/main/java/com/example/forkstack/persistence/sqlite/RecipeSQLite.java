@@ -5,7 +5,6 @@ import android.database.Cursor;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 import androidx.sqlite.db.SupportSQLiteOpenHelper;
 
-import com.example.forkstack.business.constants.RecipeSortOption;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
@@ -84,17 +83,10 @@ public class RecipeSQLite implements RecipePersistence {
                     }
             );
 
-            for (Ingredient ingredient : recipe.getIngredients()) {
-                ingredientRepo.insertIngredient(recipe.getId(), ingredient);
-            }
+            replaceIngredients(recipe.getId(), recipe.getIngredients());
+            replaceSteps(recipe.getId(), recipe.getSteps());
+            replaceTags(recipe.getId(), recipe.getTagNames());
 
-            int stepNumber = 1;
-            for (InstructionStep step : recipe.getSteps()) {
-                stepRepo.insertStep(recipe.getId(), stepNumber, step);
-                stepNumber++;
-            }
-
-            insertTags(recipe.getId(), recipe.getTagNames());
 
             db.setTransactionSuccessful();
         } finally {
@@ -154,24 +146,10 @@ public class RecipeSQLite implements RecipePersistence {
                     }
             );
 
-            ingredientRepo.deleteIngredientsForRecipe(recipe.getId());
-            for (Ingredient ingredient : recipe.getIngredients()) {
-                ingredientRepo.insertIngredient(recipe.getId(), ingredient);
-            }
+            replaceIngredients(recipe.getId(), recipe.getIngredients());
+            replaceSteps(recipe.getId(), recipe.getSteps());
+            replaceTags(recipe.getId(), recipe.getTagNames());
 
-            stepRepo.deleteStepsForRecipe(recipe.getId());
-            int stepNumber = 1;
-            for (InstructionStep step : recipe.getSteps()) {
-                stepRepo.insertStep(recipe.getId(), stepNumber, step);
-                stepNumber++;
-            }
-
-            db.execSQL(
-                    "DELETE FROM recipe_tags WHERE recipe_id = ?",
-                    new Object[]{recipe.getId()}
-            );
-
-            insertTags(recipe.getId(), recipe.getTagNames());
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();
@@ -198,19 +176,19 @@ public class RecipeSQLite implements RecipePersistence {
      */
     private Recipe mapRecipe(Cursor cursor) {
 
-        String id = cursor.getString(cursor.getColumnIndexOrThrow("id"));
-        String userId = cursor.getString(cursor.getColumnIndexOrThrow("user_id"));
-        String name = cursor.getString(cursor.getColumnIndexOrThrow("name"));
-        String description = cursor.getString(cursor.getColumnIndexOrThrow("description"));
-        double servings = cursor.getDouble(cursor.getColumnIndexOrThrow("servings"));
-        int calories = cursor.getInt(cursor.getColumnIndexOrThrow("calories"));
-        int imageIndex = cursor.getColumnIndexOrThrow("image_path");
+        String id = cursor.getString(cursor.getColumnIndexOrThrow(RecipeSQL.ID));
+        String userId = cursor.getString(cursor.getColumnIndexOrThrow(RecipeSQL.USER_ID));
+        String name = cursor.getString(cursor.getColumnIndexOrThrow(RecipeSQL.NAME));
+        String description = cursor.getString(cursor.getColumnIndexOrThrow(RecipeSQL.DESCRIPTION));
+        double servings = cursor.getDouble(cursor.getColumnIndexOrThrow(RecipeSQL.SERVINGS));
+        int calories = cursor.getInt(cursor.getColumnIndexOrThrow(RecipeSQL.CALORIES));
+        int imageIndex = cursor.getColumnIndexOrThrow(RecipeSQL.IMAGE_PATH);
         String imagePath = cursor.isNull(imageIndex) ? null : cursor.getString(imageIndex);
 
-        long createdAt = cursor.getLong(cursor.getColumnIndexOrThrow("created_at"));
-        long updatedAt = cursor.getLong(cursor.getColumnIndexOrThrow("updated_at"));
+        long createdAt = cursor.getLong(cursor.getColumnIndexOrThrow(RecipeSQL.CREATED_AT));
+        long updatedAt = cursor.getLong(cursor.getColumnIndexOrThrow(RecipeSQL.UPDATED_AT));
 
-        int viewedIndex = cursor.getColumnIndexOrThrow("last_viewed_at");
+        int viewedIndex = cursor.getColumnIndexOrThrow(RecipeSQL.LAST_VIEWED_AT);
         Long lastViewed = cursor.isNull(viewedIndex) ? null : cursor.getLong(viewedIndex);
 
         //new time stamp object
@@ -254,7 +232,7 @@ public class RecipeSQLite implements RecipePersistence {
 
         List<String> tags = new ArrayList<>();
         while (cursor.moveToNext()) {
-            tags.add(cursor.getString(cursor.getColumnIndexOrThrow("tag_name")));
+            tags.add(cursor.getString(cursor.getColumnIndexOrThrow(TagSQL.NAME)));
         }
 
         cursor.close();
@@ -268,23 +246,14 @@ public class RecipeSQLite implements RecipePersistence {
      * @param sortOption option selected on which sort ordering.
      * @return list of recipes given the specifications on order and tags.
      */
-    @Override
-    public List<Recipe> getRecipes(String userId, String tagFilter, RecipeSortOption sortOption) {
-        SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
-        String orderBy = getOrderBy(sortOption);
-        String query;
-        Object[] args;
 
-        if (tagFilter == null) {
-            query = "SELECT * FROM recipes WHERE user_id = ? ORDER BY " + orderBy;
-            args = new Object[]{userId};
-        } else {
-            query = "SELECT r.* FROM recipes r " +
-                    "JOIN recipe_tags rt ON r.id = rt.recipe_id " +
-                    "WHERE r.user_id = ? AND rt.tag_name = ? " +
-                    "ORDER BY " + orderBy;
-            args = new Object[]{userId, tagFilter};
-        }
+    @Override
+    public List<Recipe> getRecipes(String userId, String tagFilter, RecipeSortType sortOption) {
+        SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
+        boolean hasTag = tagFilter != null;
+
+        String query = RecipeSQL.getRecipesQuery(hasTag, sortOption);
+        Object[] args = hasTag ? new Object[]{userId, tagFilter} : new Object[]{userId};
 
         Cursor cursor = db.query(query, args);
         List<Recipe> recipes = new ArrayList<>();
@@ -296,24 +265,32 @@ public class RecipeSQLite implements RecipePersistence {
         return recipes;
     }
 
+    private void replaceIngredients(String recipeId, List<Ingredient> ingredients) {
+        ingredientRepo.deleteIngredientsForRecipe(recipeId);
 
-    //helper method to get a string for querying based upon enumeration.
-    private String getOrderBy(RecipeSortOption sortOption) {
-        switch (sortOption) {
-            case CREATED_ASC:
-                return "created_at ASC";
-            case CREATED_DESC:
-                return "created_at DESC";
-            case VIEWED_ASC:
-                return "last_viewed_at ASC";
-            case VIEWED_DESC:
-                return "last_viewed_at DESC";
-            case CALORIES_ASC:
-                return "calories ASC";
-            case CALORIES_DESC:
-                return "calories DESC";
-            default:
-                return "created_at DESC";
+        for (Ingredient ingredient : ingredients) {
+            ingredientRepo.insertIngredient(recipeId, ingredient);
         }
     }
+
+    private void replaceSteps(String recipeId, List<InstructionStep> steps) {
+        stepRepo.deleteStepsForRecipe(recipeId);
+
+        int stepNumber = 1;
+        for (InstructionStep step : steps) {
+            stepRepo.insertStep(recipeId, stepNumber, step);
+            stepNumber++;
+        }
+    }
+
+    private void replaceTags(String recipeId, Set<String> tags) {
+        SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
+
+        db.execSQL(TagSQL.DELETE_RECIPE_TAGS, new Object[]{recipeId});
+
+        insertTags(recipeId, tags);
+    }
+
+
+
 }

@@ -11,6 +11,7 @@ import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.dtos.RecipeRequest;
 import com.example.forkstack.persistence.RecipePersistence;
+import com.example.forkstack.persistence.sqlite.RecipeSortType;
 
 import java.util.HashSet;
 import java.util.List;
@@ -25,12 +26,13 @@ public class RecipeManagerImpl implements RecipeManager {
     private final TagValidator tagValidator;
     private final TagManager tagManager;
 
-    public RecipeManagerImpl(RecipePersistence recipePersistence, RecipeValidator recipeValidator, UserValidator userValidator, TagManager tagManager, TagValidator tagValidator) {
+    public RecipeManagerImpl(RecipePersistence recipePersistence, RecipeValidator recipeValidator,
+                             UserValidator userValidator, RecipeScaler recipeScaler, CookTimeEstimator cookTimeEstimator, TagManager tagManager, TagValidator tagValidator) {
         this.recipePersistence = recipePersistence;
         this.recipeValidator = recipeValidator;
         this.userValidator = userValidator;
-        this.recipeScaler = new RecipeScaler();
-        this.cookTimeEstimator = new CookTimeEstimator();
+        this.recipeScaler = recipeScaler;
+        this.cookTimeEstimator = cookTimeEstimator;
         this.tagManager = tagManager;
         this.tagValidator = tagValidator;
     }
@@ -208,8 +210,8 @@ public class RecipeManagerImpl implements RecipeManager {
         if (tagFilter != null) {
             tagFilter = tagManager.normalize(tagFilter);
         }
-        return recipePersistence.getRecipes(userId, tagFilter, sortOption);
-    }
+        RecipeSortType sortType = mapSortOption(sortOption);
+        return recipePersistence.getRecipes(userId, tagFilter, sortType);    }
 
     private void setRecipe(Recipe recipe, String name, String description, double servings,
                            List<Ingredient> ingredients, List<InstructionStep> steps, String imageUri) {
@@ -242,5 +244,18 @@ public class RecipeManagerImpl implements RecipeManager {
             recipeValidator.validateStep(step);
             recipe.addStep(step);
         });
+    }
+
+    private RecipeSortType mapSortOption(RecipeSortOption option) {
+        switch(option) {
+            case CREATED_ASC: return RecipeSortType.CREATED_ASC;
+            case CREATED_DESC: return RecipeSortType.CREATED_DESC;
+            case VIEWED_ASC: return RecipeSortType.VIEWED_ASC;
+            case VIEWED_DESC: return RecipeSortType.VIEWED_DESC;
+            case CALORIES_ASC: return RecipeSortType.CALORIES_ASC;
+            case CALORIES_DESC: return RecipeSortType.CALORIES_DESC;
+            default:
+                throw new IllegalArgumentException("Unknown sort option: " + option);
+        }
     }
 }
