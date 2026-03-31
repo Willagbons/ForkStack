@@ -69,7 +69,8 @@ public class TagsViewManager {
 
         for (String tagName : selectedTagNames) {
             Button chip = new Button(context);
-            chip.setText(tagName + " ✕");
+            String chipText = tagName + " ✕";
+            chip.setText(chipText);
             chip.setOnClickListener(v -> {
                 selectedTagNames.remove(tagName);
                 renderTags();
