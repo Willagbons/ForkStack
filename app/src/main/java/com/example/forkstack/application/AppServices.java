@@ -1,6 +1,7 @@
 package com.example.forkstack.application;
 
 import com.example.forkstack.R;
+import com.example.forkstack.business.services.CookTimeEstimator;
 import com.example.forkstack.business.services.RecipeManager;
 import com.example.forkstack.business.services.RecipeManagerImpl;
 import com.example.forkstack.business.services.RecipeScaler;
@@ -44,9 +45,11 @@ public class AppServices {
     private static RecipeManager recipeManager;
     private static RecipeValidator recipeValidator;
     private static RecipePersistence recipePersistence;
+    private static RecipeScaler recipeScaler;
     private static TagManager tagManager;
     private static TagValidator tagValidator;
     private static TagPersistence tagPersistence;
+    private static CookTimeEstimator cookTimeEstimator;
 
     private static final boolean USE_STUBS = false;
 
@@ -103,6 +106,8 @@ public class AppServices {
                     getRecipePersistence(),
                     getRecipeValidator(),
                     getUserValidator(),
+                    getRecipeScaler(),
+                    getCookTimeEstimator(),
                     getTagManager(),
                     getTagValidator()
             );
@@ -116,6 +121,14 @@ public class AppServices {
         }
 
         return recipeValidator;
+    }
+
+    public static RecipeScaler getRecipeScaler() {
+        if (recipeScaler == null) {
+            recipeScaler = new RecipeScaler();
+        }
+
+        return recipeScaler;
     }
 
     public static TagPersistence getTagPersistence() {
@@ -145,6 +158,14 @@ public class AppServices {
         return tagManager;
     }
 
+    public static CookTimeEstimator getCookTimeEstimator() {
+        if (cookTimeEstimator == null) {
+            cookTimeEstimator = new CookTimeEstimator();
+        }
+
+        return cookTimeEstimator;
+    }
+
     public static void reset() {
         userService = null;
         userPersistence = null;
@@ -152,6 +173,11 @@ public class AppServices {
         recipePersistence = null;
         tagManager = null;
         tagPersistence = null;
+        recipeScaler = null;
+        cookTimeEstimator = null;
+        userValidator = null;
+        recipeValidator = null;
+        tagValidator = null;
     }
 
     public static void seedSampleRecipesIfEmpty(String userId) {
