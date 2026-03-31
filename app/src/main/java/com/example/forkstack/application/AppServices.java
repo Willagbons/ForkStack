@@ -3,6 +3,7 @@ package com.example.forkstack.application;
 import com.example.forkstack.R;
 import com.example.forkstack.business.services.RecipeManager;
 import com.example.forkstack.business.services.RecipeManagerImpl;
+import com.example.forkstack.business.services.RecipeScaler;
 import com.example.forkstack.business.services.TagManager;
 import com.example.forkstack.business.services.TagManagerImpl;
 import com.example.forkstack.business.services.UserService;

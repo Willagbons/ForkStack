@@ -1,7 +1,8 @@
 package com.example.forkstack.persistence;
 
-import com.example.forkstack.business.constants.RecipeSortOption;
+
 import com.example.forkstack.models.Recipe;
+import com.example.forkstack.persistence.sqlite.RecipeSortType;
 
 import java.util.List;
 
@@ -19,5 +20,5 @@ public interface RecipePersistence {
 
 
 
-    List<Recipe> getRecipes(String userId, String tagFilter, RecipeSortOption sortOption);
+    List<Recipe> getRecipes(String userId, String tagFilter, RecipeSortType sortOption);
 }
