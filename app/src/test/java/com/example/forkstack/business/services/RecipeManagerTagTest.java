@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Set;
 
-public class RecipeManagerTagTest extends RecipeManagerTest {
+public class RecipeManagerTagTest extends RecipeManagerStubTestSupport {
 
     @Test
     void addTagAddsValidPrebuiltTag() {
