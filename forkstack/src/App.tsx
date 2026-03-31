@@ -1,6 +1,6 @@
 import { Routes, Route } from "react-router-dom"
 import Home from "./pages/Home"
-import About from "./pages/About"
+import Development from "./pages/Development"
 import MainLayout from "./common/MainLayout"
 
 export default function App() {
@@ -8,7 +8,7 @@ export default function App() {
 		<Routes>
 			<Route element={<MainLayout />}>
 				<Route path='/' element={<Home />} />
-				<Route path='/about' element={<About />} />
+				<Route path='/development' element={<Development />} />
 			</Route>
 		</Routes>
 	)

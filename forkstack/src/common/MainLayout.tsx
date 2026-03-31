@@ -6,7 +6,7 @@ export default function MainLayout() {
 	return (
 		<div>
 			<Header />
-			<main>
+			<main className='flex-1 py-8 px-48'>
 				<Outlet />
 			</main>
 			<Footer />
