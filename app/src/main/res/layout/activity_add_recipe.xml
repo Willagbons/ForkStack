@@ -34,6 +34,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/title_add_recipe"
+                android:textColor="@color/black"
                 android:textSize="24sp" />
         </LinearLayout>
 
@@ -70,6 +71,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/title_details"
+            android:textColor="@color/black"
             android:textSize="20sp"
             android:layout_marginTop="8dp"
             android:layout_marginBottom="16dp"/>
@@ -92,6 +94,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/hint_recipe_name"
+                android:textColor="@color/black"
+                android:textColorHint="@color/gray"
                 android:textSize="16sp"
                 android:backgroundTint="@color/gray"/>
         </LinearLayout>
@@ -114,6 +118,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/hint_recipe_description"
+                android:textColor="@color/black"
+                android:textColorHint="@color/gray"
                 android:textSize="16sp"
                 android:backgroundTint="@color/gray"/>
         </LinearLayout>
@@ -137,6 +143,8 @@
                 android:layout_height="wrap_content"
                 android:hint="@string/hint_servings"
                 android:inputType="number"
+                android:textColor="@color/black"
+                android:textColorHint="@color/gray"
                 android:textSize="16sp"
                 android:backgroundTint="@color/gray"/>
         </LinearLayout>
@@ -160,6 +168,8 @@
                 android:layout_height="wrap_content"
                 android:hint="@string/hint_calories"
                 android:inputType="number"
+                android:textColor="@color/black"
+                android:textColorHint="@color/gray"
                 android:textSize="16sp"
                 android:backgroundTint="@color/gray"/>
         </LinearLayout>
@@ -183,6 +193,7 @@
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
                 android:text="@string/label_tags"
+                android:textColor="@color/black"
                 android:textSize="20sp"/>
 
             <ImageButton
@@ -221,6 +232,7 @@
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
                 android:text="@string/label_ingredients"
+                android:textColor="@color/black"
                 android:textSize="20sp"/>
 
             <ImageButton
@@ -258,6 +270,7 @@
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
                 android:text="@string/label_steps"
+                android:textColor="@color/black"
                 android:textSize="20sp"/>
 
             <ImageButton

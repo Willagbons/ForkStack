@@ -130,11 +130,10 @@ public class AppServices {
 
         if (!manager.getRecipesByUser(userId).isEmpty()) return;
 
-        manager.createRecipe(
+        Recipe carbonara = manager.createRecipe(
                 new RecipeRequest(userId, "Pasta Carbonara",
                         "A refined Roman carbonara using proper emulsification, temperature control, and traditional ingredients",
                         2, 780),
-
                 List.of(
                         new Ingredient("Spaghetti", 220, Unit.GRAMS),
                         new Ingredient("Guanciale", 180, Unit.GRAMS),
@@ -146,37 +145,31 @@ public class AppServices {
                         new Ingredient("Salt", 10, Unit.GRAMS),
                         new Ingredient("Reserved Pasta Water", 200, Unit.MILLILITERS)
                 ),
-
                 List.of(
                         new InstructionStep("Bring a large pot of salted water to a rolling boil"),
                         new TimedInstructionStep("Add spaghetti and cook until just under al dente", 540),
-
                         new InstructionStep("Cut guanciale into small strips"),
-                        new TimedInstructionStep("Render guanciale slowly in a pan over medium-low heat until fat is released and meat is crispy", 600),
-
+                        new TimedInstructionStep("Render guanciale slowly in a pan over medium-low heat", 600),
                         new InstructionStep("Separate egg yolks and combine with whole egg in a bowl"),
                         new InstructionStep("Finely grate pecorino and parmesan"),
                         new InstructionStep("Whisk eggs with cheese and black pepper until thick and smooth"),
-
                         new InstructionStep("Reserve a cup of pasta water before draining"),
-                        new InstructionStep("Transfer pasta directly into the pan with guanciale and rendered fat"),
-
+                        new InstructionStep("Transfer pasta directly into the pan with guanciale"),
                         new InstructionStep("Toss pasta in the fat to coat evenly"),
-                        new TimedInstructionStep("Remove pan from heat and let cool slightly to avoid scrambling eggs", 30),
-
+                        new TimedInstructionStep("Remove pan from heat and let cool slightly", 30),
                         new InstructionStep("Slowly add egg mixture while tossing vigorously"),
-                        new InstructionStep("Gradually add reserved pasta water to emulsify into a creamy sauce"),
-
-                        new InstructionStep("Continue tossing until sauce thickens and coats the pasta"),
+                        new InstructionStep("Gradually add reserved pasta water to emulsify"),
+                        new InstructionStep("Continue tossing until sauce thickens"),
                         new InstructionStep("Adjust consistency with more pasta water if needed"),
-
-                        new InstructionStep("Plate immediately and finish with extra pecorino and black pepper")
+                        new InstructionStep("Plate immediately and finish with extra pecorino")
                 ),
-
                 pastaImage
         );
 
-        manager.createRecipe(
+        manager.addTag(userId, carbonara.getId(), "High-Calorie");
+        manager.addTag(userId, carbonara.getId(), "Under 30 Minutes");
+
+        Recipe eggs = manager.createRecipe(
                 new RecipeRequest(userId, "Scrambled Eggs", "Simple and fluffy scrambled eggs", 1, 100),
                 List.of(
                         new Ingredient("Eggs", 3, Unit.NONE),
@@ -190,6 +183,9 @@ public class AppServices {
                 ),
                 eggsImage
         );
-    }
 
+        manager.addTag(userId, eggs.getId(), "Vegetarian");
+        manager.addTag(userId, eggs.getId(), "Under 30 Minutes");
+        manager.addTag(userId, eggs.getId(), "Low-Fat");
+    }
 }

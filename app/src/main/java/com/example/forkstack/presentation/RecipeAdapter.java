@@ -105,7 +105,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         }
 
         holder.servings.setText(UIMessages.SERVINGS_PREFIX + RecipeFormatter.formatQuantity(recipe.getServings()));
-        holder.calories.setText(UIMessages.CALORIES_SUFFIX + recipe.getCalories());
+        holder.calories.setText(recipe.getCalories() + UIMessages.CALORIES_SUFFIX);
 
         if (recipe.getImagePath() != null) {
             holder.recipeImage.setImageURI(Uri.parse(recipe.getImagePath()));
