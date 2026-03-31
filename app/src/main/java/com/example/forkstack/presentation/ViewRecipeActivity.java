@@ -208,6 +208,13 @@ public class ViewRecipeActivity extends AppCompatActivity {
 
         try {
             double newServings = Double.parseDouble(text);
+
+            if (newServings <= 0) {
+                newServings = 1;
+                editable.clear();
+                editable.append("1");
+            }
+
             Recipe original = recipeManager.getRecipeById(userId, recipeId);
             double multiplier = newServings / original.getServings();
 
