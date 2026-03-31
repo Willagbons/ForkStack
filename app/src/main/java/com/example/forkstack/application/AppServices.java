@@ -67,7 +67,7 @@ public class AppServices {
 
     public static UserService getUserService() {
         if (userService == null) {
-            userService = new UserServiceImpl(getUserPersistence(), new UserValidator());
+            userService = new UserServiceImpl(getUserPersistence(), getUserValidator());
         }
         return userService;
     }

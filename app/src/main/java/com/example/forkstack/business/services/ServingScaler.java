@@ -1,16 +1,11 @@
 package com.example.forkstack.business.services;
 
+import com.example.forkstack.business.constants.ValidationMessages;
+
 public class ServingScaler {
-    /** Calculates the new serving count by applying a multiplier to a base serving count.
-     *
-     * @param baseServings the original number of servings.
-     * @param multiplier multiplier the factor by which to scale serving.
-     * @return scaled serving rounded to the nearest integer.
-     * @throws IllegalArgumentException if multiplier is less than or equal to zero.
-     */
     public static int scaleServings(double baseServings, double multiplier) {
         if (multiplier <= 0) {
-            throw new IllegalArgumentException("Multipliers must be positive.");
+            throw new IllegalArgumentException(ValidationMessages.MULTIPLIER_INVALID);
         }
         return (int) Math.round(baseServings * multiplier);
     }
@@ -29,7 +24,7 @@ public class ServingScaler {
      */
     public static double scaleAmount(double baseAmount, double baseServings, double targetServings) {
         if (baseServings <= 0 || targetServings <= 0) {
-            throw new IllegalArgumentException("Servings must be positive.");
+            throw new IllegalArgumentException(ValidationMessages.SERVINGS_INVALID);
         }
         return baseAmount * targetServings / baseServings;
     }
