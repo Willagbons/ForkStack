@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.InputFilter;
 import android.text.TextWatcher;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -15,6 +16,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.forkstack.R;
@@ -33,6 +35,8 @@ public class ViewRecipeActivity extends AppCompatActivity {
 
     private TextView title;
     private TextView description;
+    private View difficultyBadge;
+    private TextView difficulty;
     private EditText servings;
     private TextView calories;
 
@@ -81,6 +85,8 @@ public class ViewRecipeActivity extends AppCompatActivity {
         recipeImage = findViewById(R.id.recipe_image);
         title = findViewById(R.id.recipe_title);
         description = findViewById(R.id.recipe_description);
+        difficultyBadge = findViewById(R.id.recipe_difficulty_badge);
+        difficulty = findViewById(R.id.recipe_difficulty);
         servings = findViewById(R.id.recipe_servings_input);
         calories = findViewById(R.id.recipe_calories);
         ingredientsList = findViewById(R.id.ingredient_list);
@@ -137,6 +143,9 @@ public class ViewRecipeActivity extends AppCompatActivity {
     private void displayRecipe(Recipe recipe) {
         title.setText(recipe.getName());
         description.setText(recipe.getDescription());
+        difficultyBadge.getBackground().setTint(ContextCompat.getColor(this, DifficultyColorMapper.getBgColorRes(recipe.getDifficulty())));
+        difficulty.setText(recipe.getDifficulty().name());
+        difficulty.setTextColor(ContextCompat.getColor(this, DifficultyColorMapper.getTextColorRes(recipe.getDifficulty())));
         servings.setText(RecipeFormatter.formatQuantity(recipe.getServings()));
         calories.setText(UIMessages.CALORIES_PREFIX + recipe.getCalories());
 

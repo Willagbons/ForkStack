@@ -1,6 +1,9 @@
 package com.example.forkstack.business.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
@@ -58,5 +61,14 @@ public class CookTimeEstimatorTest {
         recipe.addStep(new InstructionStep("Serve"));
 
         assertEquals(1, estimator.estimateMinutes(recipe));
+    }
+
+    @Test
+    void cookTimeEstimator_throwsWhenRecipeStepsIsNull() {
+        CookTimeEstimator estimator = new CookTimeEstimator();
+        Recipe mockRecipe = mock(Recipe.class);
+        when(mockRecipe.getSteps()).thenReturn(null);
+
+        assertThrows(IllegalArgumentException.class, () -> estimator.estimateMinutes(mockRecipe));
     }
 }

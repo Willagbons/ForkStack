@@ -60,4 +60,9 @@
     <!-- Recipe card -->
     <string name="label_recently_viewed">Recently Viewed</string>
     <string name="label_recipe_tags">Tags</string>
+
+    <!-- Option Menu items -->
+    <string name="menu_duplicate">Duplicate</string>
+    <string name="menu_delete">Delete</string>
+    <string name="menu_edit">Edit</string>
 </resources>

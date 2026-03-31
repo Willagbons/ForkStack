@@ -93,8 +93,25 @@ public class DashboardActivity extends AppCompatActivity {
             public void onDeleteRecipe(Recipe recipe) {
                 confirmDelete(recipe);
             }
+
+            @Override
+            public void onDuplicateRecipe(Recipe recipe) {duplicateRecipe(recipe); }
         });
         recyclerView.setAdapter(adapter);
+    }
+
+    private void duplicateRecipe(Recipe recipe) {
+        try {
+            Recipe duplicated = recipeManager.duplicateRecipe(userId, recipe.getId());
+            Toast.makeText(
+                    this,
+                    "Duplicated \"" + recipe.getName() + "\" as \"" + duplicated.getName() + "\"",
+                    Toast.LENGTH_SHORT
+            ).show();
+            refreshList();
+        } catch (RecipeNotFoundException e) {
+            Toast.makeText(this, e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void startRecipeFormActivity(Class<?> activity, String recipeId) {

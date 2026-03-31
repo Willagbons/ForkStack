@@ -1,7 +1,7 @@
 package com.example.forkstack.presentation.constants;
 
 public final class UIMessages {
-    private UIMessages() { }
+        private UIMessages() { }
 
     public static final String MISSING_USER_SESSION   = "Missing user session. Please log in again.";
     public static final String INVALID_RECIPE         = "Invalid recipe.";
@@ -33,4 +33,6 @@ public final class UIMessages {
     public static final String BUTTON_CANCEL          = "Cancel";
 
     public static final String TIMER = "timer";
+
+    public static final String DIFFICULTY_UNKNOWN = "Unknown";
 }

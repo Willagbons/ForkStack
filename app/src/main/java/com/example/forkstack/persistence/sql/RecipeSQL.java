@@ -18,6 +18,7 @@ public class RecipeSQL {
     public static final String CREATED_AT = "created_at";
     public static final String UPDATED_AT = "updated_at";
     public static final String LAST_VIEWED_AT = "last_viewed_at";
+    public static final String DIFFICULTY = "difficulty";
 
     public static final String CREATE_TABLE =
             "CREATE TABLE " + TABLE_NAME + " (" +
@@ -27,6 +28,7 @@ public class RecipeSQL {
                     DESCRIPTION + " TEXT, " +
                     SERVINGS + " REAL, " +
                     CALORIES + " INTEGER NOT NULL DEFAULT 0, " +
+                    DIFFICULTY + "TEXT, " +
                     IMAGE_PATH + " TEXT, " +
                     CREATED_AT + " INTEGER NOT NULL, " +
                     UPDATED_AT + " INTEGER NOT NULL, " +
@@ -41,11 +43,12 @@ public class RecipeSQL {
                     DESCRIPTION + ", " +
                     SERVINGS + ", " +
                     CALORIES + ", " +
+                    DIFFICULTY + ", " +
                     IMAGE_PATH + ", " +
                     CREATED_AT + ", " +
                     UPDATED_AT + ", " +
                     LAST_VIEWED_AT +
-                    ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                    ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
     public static final String GET_BY_ID =
             "SELECT * FROM " + TABLE_NAME +
@@ -61,6 +64,7 @@ public class RecipeSQL {
                     DESCRIPTION + " = ?, " +
                     SERVINGS + " = ?, " +
                     CALORIES + " = ?, " +
+                    DIFFICULTY + " = ? " +
                     IMAGE_PATH + " = ?, " +
                     UPDATED_AT + " = ?, " +
                     LAST_VIEWED_AT + " = ? " +

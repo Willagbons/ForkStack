@@ -174,11 +174,14 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
             );
         }
 
-        findViewById(R.id.btn_remove_image).setOnClickListener(v -> {
-            imageUri = null;
-            imageRemoved = true;
-            recipeImagePreview.setImageResource(R.drawable.placeholder);
-        });
+        View removeImageBtn = findViewById(R.id.btn_remove_image);
+        if (removeImageBtn != null) {
+            removeImageBtn.setOnClickListener(v -> {
+                imageUri = null;
+                imageRemoved = true;
+                recipeImagePreview.setImageResource(R.drawable.placeholder);
+            });
+        }
     }
 
     /**

@@ -14,6 +14,7 @@ public class AddRecipeActivity extends RecipeFormActivity {
 
     @Override
     protected void onInitialized() {
+        findViewById(R.id.btn_back).setOnClickListener(v -> finish());
         ingredientsManager.addEmptyRow();
         stepsManager.addEmptyRow();
     }
