@@ -9,6 +9,7 @@ import com.example.forkstack.business.validation.UserValidator;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
+import com.example.forkstack.models.TimedInstructionStep;
 import com.example.forkstack.models.dtos.RecipeRequest;
 import com.example.forkstack.persistence.RecipePersistence;
 import com.example.forkstack.persistence.sqlite.RecipeSortType;
@@ -299,8 +300,8 @@ public class RecipeManagerImpl implements RecipeManager {
         }
 
         for (InstructionStep step : original.getSteps()) {
-            if (step instanceof com.example.forkstack.models.TimedInstructionStep timedStep) {
-                duplicate.addStep(new com.example.forkstack.models.TimedInstructionStep(
+            if (step instanceof TimedInstructionStep timedStep) {
+                duplicate.addStep(new TimedInstructionStep(
                         timedStep.getDescription(),
                         timedStep.getSeconds()
                 ));
