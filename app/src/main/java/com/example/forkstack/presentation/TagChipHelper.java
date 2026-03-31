@@ -2,6 +2,7 @@ package com.example.forkstack.presentation;
 
 import android.content.Context;
 import android.graphics.drawable.GradientDrawable;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -9,6 +10,7 @@ import androidx.core.content.ContextCompat;
 
 import com.example.forkstack.R;
 import com.example.forkstack.presentation.constants.UIMessages;
+import com.google.android.flexbox.FlexboxLayout;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -18,7 +20,7 @@ public class TagChipHelper {
 
     private TagChipHelper() { }
 
-    public static void renderTags(LinearLayout container, Iterable<String> tagNames) {
+    public static void renderTags(FlexboxLayout container, Iterable<String> tagNames) {
         container.removeAllViews();
         Context context = container.getContext();
 
@@ -27,10 +29,6 @@ public class TagChipHelper {
         Collections.sort(sorted);
 
         if (sorted.isEmpty()) {
-            TextView empty = new TextView(context);
-            empty.setText(UIMessages.TAGS_NONE);
-            empty.setTextSize(14);
-            container.addView(empty);
             return;
         }
 
@@ -54,7 +52,7 @@ public class TagChipHelper {
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
             );
-            params.setMargins(0, 0, 0, 12);
+            params.setMargins(0, 0, 12, 12);
             tv.setLayoutParams(params);
 
             container.addView(tv);

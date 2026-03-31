@@ -25,6 +25,7 @@ import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.dtos.RecipeFormData;
 import com.example.forkstack.presentation.constants.UIMessages;
+import com.google.android.flexbox.FlexboxLayout;
 
 import java.util.List;
 import java.util.Set;
@@ -140,7 +141,7 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
         LinearLayout stepContainer = findViewById(R.id.container_steps);
         ImageButton addIngredientButton = findViewById(R.id.btn_add_ingredient);
         ImageButton addStepButton = findViewById(R.id.btn_add_step);
-        LinearLayout tagContainer = findViewById(R.id.container_tags);
+        FlexboxLayout tagContainer = findViewById(R.id.container_tags);
         ImageButton addTagButton = findViewById(R.id.btn_add_tag);
 
         ingredientsManager = new IngredientsViewManager(this, ingredientContainer, addIngredientButton);

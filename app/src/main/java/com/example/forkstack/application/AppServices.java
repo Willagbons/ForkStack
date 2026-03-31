@@ -130,25 +130,53 @@ public class AppServices {
 
         if (!manager.getRecipesByUser(userId).isEmpty()) return;
 
-        Recipe default1 = manager.createRecipe(
-                new RecipeRequest(userId, "Pasta Carbonara", "A classic Italian pasta dish", 2, 670),
+        manager.createRecipe(
+                new RecipeRequest(userId, "Pasta Carbonara",
+                        "A refined Roman carbonara using proper emulsification, temperature control, and traditional ingredients",
+                        2, 780),
+
                 List.of(
-                        new Ingredient("Spaghetti", 200, Unit.GRAMS),
-                        new Ingredient("Eggs", 2, Unit.NONE),
-                        new Ingredient("Parmesan", 100, Unit.GRAMS),
-                        new Ingredient("Bacon", 150, Unit.GRAMS)
+                        new Ingredient("Spaghetti", 220, Unit.GRAMS),
+                        new Ingredient("Guanciale", 180, Unit.GRAMS),
+                        new Ingredient("Egg Yolks", 4, Unit.NONE),
+                        new Ingredient("Whole Egg", 1, Unit.NONE),
+                        new Ingredient("Pecorino Romano", 120, Unit.GRAMS),
+                        new Ingredient("Parmesan", 40, Unit.GRAMS),
+                        new Ingredient("Black Pepper (freshly ground)", 5, Unit.GRAMS),
+                        new Ingredient("Salt", 10, Unit.GRAMS),
+                        new Ingredient("Reserved Pasta Water", 200, Unit.MILLILITERS)
                 ),
+
                 List.of(
-                        new TimedInstructionStep("Boil pasta until al dente", 600),
-                        new InstructionStep("Fry bacon until crispy"),
-                        new TimedInstructionStep("Mix eggs and parmesan, then combine all ingredients off the heat", 120)
+                        new InstructionStep("Bring a large pot of salted water to a rolling boil"),
+                        new TimedInstructionStep("Add spaghetti and cook until just under al dente", 540),
+
+                        new InstructionStep("Cut guanciale into small strips"),
+                        new TimedInstructionStep("Render guanciale slowly in a pan over medium-low heat until fat is released and meat is crispy", 600),
+
+                        new InstructionStep("Separate egg yolks and combine with whole egg in a bowl"),
+                        new InstructionStep("Finely grate pecorino and parmesan"),
+                        new InstructionStep("Whisk eggs with cheese and black pepper until thick and smooth"),
+
+                        new InstructionStep("Reserve a cup of pasta water before draining"),
+                        new InstructionStep("Transfer pasta directly into the pan with guanciale and rendered fat"),
+
+                        new InstructionStep("Toss pasta in the fat to coat evenly"),
+                        new TimedInstructionStep("Remove pan from heat and let cool slightly to avoid scrambling eggs", 30),
+
+                        new InstructionStep("Slowly add egg mixture while tossing vigorously"),
+                        new InstructionStep("Gradually add reserved pasta water to emulsify into a creamy sauce"),
+
+                        new InstructionStep("Continue tossing until sauce thickens and coats the pasta"),
+                        new InstructionStep("Adjust consistency with more pasta water if needed"),
+
+                        new InstructionStep("Plate immediately and finish with extra pecorino and black pepper")
                 ),
+
                 pastaImage
         );
 
-        default1.setDifficulty(Difficulty.MEDIUM);
-
-        Recipe default2 = manager.createRecipe(
+        manager.createRecipe(
                 new RecipeRequest(userId, "Scrambled Eggs", "Simple and fluffy scrambled eggs", 1, 100),
                 List.of(
                         new Ingredient("Eggs", 3, Unit.NONE),
@@ -162,8 +190,6 @@ public class AppServices {
                 ),
                 eggsImage
         );
-
-        default2.setDifficulty(Difficulty.BEGINNER);
     }
 
 }

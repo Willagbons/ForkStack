@@ -6,7 +6,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 
@@ -19,6 +18,7 @@ import com.example.forkstack.business.services.RecipeFormatter;
 import com.example.forkstack.models.Difficulty;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.presentation.constants.UIMessages;
+import com.google.android.flexbox.FlexboxLayout;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -105,7 +105,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         }
 
         holder.servings.setText(UIMessages.SERVINGS_PREFIX + RecipeFormatter.formatQuantity(recipe.getServings()));
-        holder.calories.setText(UIMessages.CALORIES_PREFIX + recipe.getCalories());
+        holder.calories.setText(UIMessages.CALORIES_SUFFIX + recipe.getCalories());
 
         if (recipe.getImagePath() != null) {
             holder.recipeImage.setImageURI(Uri.parse(recipe.getImagePath()));
@@ -165,7 +165,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         final TextView servings;
         final TextView calories;
         final ImageButton menu;
-        final LinearLayout tagsContainer;
+        final FlexboxLayout tagsContainer;
 
         RecipeViewHolder(@NonNull View recipeView) {
             super(recipeView);

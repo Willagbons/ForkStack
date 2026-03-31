@@ -15,6 +15,7 @@
     <!-- Titles -->
     <string name="title_add_recipe">Create a Recipe</string>
     <string name="title_edit_recipe">Update Recipe</string>
+    <string name="title_view_recipe">View Recipe</string>
     <string name="title_details">Details</string>
 
     <!-- Buttons -->

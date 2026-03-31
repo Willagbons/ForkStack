@@ -28,6 +28,7 @@ import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.TimedInstructionStep;
 import com.example.forkstack.presentation.constants.UIMessages;
+import com.google.android.flexbox.FlexboxLayout;
 
 public class ViewRecipeActivity extends AppCompatActivity {
 
@@ -43,7 +44,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
     private LinearLayout ingredientsList;
     private WrappingRecyclerView stepsList;
     private TextView totalTime;
-    private LinearLayout tagsContainer;
+    private FlexboxLayout tagsContainer;
 
     Button editRecipeButton;
 
@@ -82,7 +83,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
     }
 
     private void initializeViews() {
-        recipeImage = findViewById(R.id.recipe_image);
+        recipeImage = findViewById(R.id.recipe_image_preview);
         title = findViewById(R.id.recipe_title);
         description = findViewById(R.id.recipe_description);
         difficultyBadge = findViewById(R.id.recipe_difficulty_badge);
@@ -147,7 +148,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
         difficulty.setText(recipe.getDifficulty().name());
         difficulty.setTextColor(ContextCompat.getColor(this, DifficultyColorMapper.getTextColorRes(recipe.getDifficulty())));
         servings.setText(RecipeFormatter.formatQuantity(recipe.getServings()));
-        calories.setText(UIMessages.CALORIES_PREFIX + recipe.getCalories());
+        calories.setText(recipe.getCalories() + UIMessages.CALORIES_SUFFIX);
 
         if (recipe.getImagePath() != null) {
             recipeImage.setImageURI(Uri.parse(recipe.getImagePath()));

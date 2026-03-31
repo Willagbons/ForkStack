@@ -51,12 +51,12 @@
             android:textSize="14sp"
             android:paddingTop="4dp" />
 
-        <LinearLayout
+        <com.google.android.flexbox.FlexboxLayout
             android:id="@+id/recipe_tags_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingTop="4dp" />
+            app:flexWrap="wrap"
+            app:justifyContent="flex_start"/>
 
         <TextView
             android:id="@+id/recipe_description"

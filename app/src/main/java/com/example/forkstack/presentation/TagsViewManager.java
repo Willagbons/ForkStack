@@ -9,6 +9,7 @@ import android.widget.LinearLayout;
 import com.example.forkstack.business.services.TagManager;
 import com.example.forkstack.models.Tag;
 import com.example.forkstack.presentation.constants.UIMessages;
+import com.google.android.flexbox.FlexboxLayout;
 
 import java.util.HashSet;
 import java.util.List;
@@ -16,14 +17,14 @@ import java.util.Set;
 
 public class TagsViewManager {
     private final Context context;
-    private final LinearLayout tagContainer;
+    private final FlexboxLayout tagContainer;
     private final ImageButton addTagButton;
     private final TagManager tagManager;
 
     private final Set<String> selectedTagNames = new HashSet<>();
 
     public TagsViewManager(Context context,
-                           LinearLayout tagContainer,
+                           FlexboxLayout tagContainer,
                            ImageButton addTagButton,
                            TagManager tagManager) {
         this.context = context;

@@ -211,11 +211,12 @@
                 app:tint="@color/primary"/>
         </LinearLayout>
 
-        <LinearLayout
+        <com.google.android.flexbox.FlexboxLayout
             android:id="@+id/container_tags"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"/>
+            app:flexWrap="wrap"
+            app:justifyContent="flex_start"/>
 
         <View
             android:layout_width="120dp"
