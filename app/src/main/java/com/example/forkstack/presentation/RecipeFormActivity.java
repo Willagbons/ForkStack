@@ -141,7 +141,7 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
         ImageButton addIngredientButton = findViewById(R.id.btn_add_ingredient);
         ImageButton addStepButton = findViewById(R.id.btn_add_step);
         LinearLayout tagContainer = findViewById(R.id.container_tags);
-        Button addTagButton = findViewById(R.id.btn_add_tag);
+        ImageButton addTagButton = findViewById(R.id.btn_add_tag);
 
         ingredientsManager = new IngredientsViewManager(this, ingredientContainer, addIngredientButton);
         stepsManager = new StepsViewManager(this, stepContainer, addStepButton);

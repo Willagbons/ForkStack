@@ -3,6 +3,7 @@ package com.example.forkstack.presentation;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 
 import com.example.forkstack.business.services.TagManager;
@@ -16,14 +17,14 @@ import java.util.Set;
 public class TagsViewManager {
     private final Context context;
     private final LinearLayout tagContainer;
-    private final Button addTagButton;
+    private final ImageButton addTagButton;
     private final TagManager tagManager;
 
     private final Set<String> selectedTagNames = new HashSet<>();
 
     public TagsViewManager(Context context,
                            LinearLayout tagContainer,
-                           Button addTagButton,
+                           ImageButton addTagButton,
                            TagManager tagManager) {
         this.context = context;
         this.tagContainer = tagContainer;
