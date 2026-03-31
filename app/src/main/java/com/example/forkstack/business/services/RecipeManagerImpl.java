@@ -13,7 +13,6 @@ import com.example.forkstack.models.dtos.RecipeRequest;
 import com.example.forkstack.persistence.RecipePersistence;
 import com.example.forkstack.persistence.sqlite.RecipeSortType;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
