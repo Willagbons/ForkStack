@@ -76,4 +76,6 @@
     <string name="menu_duplicate">Duplicate</string>
     <string name="menu_delete">Delete</string>
     <string name="menu_edit">Edit</string>
+
+    <string name="difficulty_unknown">Beginner</string>
 </resources>

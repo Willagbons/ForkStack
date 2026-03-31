@@ -3,7 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true">
+    android:fitsSystemWindows="true"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -33,6 +34,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/title_view_recipe"
+                android:textColor="@color/black"
                 android:textSize="24sp" />
         </LinearLayout>
 
@@ -63,6 +65,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:textSize="32sp"
+                android:textColor="@color/black"
                 android:text="@string/placeholder_title"/>
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -85,13 +88,14 @@
                         android:layout_height="wrap_content"
                         android:textSize="13sp"
                         android:textStyle="bold"
-                        android:text="Beginner"/>
-                </LinearLayout>
+                        android:textColor="@color/black"
+                        android:text="@string/difficulty_unknown"/> </LinearLayout>
                 <Button
                     android:id="@+id/edit_recipe_button"
                     android:layout_width="wrap_content"
                     android:layout_height="48dp"
                     android:text="@string/btn_edit"
+                    android:textColor="@color/white"
                     android:backgroundTint="@color/primary"/>
             </LinearLayout>
         </LinearLayout>
@@ -122,6 +126,8 @@
                     android:inputType="number"
                     android:gravity="center"
                     android:textSize="12sp"
+                    android:textColor="@color/black"
+                    android:backgroundTint="@color/gray"
                     android:paddingVertical="0dp"
                     android:paddingHorizontal="4dp"/>
                 <TextView
@@ -146,6 +152,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/title_details"
+            android:textColor="@color/black"
             android:textSize="20sp"
             android:layout_marginTop="8dp"
             android:layout_marginBottom="16dp"/>
@@ -155,6 +162,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textSize="16sp"
+            android:textColor="@color/black"
             android:text="@string/placeholder_description"
             android:layout_marginBottom="8dp"/>
 
@@ -180,6 +188,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/label_ingredients"
+                android:textColor="@color/black"
                 android:textSize="20sp"
                 android:layout_marginBottom="8dp"/>
             <LinearLayout
@@ -205,6 +214,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/label_steps"
+                android:textColor="@color/black"
                 android:textSize="20sp"
                 android:layout_marginBottom="8dp"/>
             <com.example.forkstack.presentation.WrappingRecyclerView
@@ -224,6 +234,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/placeholder_cook_time"
+            android:textColor="@color/black"
             android:textSize="16sp"
             android:paddingTop="8dp" />
 
