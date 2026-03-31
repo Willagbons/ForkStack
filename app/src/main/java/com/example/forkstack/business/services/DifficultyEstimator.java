@@ -1,5 +1,6 @@
 package com.example.forkstack.business.services;
 
+import com.example.forkstack.business.constants.DifficultyThresholds;
 import com.example.forkstack.models.Difficulty;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
@@ -44,10 +45,10 @@ public class DifficultyEstimator {
     }
 
     private Difficulty getDifficulty(int score) {
-        if (score <= 5) return Difficulty.BEGINNER;
-        if (score <= 10) return Difficulty.EASY;
-        if (score <= 15) return Difficulty.MEDIUM;
-        if (score <= 20) return Difficulty.HARD;
+        if (score <= DifficultyThresholds.BEGINNER_THRESHOLD) return Difficulty.BEGINNER;
+        if (score <= DifficultyThresholds.EASY_THRESHOLD) return Difficulty.EASY;
+        if (score <= DifficultyThresholds.MEDIUM_THRESHOLD) return Difficulty.MEDIUM;
+        if (score <= DifficultyThresholds.HARD_THRESHOLD) return Difficulty.HARD;
         return Difficulty.EXPERT;
     }
 }
