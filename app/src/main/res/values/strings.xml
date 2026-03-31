@@ -38,7 +38,7 @@
     <string name="label_unit">Unit</string>
     <string name="label_steps">Steps</string>
     <string name="label_duration">Seconds</string>
-    <string name="label_servings">Servings</string>
+    <string name="label_servings">Serving(s)</string>
     <string name="label_calories">Calories</string>
     <string name="label_username">Username</string>
     <string name="label_email">Email</string>

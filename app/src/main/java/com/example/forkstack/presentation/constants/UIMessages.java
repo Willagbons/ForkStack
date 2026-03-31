@@ -21,7 +21,7 @@ public final class UIMessages {
 
     public static final String COOK_TIME_PREFIX       = "Estimated cook time: ";
     public static final String COOK_TIME_SUFFIX       = " min";
-    public static final String SERVINGS_PREFIX        = "Servings: ";
+    public static final String SERVINGS_SUFFIX        = " Serving(s)";
     public static final String CALORIES_SUFFIX        = " calories per serving";
     public static final String INVALID_NUMBER         = "Invalid number.";
 

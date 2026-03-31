@@ -8,25 +8,25 @@ public class DifficultyColorMapper {
 
     public static int getBgColorRes(Difficulty difficulty) {
         if (difficulty == null) return R.color.accent;
-        switch (difficulty) {
-            case BEGINNER: return R.color.difficulty_beginner_bg;
-            case EASY:     return R.color.difficulty_easy_bg;
-            case MEDIUM:   return R.color.difficulty_medium_bg;
-            case HARD:     return R.color.difficulty_hard_bg;
-            case EXPERT:   return R.color.difficulty_expert_bg;
-            default:       return R.color.accent;
-        }
+        return switch (difficulty) {
+            case BEGINNER -> R.color.difficulty_beginner_bg;
+            case EASY -> R.color.difficulty_easy_bg;
+            case MEDIUM -> R.color.difficulty_medium_bg;
+            case HARD -> R.color.difficulty_hard_bg;
+            case EXPERT -> R.color.difficulty_expert_bg;
+            default -> R.color.accent;
+        };
     }
 
     public static int getTextColorRes(Difficulty difficulty) {
         if (difficulty == null) return R.color.accent;
-        switch (difficulty) {
-            case BEGINNER: return R.color.difficulty_beginner_text;
-            case EASY:     return R.color.difficulty_easy_text;
-            case MEDIUM:   return R.color.difficulty_medium_text;
-            case HARD:     return R.color.difficulty_hard_text;
-            case EXPERT:   return R.color.difficulty_expert_text;
-            default:       return R.color.accent;
-        }
+        return switch (difficulty) {
+            case BEGINNER -> R.color.difficulty_beginner_text;
+            case EASY -> R.color.difficulty_easy_text;
+            case MEDIUM -> R.color.difficulty_medium_text;
+            case HARD -> R.color.difficulty_hard_text;
+            case EXPERT -> R.color.difficulty_expert_text;
+            default -> R.color.accent;
+        };
     }
 }
