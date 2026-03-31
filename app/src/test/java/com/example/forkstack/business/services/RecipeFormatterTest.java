@@ -1,8 +1,8 @@
 package com.example.forkstack.business.services;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.example.forkstack.models.Ingredient;
-import com.example.forkstack.models.TimedInstructionStep;
 import com.example.forkstack.models.Unit;
 
 import org.junit.jupiter.api.Test;
@@ -27,8 +27,6 @@ public class RecipeFormatterTest {
         assertEquals("2 Eggs", RecipeFormatter.formatIngredient(ing));
     }
 
-    // formatQuantity tests
-
     @Test
     void formatQuantity_wholeNumberReturnsInteger() {
         assertEquals("5", RecipeFormatter.formatQuantity(5.0));
@@ -49,36 +47,28 @@ public class RecipeFormatterTest {
         assertEquals("10000000", RecipeFormatter.formatQuantity(10000000.0));
     }
 
-
-    // formatTime tests
-
     @Test
     void formatTime_underOneMinuteShowsSecondsOnly() {
-        TimedInstructionStep step = new TimedInstructionStep("Stir", 45);
-        assertEquals("45s", RecipeFormatter.formatTime(step));
+        assertEquals("45s", RecipeFormatter.formatTime(45));
     }
 
     @Test
-    void formatTime_exactlyOneMinuteShowsMinutesAndZeroSeconds() {
-        TimedInstructionStep step = new TimedInstructionStep("Boil", 60);
-        assertEquals("1m 0s", RecipeFormatter.formatTime(step));
+    void formatTime_exactlyOneMinuteShowsMinutesOnly() {
+        assertEquals("1m", RecipeFormatter.formatTime(60));
     }
 
     @Test
     void formatTime_minutesAndRemainingSeconds() {
-        TimedInstructionStep step = new TimedInstructionStep("Simmer", 90);
-        assertEquals("1m 30s", RecipeFormatter.formatTime(step));
+        assertEquals("1m 30s", RecipeFormatter.formatTime(90));
     }
 
     @Test
     void formatTime_multipleMinutes() {
-        TimedInstructionStep step = new TimedInstructionStep("Bake", 125);
-        assertEquals("2m 5s", RecipeFormatter.formatTime(step));
+        assertEquals("2m 5s", RecipeFormatter.formatTime(125));
     }
 
     @Test
     void formatTime_zeroSecondsShowsZeroS() {
-        TimedInstructionStep step = new TimedInstructionStep("Wait", 0);
-        assertEquals("0s", RecipeFormatter.formatTime(step));
+        assertEquals("0s", RecipeFormatter.formatTime(0));
     }
 }

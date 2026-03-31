@@ -131,7 +131,7 @@ public class TimerDialogFragment extends DialogFragment {
 
     private void completeTimer() {
         if (timerButton != null) timerButton.setColorFilter(
-                getContext().getColor(R.color.primary), PorterDuff.Mode.SRC_IN
+                requireContext().getColor(R.color.primary), PorterDuff.Mode.SRC_IN
         );
     }
 }

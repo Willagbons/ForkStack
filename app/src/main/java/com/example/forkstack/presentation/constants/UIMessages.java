@@ -1,7 +1,7 @@
 package com.example.forkstack.presentation.constants;
 
 public final class UIMessages {
-    private UIMessages() { }
+        private UIMessages() { }
 
     public static final String MISSING_USER_SESSION   = "Missing user session. Please log in again.";
     public static final String INVALID_RECIPE         = "Invalid recipe.";
@@ -19,11 +19,10 @@ public final class UIMessages {
     public static final String DIALOG_LOGOUT_TITLE    = "Logout?";
     public static final String DIALOG_LOGOUT_MESSAGE  = "Are you sure you want to logout of your account?";
 
-    public static final String TAGS_NONE              = "No Tags";
     public static final String COOK_TIME_PREFIX       = "Estimated cook time: ";
     public static final String COOK_TIME_SUFFIX       = " min";
-    public static final String SERVINGS_PREFIX        = "Servings: ";
-    public static final String CALORIES_PREFIX        = "Calories per serving: ";
+    public static final String SERVINGS_SUFFIX        = " Serving(s)";
+    public static final String CALORIES_SUFFIX        = " calories per serving";
     public static final String INVALID_NUMBER         = "Invalid number.";
 
     public static final String DIALOG_SELECT_TAG      = "Select a tag";
@@ -33,4 +32,13 @@ public final class UIMessages {
     public static final String BUTTON_CANCEL          = "Cancel";
 
     public static final String TIMER = "timer";
+
+    public static final String DIFFICULTY_UNKNOWN = "Unknown";
+
+    public static final String SORT_CREATED_NEWEST    = "Created (Newest First)";
+    public static final String SORT_CREATED_OLDEST    = "Created (Oldest First)";
+    public static final String SORT_VIEWED_RECENT     = "Recently Viewed";
+    public static final String SORT_VIEWED_OLDEST     = "Least Recently Viewed";
+    public static final String SORT_CALORIES_HIGHEST  = "Calories (Highest First)";
+    public static final String SORT_CALORIES_LOWEST   = "Calories (Lowest First)";
 }

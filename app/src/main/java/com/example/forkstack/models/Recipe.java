@@ -18,6 +18,7 @@ public class Recipe {
     private String imagePath;
     private double servings;
     private int calories;
+    private Difficulty difficulty;
 
     private Timestamps timestamps;
 
@@ -34,17 +35,19 @@ public class Recipe {
         this.description = req.getDescription();
         this.servings = req.getServings();
         this.calories = req.getCalories();
+        this.difficulty = null;
         this.timestamps = new Timestamps();
     }
 
     // For pulling recipes from the database.
-    public Recipe(String id, RecipeRequest req, Timestamps timestamps) {
+    public Recipe(String id, RecipeRequest req, Difficulty difficulty, Timestamps timestamps) {
         this.id = id;
         this.userId = req.getUserId();
         this.name = req.getName();
         this.description = req.getDescription();
         this.servings = req.getServings();
         this.calories = req.getCalories();
+        this.difficulty = difficulty;
         this.timestamps = timestamps;
     }
 
@@ -89,6 +92,8 @@ public class Recipe {
         return this.calories;
     }
 
+    public Difficulty getDifficulty() { return this.difficulty; }
+
     public List<Ingredient> getIngredients() {
         return Collections.unmodifiableList(this.ingredients);
     }
@@ -120,6 +125,9 @@ public class Recipe {
         this.calories = calories;
     }
 
+
+    public void setDifficulty(Difficulty difficulty) { this.difficulty = difficulty; }
+
     public void setImagePath(String imagePath) { this.imagePath = imagePath; }
 
     public void setTagNames(Set <String> tagNames) {
@@ -137,5 +145,11 @@ public class Recipe {
 
     public void removeTagName(String tagName) {
         this.tagNames.remove(tagName);
+    }
+
+    public void clearTags() {
+        if (this.tagNames != null) {
+            this.tagNames.clear();
+        }
     }
 }

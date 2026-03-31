@@ -76,8 +76,7 @@ public class StepsViewManager extends ViewManager<InstructionStep> {
         descriptionInput.setText(preset.getDescription());
 
         // Populate seconds field only if it is a TimedInstructionStep.
-        if (preset instanceof TimedInstructionStep) {
-            TimedInstructionStep timedStep = (TimedInstructionStep) preset;
+        if (preset instanceof TimedInstructionStep timedStep) {
             secondsInput.setText(String.valueOf(timedStep.getSeconds()));
         }
     }
