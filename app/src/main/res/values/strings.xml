@@ -12,6 +12,12 @@
     <string name="cd_delete_step">Delete step</string>
     <string name="cd_recipe_menu">Recipe menu</string>
 
+    <!-- Titles -->
+    <string name="title_add_recipe">Create a Recipe</string>
+    <string name="title_edit_recipe">Update Recipe</string>
+    <string name="title_view_recipe">View Recipe</string>
+    <string name="title_details">Details</string>
+
     <!-- Buttons -->
     <string name="btn_choose_image">Choose Image</string>
     <string name="btn_remove_image">Remove Image</string>
@@ -24,24 +30,29 @@
     <string name="btn_register">Register</string>
 
     <!-- Form labels -->
+    <string name="label_name">Name</string>
+    <string name="label_description">Description</string>
     <string name="label_tags">Tags</string>
     <string name="label_ingredients">Ingredients</string>
+    <string name="label_quantity">Quantity</string>
+    <string name="label_unit">Unit</string>
     <string name="label_steps">Steps</string>
-    <string name="label_servings">Servings</string>
+    <string name="label_duration">Seconds</string>
+    <string name="label_servings">Serving(s)</string>
     <string name="label_calories">Calories</string>
     <string name="label_username">Username</string>
     <string name="label_email">Email</string>
     <string name="label_password">Password</string>
 
     <!-- Hints -->
-    <string name="hint_recipe_name">Recipe name</string>
-    <string name="hint_recipe_description">Recipe description</string>
-    <string name="hint_servings">Servings</string>
-    <string name="hint_calories">Calories</string>
-    <string name="hint_ingredient_name">Name</string>
-    <string name="hint_ingredient_qty">Qty</string>
-    <string name="hint_step_description">Description</string>
-    <string name="hint_step_seconds">0s</string>
+    <string name="hint_recipe_name">e.g. Spaghetti Carbonara</string>
+    <string name="hint_recipe_description">What makes this recipe special?</string>
+    <string name="hint_servings">e.g. 4</string>
+    <string name="hint_calories">e.g. 450</string>
+    <string name="hint_ingredient_name">e.g. Olive oil</string>
+    <string name="hint_ingredient_qty">e.g. 1.5</string>
+    <string name="hint_step_description">Describe this step…</string>
+    <string name="hint_step_seconds">e.g. 15</string>
     <string name="hint_username">Username</string>
     <string name="hint_email">example@email.com</string>
     <string name="hint_password">Password</string>
@@ -65,4 +76,6 @@
     <string name="menu_duplicate">Duplicate</string>
     <string name="menu_delete">Delete</string>
     <string name="menu_edit">Edit</string>
+
+    <string name="difficulty_unknown">Beginner</string>
 </resources>

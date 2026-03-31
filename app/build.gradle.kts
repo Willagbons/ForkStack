@@ -53,5 +53,6 @@ dependencies {
     implementation("androidx.sqlite:sqlite:2.4.0")
     implementation("androidx.sqlite:sqlite-framework:2.4.0")
     testImplementation("org.mockito:mockito-core:5.12.0")
+    implementation("com.google.android.flexbox:flexbox:3.0.0")
 }
 

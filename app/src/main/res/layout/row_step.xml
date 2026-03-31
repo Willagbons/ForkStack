@@ -1,29 +1,68 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:padding="8dp"
-    android:gravity="center_vertical">
+    android:gravity="center_vertical"
+    android:paddingVertical="4dp"
+    android:layout_marginVertical="8dp">
 
-    <EditText
-        android:id="@+id/step_desc"
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_weight="3"
         android:layout_height="wrap_content"
-        android:hint="@string/hint_step_description" />
+        android:orientation="vertical">
 
-    <EditText
-        android:id="@+id/step_seconds"
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_description"
+            android:textSize="12sp"
+            android:textAllCaps="true"
+            android:textColor="@color/gray"/>
+
+        <EditText
+            android:id="@+id/step_desc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/hint_step_description"
+            android:maxLines="1"
+            android:backgroundTint="@color/gray"
+            android:textSize="16sp"/>
+    </LinearLayout>
+
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_weight="1"
         android:layout_height="wrap_content"
-        android:hint="@string/hint_step_seconds"
-        android:inputType="number" />
+        android:orientation="vertical"
+        android:layout_marginStart="8dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_duration"
+            android:textSize="12sp"
+            android:textAllCaps="true"
+            android:textColor="@color/gray"/>
+
+        <EditText
+            android:id="@+id/step_seconds"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/hint_step_seconds"
+            android:inputType="number"
+            android:backgroundTint="@color/gray"
+            android:textSize="16sp"/>
+    </LinearLayout>
 
     <ImageButton
         android:id="@+id/btn_delete_step"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:src="@android:drawable/ic_menu_delete"
-        android:contentDescription="@string/cd_delete_step" />
+        android:contentDescription="@string/cd_delete_step"
+        android:background="@android:color/transparent"
+        app:tint="@color/red"
+        android:layout_marginStart="8dp"/>
 </LinearLayout>

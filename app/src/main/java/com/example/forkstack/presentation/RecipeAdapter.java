@@ -2,11 +2,11 @@ package com.example.forkstack.presentation;
 
 import android.net.Uri;
 import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 
@@ -19,6 +19,7 @@ import com.example.forkstack.business.services.RecipeFormatter;
 import com.example.forkstack.models.Difficulty;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.presentation.constants.UIMessages;
+import com.google.android.flexbox.FlexboxLayout;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -86,7 +87,23 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         Recipe recipe = recipes.get(position);
         Difficulty difficulty = recipe.getDifficulty();
 
-        // Set UI values.
+        setUiValues(holder, recipe, difficulty);
+
+        TagChipHelper.renderTags(holder.tagsContainer, recipe.getTagNames());
+
+        setupEventListeners(holder, recipe);
+    }
+
+
+    @Override
+    public int getItemCount() { return recipes.size(); }
+
+    protected void clearRecipes() {
+        recipes.clear();
+        notifyDataSetChanged();
+    }
+
+    private void setUiValues(@NonNull RecipeViewHolder holder, Recipe recipe, Difficulty difficulty) {
         holder.title.setText(recipe.getName());
         holder.description.setText(recipe.getDescription());
 
@@ -104,56 +121,55 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
             holder.difficulty.setText(UIMessages.DIFFICULTY_UNKNOWN);
         }
 
-        holder.servings.setText(UIMessages.SERVINGS_PREFIX + RecipeFormatter.formatQuantity(recipe.getServings()));
-        holder.calories.setText(UIMessages.CALORIES_PREFIX + recipe.getCalories());
+        String servingsText = RecipeFormatter.formatQuantity(recipe.getServings()) + UIMessages.SERVINGS_SUFFIX;
+        holder.servings.setText(servingsText);
+        String caloriesText = recipe.getCalories() + UIMessages.CALORIES_SUFFIX;
+        holder.calories.setText(caloriesText);
 
         if (recipe.getImagePath() != null) {
             holder.recipeImage.setImageURI(Uri.parse(recipe.getImagePath()));
         } else {
             holder.recipeImage.setImageResource(R.drawable.placeholder);
         }
+    }
 
-        TagChipHelper.renderTags(holder.tagsContainer, recipe.getTagNames());
-
+    private void setupEventListeners(@NonNull RecipeViewHolder holder, Recipe recipe) {
         // Set open recipe on click listener.
         holder.itemView.setOnClickListener(v -> listener.onOpenRecipe(recipe));
 
         // Set menu on click listener.
         holder.menu.setOnClickListener(v -> {
-            // Create a context menu.
-            PopupMenu popup = new PopupMenu(v.getContext(), v);
-            popup.getMenuInflater().inflate(R.menu.recipe_item_menu, popup.getMenu());
-
-            popup.setOnMenuItemClickListener(item -> {
-                int id = item.getItemId();
-
-                // Edit option.
-                if (id == R.id.menu_edit) {
-                    listener.onEditRecipe(recipe);
-                    return true;
-                // Delete option.
-                } else if (id == R.id.menu_delete) {
-                    listener.onDeleteRecipe(recipe);
-                    return true;
-                //Duplicate option.
-                } else if (id == R.id.menu_duplicate) {
-                    listener.onDuplicateRecipe(recipe);
-                }
-                return false;
-            });
-
+            PopupMenu popup = createContextMenu(v, recipe);
             // Render context menu.
             popup.show();
         });
     }
 
+    private PopupMenu createContextMenu(View v, Recipe recipe) {
+        PopupMenu popup = new PopupMenu(v.getContext(), v);
+        popup.getMenuInflater().inflate(R.menu.recipe_item_menu, popup.getMenu());
 
-    @Override
-    public int getItemCount() { return recipes.size(); }
+        popup.setOnMenuItemClickListener(item -> setupPopupMenuItemListener(item, recipe));
 
-    protected void clearRecipes() {
-        recipes.clear();
-        notifyDataSetChanged();
+        return popup;
+    }
+
+    private boolean setupPopupMenuItemListener(MenuItem item, Recipe recipe) {
+        int id = item.getItemId();
+
+        // Edit option.
+        if (id == R.id.menu_edit) {
+            listener.onEditRecipe(recipe);
+            return true;
+            // Delete option.
+        } else if (id == R.id.menu_delete) {
+            listener.onDeleteRecipe(recipe);
+            return true;
+            //Duplicate option.
+        } else if (id == R.id.menu_duplicate) {
+            listener.onDuplicateRecipe(recipe);
+        }
+        return false;
     }
 
     static class RecipeViewHolder extends RecyclerView.ViewHolder {
@@ -165,7 +181,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         final TextView servings;
         final TextView calories;
         final ImageButton menu;
-        final LinearLayout tagsContainer;
+        final FlexboxLayout tagsContainer;
 
         RecipeViewHolder(@NonNull View recipeView) {
             super(recipeView);
@@ -180,6 +196,4 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
             tagsContainer = recipeView.findViewById(R.id.recipe_tags_container);
         }
     }
-
-
 }

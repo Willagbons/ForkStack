@@ -13,7 +13,8 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
             <ImageView
                 android:layout_width="64dp"
                 android:layout_height="64dp"
@@ -53,6 +54,7 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:padding="16dp"
+            android:paddingBottom="0dp"
             android:scrollbars="vertical"/>
     </LinearLayout>
 
@@ -68,6 +70,7 @@
         app:backgroundTint="@color/primary"
         app:tint="@color/white"
         app:elevation="0dp"
-        app:pressedTranslationZ="0dp" />
+        app:pressedTranslationZ="0dp"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Circle"/>
 
 </FrameLayout>

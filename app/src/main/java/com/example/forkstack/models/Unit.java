@@ -3,14 +3,14 @@ package com.example.forkstack.models;
 import androidx.annotation.NonNull;
 
 public enum Unit {
+    NONE("none"),
     GRAMS("g"),
     KILOGRAMS("kg"),
     CUPS("cups"),
     TEASPOONS("tsp"),
     TABLESPOONS("tbsp"),
     LITERS("l"),
-    MILLILITERS("ml"),
-    NONE("none");
+    MILLILITERS("ml");
 
     private final String displayName;
 
