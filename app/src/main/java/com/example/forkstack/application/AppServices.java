@@ -38,10 +38,13 @@ import java.util.List;
  */
 public class AppServices {
     private static UserService userService;
+    private static UserValidator userValidator;
     private static UserPersistence userPersistence;
     private static RecipeManager recipeManager;
+    private static RecipeValidator recipeValidator;
     private static RecipePersistence recipePersistence;
     private static TagManager tagManager;
+    private static TagValidator tagValidator;
     private static TagPersistence tagPersistence;
 
     private static final boolean USE_STUBS = false;
@@ -64,6 +67,15 @@ public class AppServices {
         }
         return userService;
     }
+
+    public static UserValidator getUserValidator() {
+        if (userValidator == null) {
+            userValidator = new UserValidator();
+        }
+
+        return userValidator;
+    }
+
     public static RecipePersistence getRecipePersistence() {
         if (recipePersistence == null) {
             if(USE_STUBS){
@@ -88,13 +100,21 @@ public class AppServices {
         if (recipeManager == null) {
             recipeManager = new RecipeManagerImpl(
                     getRecipePersistence(),
-                    new RecipeValidator(),
-                    new UserValidator(),
+                    getRecipeValidator(),
+                    getUserValidator(),
                     getTagManager(),
-                    new TagValidator()
+                    getTagValidator()
             );
         }
         return recipeManager;
+    }
+
+    public static RecipeValidator getRecipeValidator() {
+        if (recipeValidator == null) {
+            recipeValidator = new RecipeValidator();
+        }
+
+        return recipeValidator;
     }
 
     public static TagPersistence getTagPersistence() {
@@ -107,6 +127,14 @@ public class AppServices {
             }
         }
         return tagPersistence;
+    }
+
+    public static TagValidator getTagValidator() {
+        if (tagValidator == null) {
+            tagValidator = new TagValidator();
+        }
+
+        return tagValidator;
     }
 
     public static TagManager getTagManager() {

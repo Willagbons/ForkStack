@@ -118,7 +118,7 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
 
     private void initializeDependencies() {
         recipeManager = AppServices.getRecipeManager();
-        recipeValidator = new RecipeValidator();
+        recipeValidator = AppServices.getRecipeValidator();
         tagManager = AppServices.getTagManager();
     }
 
@@ -144,9 +144,9 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
         FlexboxLayout tagContainer = findViewById(R.id.container_tags);
         ImageButton addTagButton = findViewById(R.id.btn_add_tag);
 
-        ingredientsManager = new IngredientsViewManager(this, ingredientContainer, addIngredientButton);
-        stepsManager = new StepsViewManager(this, stepContainer, addStepButton);
-        tagsManager = new TagsViewManager(this, tagContainer, addTagButton, tagManager);
+        ingredientsManager = ViewManagerFactory.createIngredientsManager(this, ingredientContainer, addIngredientButton);
+        stepsManager = ViewManagerFactory.createStepsManager(this, stepContainer, addStepButton);
+        tagsManager = ViewManagerFactory.createTagsManager(this, tagContainer, addTagButton, tagManager);
     }
 
     /**
