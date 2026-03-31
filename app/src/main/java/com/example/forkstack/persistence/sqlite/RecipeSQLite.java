@@ -5,7 +5,6 @@ import android.database.Cursor;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 import androidx.sqlite.db.SupportSQLiteOpenHelper;
 
-import com.example.forkstack.business.constants.RecipeSortOption;
 import com.example.forkstack.models.Difficulty;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
@@ -241,7 +240,7 @@ public class RecipeSQLite implements RecipePersistence {
 
         List<String> tags = new ArrayList<>();
         while (cursor.moveToNext()) {
-            tags.add(cursor.getString(cursor.getColumnIndexOrThrow(TagSQL.NAME)));
+            tags.add(cursor.getString(cursor.getColumnIndexOrThrow(TagSQL.TAG_NAME)));
         }
 
         cursor.close();

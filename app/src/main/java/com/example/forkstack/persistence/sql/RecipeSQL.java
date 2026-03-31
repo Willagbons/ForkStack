@@ -28,7 +28,7 @@ public class RecipeSQL {
                     DESCRIPTION + " TEXT, " +
                     SERVINGS + " REAL, " +
                     CALORIES + " INTEGER NOT NULL DEFAULT 0, " +
-                    DIFFICULTY + "TEXT, " +
+                    DIFFICULTY + " TEXT, " +
                     IMAGE_PATH + " TEXT, " +
                     CREATED_AT + " INTEGER NOT NULL, " +
                     UPDATED_AT + " INTEGER NOT NULL, " +
@@ -64,7 +64,7 @@ public class RecipeSQL {
                     DESCRIPTION + " = ?, " +
                     SERVINGS + " = ?, " +
                     CALORIES + " = ?, " +
-                    DIFFICULTY + " = ? " +
+                    DIFFICULTY + " = ?, " +
                     IMAGE_PATH + " = ?, " +
                     UPDATED_AT + " = ?, " +
                     LAST_VIEWED_AT + " = ? " +
