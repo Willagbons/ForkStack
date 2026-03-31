@@ -31,7 +31,7 @@ public class TimedStepViewHolder extends RecyclerView.ViewHolder {
         String descriptionText = position + 1 + ". " + step.getDescription();
         description.setText(descriptionText);
 
-        seconds.setText(RecipeFormatter.formatTime(step));
+        seconds.setText(RecipeFormatter.formatTime(step.getSeconds()));
 
         timer.setOnClickListener(v -> listener.onOpenTimer(step, timer));
     }
