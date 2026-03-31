@@ -10,7 +10,6 @@ import com.example.forkstack.business.services.UserServiceImpl;
 import com.example.forkstack.business.validation.RecipeValidator;
 import com.example.forkstack.business.validation.TagValidator;
 import com.example.forkstack.business.validation.UserValidator;
-import com.example.forkstack.models.Difficulty;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;

@@ -1,7 +1,5 @@
 package com.example.forkstack.models.dtos;
 
-import com.example.forkstack.models.Difficulty;
-
 public class RecipeRequest {
     private final String userId;
     private String name;

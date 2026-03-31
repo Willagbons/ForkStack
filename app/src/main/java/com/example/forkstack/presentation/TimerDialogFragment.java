@@ -16,7 +16,6 @@ import androidx.fragment.app.DialogFragment;
 import com.example.forkstack.R;
 
 import java.util.Locale;
-import java.util.Objects;
 
 public class TimerDialogFragment extends DialogFragment {
 
