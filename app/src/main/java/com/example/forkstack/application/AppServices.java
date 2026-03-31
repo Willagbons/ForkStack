@@ -1,5 +1,6 @@
 package com.example.forkstack.application;
 
+import com.example.forkstack.R;
 import com.example.forkstack.business.services.RecipeManager;
 import com.example.forkstack.business.services.RecipeManagerImpl;
 import com.example.forkstack.business.services.TagManager;
@@ -153,10 +154,13 @@ public class AppServices {
         tagPersistence = null;
     }
 
-    public static void seedSampleRecipesIfEmpty(String userId, String pastaImage, String eggsImage) {
+    public static void seedSampleRecipesIfEmpty(String userId) {
         RecipeManager manager = getRecipeManager();
 
         if (!manager.getRecipesByUser(userId).isEmpty()) return;
+
+        String pastaImage = "android.resource://com.example.forkstack/" + R.drawable.recipe_pasta;
+        String eggsImage = "android.resource://com.example.forkstack/" + R.drawable.recipe_eggs;
 
         Recipe carbonara = manager.createRecipe(
                 new RecipeRequest(userId, "Pasta Carbonara",
