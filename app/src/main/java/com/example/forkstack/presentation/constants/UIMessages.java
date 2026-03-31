@@ -34,4 +34,11 @@ public final class UIMessages {
     public static final String TIMER = "timer";
 
     public static final String DIFFICULTY_UNKNOWN = "Unknown";
+
+    public static final String SORT_CREATED_NEWEST    = "Created (Newest First)";
+    public static final String SORT_CREATED_OLDEST    = "Created (Oldest First)";
+    public static final String SORT_VIEWED_RECENT     = "Recently Viewed";
+    public static final String SORT_VIEWED_OLDEST     = "Least Recently Viewed";
+    public static final String SORT_CALORIES_HIGHEST  = "Calories (Highest First)";
+    public static final String SORT_CALORIES_LOWEST   = "Calories (Lowest First)";
 }
