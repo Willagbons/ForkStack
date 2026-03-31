@@ -146,4 +146,10 @@ public class Recipe {
     public void removeTagName(String tagName) {
         this.tagNames.remove(tagName);
     }
+
+    public void clearTags() {
+        if (this.tagNames != null) {
+            this.tagNames.clear();
+        }
+    }
 }
