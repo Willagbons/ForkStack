@@ -1,18 +1,22 @@
 package com.example.forkstack.presentation;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.InputFilter;
 import android.text.TextWatcher;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.forkstack.R;
@@ -24,6 +28,7 @@ import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.TimedInstructionStep;
 import com.example.forkstack.presentation.constants.UIMessages;
+import com.google.android.flexbox.FlexboxLayout;
 
 public class ViewRecipeActivity extends AppCompatActivity {
 
@@ -31,18 +36,21 @@ public class ViewRecipeActivity extends AppCompatActivity {
 
     private TextView title;
     private TextView description;
+    private View difficultyBadge;
+    private TextView difficulty;
     private EditText servings;
     private TextView calories;
 
     private LinearLayout ingredientsList;
     private WrappingRecyclerView stepsList;
     private TextView totalTime;
-    private LinearLayout tagsContainer;
+    private FlexboxLayout tagsContainer;
 
     Button editRecipeButton;
 
     private String userId;
     private String recipeId;
+    private ImageView recipeImage;
 
     private boolean isFirstLoad = true;
 
@@ -75,8 +83,11 @@ public class ViewRecipeActivity extends AppCompatActivity {
     }
 
     private void initializeViews() {
+        recipeImage = findViewById(R.id.recipe_image_preview);
         title = findViewById(R.id.recipe_title);
         description = findViewById(R.id.recipe_description);
+        difficultyBadge = findViewById(R.id.recipe_difficulty_badge);
+        difficulty = findViewById(R.id.recipe_difficulty);
         servings = findViewById(R.id.recipe_servings_input);
         calories = findViewById(R.id.recipe_calories);
         ingredientsList = findViewById(R.id.ingredient_list);
@@ -133,8 +144,18 @@ public class ViewRecipeActivity extends AppCompatActivity {
     private void displayRecipe(Recipe recipe) {
         title.setText(recipe.getName());
         description.setText(recipe.getDescription());
+        difficultyBadge.getBackground().setTint(ContextCompat.getColor(this, DifficultyColorMapper.getBgColorRes(recipe.getDifficulty())));
+        difficulty.setText(recipe.getDifficulty().name());
+        difficulty.setTextColor(ContextCompat.getColor(this, DifficultyColorMapper.getTextColorRes(recipe.getDifficulty())));
         servings.setText(RecipeFormatter.formatQuantity(recipe.getServings()));
-        calories.setText(UIMessages.CALORIES_PREFIX + recipe.getCalories());
+        calories.setText(recipe.getCalories() + UIMessages.CALORIES_SUFFIX);
+
+        if (recipe.getImagePath() != null) {
+            recipeImage.setImageURI(Uri.parse(recipe.getImagePath()));
+        } else {
+            recipeImage.setImageResource(R.drawable.placeholder);
+        }
+
 
         displayIngredients(recipe);
         displaySteps(recipe);
@@ -169,6 +190,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
     }
 
     private void setupServingsListener() {
+        findViewById(R.id.btn_back).setOnClickListener(v -> finish());
         servings.addTextChangedListener(new TextWatcher() {
             @Override
             public void afterTextChanged(Editable editable) {
@@ -186,6 +208,13 @@ public class ViewRecipeActivity extends AppCompatActivity {
 
         try {
             double newServings = Double.parseDouble(text);
+
+            if (newServings <= 0) {
+                newServings = 1;
+                editable.clear();
+                editable.append("1");
+            }
+
             Recipe original = recipeManager.getRecipeById(userId, recipeId);
             double multiplier = newServings / original.getServings();
 
@@ -209,7 +238,7 @@ public class ViewRecipeActivity extends AppCompatActivity {
 
     private void handleTimerClick(TimedInstructionStep step, ImageButton timerButton) {
         TimerDialogFragment dialog = TimerDialogFragment.newInstance(step.getSeconds(), timerButton);
-        dialog.show(getSupportFragmentManager(), "timer");
+        dialog.show(getSupportFragmentManager(), UIMessages.TIMER);
     }
 
     private void updateRecipeView(Recipe recipe) {

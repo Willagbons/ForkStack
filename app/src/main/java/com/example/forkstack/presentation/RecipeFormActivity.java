@@ -1,13 +1,19 @@
 package com.example.forkstack.presentation;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputFilter;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.forkstack.R;
@@ -19,6 +25,7 @@ import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.dtos.RecipeFormData;
 import com.example.forkstack.presentation.constants.UIMessages;
+import com.google.android.flexbox.FlexboxLayout;
 
 import java.util.List;
 import java.util.Set;
@@ -36,6 +43,11 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
     protected EditText servingsInput;
     protected EditText caloriesInput;
     protected Button saveButton;
+    protected ImageView recipeImagePreview;
+
+    private Uri imageUri = null;
+    private boolean imageRemoved = false;
+    private ActivityResultLauncher<String> imagePicker;
 
     protected String userId;
     protected abstract String getSuccessMessage();
@@ -43,6 +55,17 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        imagePicker = registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+            if (uri != null) {
+                getContentResolver().takePersistableUriPermission(
+                        uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
+                );
+                imageUri = uri;
+                recipeImagePreview.setImageURI(uri);
+            }
+        });
+
         setContentView(getLayoutResourceId());
 
         initializeDependencies();
@@ -75,6 +98,17 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
     protected abstract void saveRecipe(RecipeFormData viewModel);
 
     /**
+     * Allows subclasses to pre-populate the image preview when editing an existing recipe.
+     */
+    protected void setImageUri(String uriString) {
+        imageRemoved = false;
+        if (uriString != null) {
+            imageUri = Uri.parse(uriString);
+            recipeImagePreview.setImageURI(imageUri);
+        }
+    }
+
+    /**
      * Display a toast with a message.
      * @param message to display.
      */
@@ -84,7 +118,7 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
 
     private void initializeDependencies() {
         recipeManager = AppServices.getRecipeManager();
-        recipeValidator = new RecipeValidator();
+        recipeValidator = AppServices.getRecipeValidator();
         tagManager = AppServices.getTagManager();
     }
 
@@ -98,6 +132,7 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
         servingsInput = findViewById(R.id.input_servings);
         caloriesInput = findViewById(R.id.input_calories);
         saveButton = findViewById(R.id.btn_save_recipe);
+        recipeImagePreview = findViewById(R.id.recipe_image_preview);
 
         servingsInput.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(7) });
         caloriesInput.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(7) });
@@ -106,12 +141,12 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
         LinearLayout stepContainer = findViewById(R.id.container_steps);
         ImageButton addIngredientButton = findViewById(R.id.btn_add_ingredient);
         ImageButton addStepButton = findViewById(R.id.btn_add_step);
-        LinearLayout tagContainer = findViewById(R.id.container_tags);
-        Button addTagButton = findViewById(R.id.btn_add_tag);
+        FlexboxLayout tagContainer = findViewById(R.id.container_tags);
+        ImageButton addTagButton = findViewById(R.id.btn_add_tag);
 
-        ingredientsManager = new IngredientsViewManager(this, ingredientContainer, addIngredientButton);
-        stepsManager = new StepsViewManager(this, stepContainer, addStepButton);
-        tagsManager = new TagsViewManager(this, tagContainer, addTagButton, tagManager);
+        ingredientsManager = ViewManagerFactory.createIngredientsManager(this, ingredientContainer, addIngredientButton);
+        stepsManager = ViewManagerFactory.createStepsManager(this, stepContainer, addStepButton);
+        tagsManager = ViewManagerFactory.createTagsManager(this, tagContainer, addTagButton, tagManager);
     }
 
     /**
@@ -132,6 +167,22 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
 
     private void setupEventListeners() {
         saveButton.setOnClickListener(v -> handleSaveRecipe());
+
+        View chooseImageBtn = findViewById(R.id.btn_choose_image);
+        if (chooseImageBtn != null) {
+            chooseImageBtn.setOnClickListener(v ->
+                    imagePicker.launch("image/*")
+            );
+        }
+
+        View removeImageBtn = findViewById(R.id.btn_remove_image);
+        if (removeImageBtn != null) {
+            removeImageBtn.setOnClickListener(v -> {
+                imageUri = null;
+                imageRemoved = true;
+                recipeImagePreview.setImageResource(R.drawable.placeholder);
+            });
+        }
     }
 
     /**
@@ -143,12 +194,18 @@ public abstract class RecipeFormActivity extends AppCompatActivity {
         String description = getTrimmedTextInput(descriptionInput);
         String servingsStr = getTrimmedTextInput(servingsInput);
         String caloriesStr = getTrimmedTextInput(caloriesInput);
+        String imageUriStr;
+        if (imageRemoved) {
+            imageUriStr = "";
+        }else {
+            imageUriStr =   imageUri != null ? imageUri.toString() : null;
+        }
 
         List<Ingredient> ingredients = ingredientsManager.collectItems();
         List<InstructionStep> steps = stepsManager.collectItems();
         Set<String> tagNames = tagsManager.getSelectedTagNames();
 
-        return new RecipeFormData(name, description, servingsStr, caloriesStr, ingredients, steps, tagNames);
+        return new RecipeFormData(name, description, servingsStr, caloriesStr, imageUriStr, ingredients, steps, tagNames);
     }
 
     private String getTrimmedTextInput(EditText input) {

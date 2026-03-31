@@ -13,13 +13,9 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-
-
         DatabaseManager.initialize(this);
-        // Send the user straight to the register screen.
-        Intent intent = new Intent(this, RegisterActivity.class);
 
-        startActivity(intent);
+        startActivity(new Intent(this, RegisterActivity.class));
         finish();
     }
 }

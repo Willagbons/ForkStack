@@ -14,6 +14,7 @@ public class AddRecipeActivity extends RecipeFormActivity {
 
     @Override
     protected void onInitialized() {
+        findViewById(R.id.btn_back).setOnClickListener(v -> finish());
         ingredientsManager.addEmptyRow();
         stepsManager.addEmptyRow();
     }
@@ -23,7 +24,7 @@ public class AddRecipeActivity extends RecipeFormActivity {
         Recipe created = recipeManager.createRecipe(
                 new RecipeRequest(userId, viewModel.getName(), viewModel.getDescription(), viewModel.getServingsAsDouble(), viewModel.getCaloriesAsInt()),
                 viewModel.getIngredientList(),
-                viewModel.getStepList()
+                viewModel.getStepList(), viewModel.getImageUri()
         );
 
         for (String tagName : viewModel.getTagNames()) {

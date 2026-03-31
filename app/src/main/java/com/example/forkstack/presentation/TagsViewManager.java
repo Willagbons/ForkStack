@@ -3,11 +3,12 @@ package com.example.forkstack.presentation;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.widget.Button;
-import android.widget.LinearLayout;
+import android.widget.ImageButton;
 
 import com.example.forkstack.business.services.TagManager;
 import com.example.forkstack.models.Tag;
 import com.example.forkstack.presentation.constants.UIMessages;
+import com.google.android.flexbox.FlexboxLayout;
 
 import java.util.HashSet;
 import java.util.List;
@@ -15,15 +16,15 @@ import java.util.Set;
 
 public class TagsViewManager {
     private final Context context;
-    private final LinearLayout tagContainer;
-    private final Button addTagButton;
+    private final FlexboxLayout tagContainer;
+    private final ImageButton addTagButton;
     private final TagManager tagManager;
 
     private final Set<String> selectedTagNames = new HashSet<>();
 
     public TagsViewManager(Context context,
-                           LinearLayout tagContainer,
-                           Button addTagButton,
+                           FlexboxLayout tagContainer,
+                           ImageButton addTagButton,
                            TagManager tagManager) {
         this.context = context;
         this.tagContainer = tagContainer;
@@ -67,7 +68,8 @@ public class TagsViewManager {
 
         for (String tagName : selectedTagNames) {
             Button chip = new Button(context);
-            chip.setText(tagName + " ✕");
+            String chipText = tagName + " ✕";
+            chip.setText(chipText);
             chip.setOnClickListener(v -> {
                 selectedTagNames.remove(tagName);
                 renderTags();

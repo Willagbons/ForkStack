@@ -51,7 +51,7 @@ public class DashboardActivity extends AppCompatActivity {
 
         injectUserId();
         recipeManager = AppServices.getRecipeManager();
-        AppServices.seedSampleRecipesIfEmpty(userId);
+        AppServices.seedSampleRecipesIfEmpty(userId); // Initialize sample recipes.
 
         setupTagFilterSpinner();
 
@@ -91,8 +91,25 @@ public class DashboardActivity extends AppCompatActivity {
             public void onDeleteRecipe(Recipe recipe) {
                 confirmDelete(recipe);
             }
+
+            @Override
+            public void onDuplicateRecipe(Recipe recipe) {duplicateRecipe(recipe); }
         });
         recyclerView.setAdapter(adapter);
+    }
+
+    private void duplicateRecipe(Recipe recipe) {
+        try {
+            Recipe duplicated = recipeManager.duplicateRecipe(userId, recipe.getId());
+            Toast.makeText(
+                    this,
+                    "Duplicated \"" + recipe.getName() + "\" as \"" + duplicated.getName() + "\"",
+                    Toast.LENGTH_SHORT
+            ).show();
+            refreshList();
+        } catch (RecipeNotFoundException e) {
+            Toast.makeText(this, e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void startRecipeFormActivity(Class<?> activity, String recipeId) {
@@ -109,7 +126,7 @@ public class DashboardActivity extends AppCompatActivity {
             startActivity(intent);
         });
         findViewById(R.id.sort_button).setOnClickListener(this::showSortMenu);
-        findViewById(R.id.account_button).setOnClickListener(v -> confirmLogout());
+        findViewById(R.id.logout_button).setOnClickListener(v -> confirmLogout());
     }
 
     private void refreshList() {
@@ -164,31 +181,31 @@ public class DashboardActivity extends AppCompatActivity {
     private void showSortMenu(android.view.View view) {
         android.widget.PopupMenu menu = new android.widget.PopupMenu(this, view);
 
-        menu.getMenu().add("Created v");
-        menu.getMenu().add("Created ^");
-        menu.getMenu().add("Viewed v");
-        menu.getMenu().add("Viewed ^");
-        menu.getMenu().add("Calories v");
-        menu.getMenu().add("Calories ^");
+        menu.getMenu().add(UIMessages.SORT_CREATED_NEWEST);
+        menu.getMenu().add(UIMessages.SORT_CREATED_OLDEST);
+        menu.getMenu().add(UIMessages.SORT_VIEWED_RECENT);
+        menu.getMenu().add(UIMessages.SORT_VIEWED_OLDEST);
+        menu.getMenu().add(UIMessages.SORT_CALORIES_HIGHEST);
+        menu.getMenu().add(UIMessages.SORT_CALORIES_LOWEST);
 
         menu.setOnMenuItemClickListener(item -> {
             switch(item.getTitle().toString()) {
-                case "Created v":
+                case UIMessages.SORT_CREATED_NEWEST:
                     currentSort = RecipeSortOption.CREATED_DESC;
                     break;
-                case "Created ^":
+                case UIMessages.SORT_CREATED_OLDEST:
                     currentSort = RecipeSortOption.CREATED_ASC;
                     break;
-                case "Viewed v":
+                case UIMessages.SORT_VIEWED_RECENT:
                     currentSort = RecipeSortOption.VIEWED_DESC;
                     break;
-                case "Viewed ^":
+                case UIMessages.SORT_VIEWED_OLDEST:
                     currentSort = RecipeSortOption.VIEWED_ASC;
                     break;
-                case "Calories v":
+                case UIMessages.SORT_CALORIES_HIGHEST:
                     currentSort = RecipeSortOption.CALORIES_DESC;
                     break;
-                case "Calories ^":
+                case UIMessages.SORT_CALORIES_LOWEST:
                     currentSort = RecipeSortOption.CALORIES_ASC;
                     break;
             }

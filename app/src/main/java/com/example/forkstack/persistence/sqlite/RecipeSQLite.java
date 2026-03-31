@@ -6,6 +6,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 import androidx.sqlite.db.SupportSQLiteOpenHelper;
 
 import com.example.forkstack.business.constants.RecipeSortOption;
+import com.example.forkstack.models.Difficulty;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
@@ -66,9 +67,8 @@ public class RecipeSQLite implements RecipePersistence {
      */
     @Override
     public Recipe insertRecipe(Recipe recipe) {
-
         SupportSQLiteDatabase db = dbHelper.getWritableDatabase();
-        db.beginTransaction();//transaciton to ensure everything is inserted correctly.
+        db.beginTransaction();
         try {
             db.execSQL(RecipeSQL.INSERT_RECIPE,
                     new Object[]{
@@ -78,26 +78,24 @@ public class RecipeSQLite implements RecipePersistence {
                             recipe.getDescription(),
                             recipe.getServings(),
                             recipe.getCalories(),
+                            recipe.getDifficulty() != null ? recipe.getDifficulty().name() : null,
+                            recipe.getImagePath(),
                             recipe.getTimestamps().getCreatedAt().toEpochSecond(java.time.ZoneOffset.UTC),
                             recipe.getTimestamps().getUpdatedAt().toEpochSecond(java.time.ZoneOffset.UTC),
                             null
                     }
             );
 
-            // Insert ingredient of recipe.
             for (Ingredient ingredient : recipe.getIngredients()) {
                 ingredientRepo.insertIngredient(recipe.getId(), ingredient);
             }
 
-            // Insert steps of recipe.
             int stepNumber = 1;
-
             for (InstructionStep step : recipe.getSteps()) {
                 stepRepo.insertStep(recipe.getId(), stepNumber, step);
                 stepNumber++;
             }
 
-            // Insert tags into recipe.
             insertTags(recipe.getId(), recipe.getTagNames());
 
             db.setTransactionSuccessful();
@@ -151,18 +149,19 @@ public class RecipeSQLite implements RecipePersistence {
                             recipe.getDescription(),
                             recipe.getServings(),
                             recipe.getCalories(),
+                            recipe.getDifficulty() != null ? recipe.getDifficulty().name() : null,
+                            recipe.getImagePath(),
                             recipe.getTimestamps().getUpdatedAt().toEpochSecond(java.time.ZoneOffset.UTC),
                             recipe.getTimestamps().getLastViewedAt() == null ? null : recipe.getTimestamps().getLastViewedAt().toEpochSecond(java.time.ZoneOffset.UTC),
                             recipe.getId()
                     }
             );
-            // Update ingredients.
+
             ingredientRepo.deleteIngredientsForRecipe(recipe.getId());
             for (Ingredient ingredient : recipe.getIngredients()) {
                 ingredientRepo.insertIngredient(recipe.getId(), ingredient);
             }
 
-            // Update steps.
             stepRepo.deleteStepsForRecipe(recipe.getId());
             int stepNumber = 1;
             for (InstructionStep step : recipe.getSteps()) {
@@ -170,13 +169,11 @@ public class RecipeSQLite implements RecipePersistence {
                 stepNumber++;
             }
 
-            // remove old tag mappings
             db.execSQL(
                     "DELETE FROM recipe_tags WHERE recipe_id = ?",
                     new Object[]{recipe.getId()}
             );
 
-            // reinsert current tags
             insertTags(recipe.getId(), recipe.getTagNames());
             db.setTransactionSuccessful();
         } finally {
@@ -210,6 +207,8 @@ public class RecipeSQLite implements RecipePersistence {
         String description = cursor.getString(cursor.getColumnIndexOrThrow("description"));
         double servings = cursor.getDouble(cursor.getColumnIndexOrThrow("servings"));
         int calories = cursor.getInt(cursor.getColumnIndexOrThrow("calories"));
+        int imageIndex = cursor.getColumnIndexOrThrow("image_path");
+        String imagePath = cursor.isNull(imageIndex) ? null : cursor.getString(imageIndex);
 
         long createdAt = cursor.getLong(cursor.getColumnIndexOrThrow("created_at"));
         long updatedAt = cursor.getLong(cursor.getColumnIndexOrThrow("updated_at"));
@@ -217,11 +216,17 @@ public class RecipeSQLite implements RecipePersistence {
         int viewedIndex = cursor.getColumnIndexOrThrow("last_viewed_at");
         Long lastViewed = cursor.isNull(viewedIndex) ? null : cursor.getLong(viewedIndex);
 
+        int difficultyIndex = cursor.getColumnIndexOrThrow("difficulty");
+        Difficulty difficulty = cursor.isNull(difficultyIndex)
+                ? null
+                : Difficulty.valueOf(cursor.getString(difficultyIndex));
+
         //new time stamp object
         Timestamps timestamps = new Timestamps(createdAt, updatedAt, lastViewed);
 
         //new recipe object with the timestamps
-        Recipe recipe = new Recipe(id, new RecipeRequest(userId, name, description, servings, calories), timestamps);
+        Recipe recipe = new Recipe(id, new RecipeRequest(userId, name, description, servings, calories), difficulty, timestamps);
+        recipe.setImagePath(imagePath);
 
         // load ingredients for this recipe.
         List<Ingredient> ingredients = ingredientRepo.getIngredientsForRecipe(id);
