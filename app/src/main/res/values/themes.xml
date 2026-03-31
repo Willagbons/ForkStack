@@ -8,5 +8,9 @@
         <item name="android:windowBackground">@color/white</item>
     </style>
 
+    <style name="ShapeAppearance.App.Circle" parent="">
+        <item name="cornerSize">50%</item>
+    </style>
+
     <style name="Theme.ForkStack" parent="Base.Theme.ForkStack" />
 </resources>
