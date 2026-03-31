@@ -51,9 +51,7 @@ public class DashboardActivity extends AppCompatActivity {
 
         injectUserId();
         recipeManager = AppServices.getRecipeManager();
-        String pastaImage = "android.resource://com.example.forkstack/" + R.drawable.recipe_pasta;
-        String eggsImage = "android.resource://com.example.forkstack/" + R.drawable.recipe_eggs;
-        AppServices.seedSampleRecipesIfEmpty(userId, pastaImage, eggsImage);
+        initializeSampleRecipes();
 
         setupTagFilterSpinner();
 
@@ -74,6 +72,12 @@ public class DashboardActivity extends AppCompatActivity {
             Toast.makeText(this, UIMessages.NO_USER_LOGGED_IN, Toast.LENGTH_SHORT).show();
             finish();
         }
+    }
+
+    private void initializeSampleRecipes() {
+        String pastaImage = "android.resource://com.example.forkstack/" + R.drawable.recipe_pasta;
+        String eggsImage = "android.resource://com.example.forkstack/" + R.drawable.recipe_eggs;
+        AppServices.seedSampleRecipesIfEmpty(userId, pastaImage, eggsImage);
     }
 
     private void setupRecyclerView(RecyclerView recyclerView) {
