@@ -14,6 +14,7 @@ import static androidx.test.espresso.matcher.RootMatchers.isPlatformPopup;
 import static androidx.test.espresso.matcher.ViewMatchers.hasDescendant;
 import static androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
+import static androidx.test.espresso.matcher.ViewMatchers.isRoot;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.hamcrest.CoreMatchers.allOf;
@@ -79,6 +80,8 @@ public class DashboardRobot {
     public DashboardRobot addRecipe(String name, String description, String servings, String calories) {
 
         clickAddRecipe();
+        onView(withId(R.id.input_recipe_name))
+                .check(matches(isDisplayed()));
 
         typeRecipeName(name);
         typeDescription(description);
@@ -91,6 +94,8 @@ public class DashboardRobot {
         fillFirstStep("Mix everything", "60");
 
         clickSaveRecipe();
+        onView(withId(R.id.recipe_list))
+                .check(matches(isDisplayed()));
 
         return this;
     }
@@ -241,6 +246,8 @@ public class DashboardRobot {
         onView(withText("DELETE"))
                 .inRoot(isDialog())
                 .perform(click());
+
+        onView(isRoot()).perform(waitFor(300));
     }
 
     public void clickDuplicateFromMenu() {
@@ -248,6 +255,8 @@ public class DashboardRobot {
                 .inRoot(isPlatformPopup())
                 .atPosition(1)
                 .perform(click());
+
+        onView(isRoot()).perform(waitFor(300));
     }
 
 
@@ -259,6 +268,8 @@ public class DashboardRobot {
     public void changeServings(String value) {
         onView(withId(R.id.recipe_servings_input))
                 .perform(replaceText(value), closeSoftKeyboard());
+
+        onView(isRoot()).perform(waitFor(300));
     }
 
     public void assertIngredientVisible(String text) {
@@ -329,6 +340,25 @@ public class DashboardRobot {
                 ));
 
         return this;
+    }
+
+    public static ViewAction waitFor(long millis) {
+        return new ViewAction() {
+            @Override
+            public Matcher<View> getConstraints() {
+                return isRoot();
+            }
+
+            @Override
+            public String getDescription() {
+                return "wait for " + millis + " milliseconds";
+            }
+
+            @Override
+            public void perform(UiController uiController, View view) {
+                uiController.loopMainThreadForAtLeast(millis);
+            }
+        };
     }
 
 
