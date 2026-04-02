@@ -10,8 +10,8 @@ export default function Hero() {
 			}}
 		>
 			<div>
-				<h2>ForkStack</h2>
-				<h3>Recipe Collection App</h3>
+				<h2 className='text-6xl'>ForkStack</h2>
+				<h3 className='text-3xl'>Recipe Collection App</h3>
 			</div>
 		</div>
 	)

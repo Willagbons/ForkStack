@@ -1,14 +1,18 @@
 import { Link } from "react-router-dom"
+import logo from "../assets/forkstack_logo.png"
 
 export default function Header() {
 	return (
-		<header className='flex justify-between items-center bg-primary px-48 py-4 text-white'>
-			<h2>ForkStack</h2>
+		<header className='flex justify-between items-center border-b-gray-200 border-b-2 px-48 py-4'>
+			<div className='flex gap-4'>
+				<img src={logo} style={{ width: 24 }} />
+				<h2>ForkStack</h2>
+			</div>
 			<nav>
-				<Link to='/' className='text-white hover:text-gray-300 mx-2'>
+				<Link to='/' className='hover:text-gray-500 mx-2'>
 					Home
 				</Link>
-				<Link to='/development' className='text-white hover:text-gray-300 mx-2'>
+				<Link to='/development' className='hover:text-gray-500 mx-2'>
 					Development
 				</Link>
 			</nav>
