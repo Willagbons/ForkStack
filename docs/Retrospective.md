@@ -25,6 +25,5 @@ Finally, we made sure that all screens display the correct image. If a recipe ha
 - Integration tests now verify that image paths are properly stored and retrieved through SQLite.
 - End-to-End tests confirm that the full image upload flow works as expected from the user’s perspective.
 
-These improvements show that the feature is now fully functional and integrated across all layers of the application.
 
 ## Velocity Graph
