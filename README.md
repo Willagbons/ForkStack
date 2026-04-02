@@ -18,9 +18,17 @@ ForkStack is an innovative recipe collection system with AI-assisted features, d
 - [User Stories](https://code.cs.umanitoba.ca/comp3350-winter2026/A01-G13/-/issues?sort=created_date&state=opened&label_name%5B%5D=User%20Story&first_page_size=20) 
 - [Features](https://code.cs.umanitoba.ca/comp3350-winter2026/A01-G13/-/issues?sort=created_date&state=opened&label_name%5B%5D=Feature&first_page_size=20)
 
-### Architecture
-- [Architecture Overview](docs/architecture.md) – Describes system design.  
-- [Architecture Diagram](docs/architecture-2.png) – Visual representation of the system design.
+### Additional Documentation
+ 
+- [Programming Standards](docs/programming-standard.md)
+- [Retrospective](docs/retrospective.md)
+- [Version Control](docs/version-control.md) 
+
+---
+
+## Architecture
+- [Architecture Overview](docs/architecture.md)
+- [Architecture Diagram](docs/architecture-2.png)
 
 ```
 com.example.forkstack
@@ -41,9 +49,30 @@ com.example.forkstack
 └── application/      // Composition root (wiring dependencies)
 
 ```
+---
 
-### Additional Documentation
+## Dependencies
 
-* [Programming Standards](docs/programming-standard.md) – Guidelines for consistent code and commenting.
-* [Retrospective](docs/retrospective.md) – Lessons learned and reflections.
-* [Version Control](docs/version-control.md) – Git management.
+
+---
+
+## Test Execution Instructions 
+
+### Unit Tests
+
+Run with:
+```
+./gradlew testDebugUnitTest
+```
+### Integration and End-to-End Tests
+
+Run with:
+```
+./gradlew connectedDebugAndroidTest
+```
+### All tests
+
+Run with:
+```
+./gradlew testDebugUnitTest connectedDebugAndroidTest
+```
