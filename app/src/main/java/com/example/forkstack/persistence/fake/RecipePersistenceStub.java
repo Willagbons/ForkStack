@@ -1,5 +1,6 @@
 package com.example.forkstack.persistence.fake;
 
+import com.example.forkstack.models.Difficulty;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.persistence.RecipePersistence;
 import com.example.forkstack.persistence.sqlite.RecipeSortType;
@@ -7,6 +8,7 @@ import com.example.forkstack.persistence.sqlite.RecipeSortType;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 
 public class RecipePersistenceStub implements RecipePersistence{
@@ -81,7 +83,7 @@ public class RecipePersistenceStub implements RecipePersistence{
     }
 
     @Override
-    public List<Recipe> getRecipes(String userId, String tagFilter, RecipeSortType sortOption) {
+    public List<Recipe> getRecipes(String userId, Set<String> tags, Difficulty difficulty, RecipeSortType sortOption) {
         return Collections.emptyList();
     }
 

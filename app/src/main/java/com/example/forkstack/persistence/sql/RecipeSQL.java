@@ -76,20 +76,32 @@ public class RecipeSQL {
 
 
 
-    public static String getRecipesQuery(boolean hasTagFilter, RecipeSortType sortOption) {
-        String base;
+    public static String getRecipesQuery(boolean hasTagFilter, boolean hasDifficultyFilter, int tagCount, RecipeSortType sortOption) {
+        StringBuilder query = new StringBuilder("SELECT r.* FROM " + TABLE_NAME + " r");
 
-        if (!hasTagFilter) {
-            base = "SELECT * FROM " + TABLE_NAME +
-                    " WHERE " + USER_ID + " = ?";
-        } else {
-            base = "SELECT r.* FROM " + TABLE_NAME + " r " +
-                    "JOIN " + TagSQL.RECIPE_TAGS_TABLE + " rt " +
-                    "ON r." + ID + " = rt." + TagSQL.RECIPE_ID + " " +
-                    "WHERE r." + USER_ID + " = ? AND rt." + TagSQL.TAG_NAME + " = ?";
+        if (hasTagFilter) {
+            query.append(" JOIN ").append(TagSQL.RECIPE_TAGS_TABLE).append(" rt ")
+                    .append("ON r.").append(ID).append(" = rt.").append(TagSQL.RECIPE_ID);
         }
 
-        return base + " ORDER BY " + getOrderBy(sortOption);
+        query.append(" WHERE r.").append(USER_ID).append(" = ?");
+
+        if (hasDifficultyFilter) {
+            query.append(" AND r.").append(DIFFICULTY).append(" = ?");
+        }
+
+        if (hasTagFilter) {
+            query.append(" AND rt.").append(TagSQL.TAG_NAME).append(" IN (");
+            for (int i = 0; i < tagCount; i++) {
+                query.append("?");
+                if (i < tagCount - 1) {
+                    query.append(",");
+                }
+            }
+            query.append(")");
+        }
+
+        return query.append(" ORDER BY ").append(getOrderBy(sortOption)).toString();
     }
 
     public static String getOrderBy(RecipeSortType sortOption) {

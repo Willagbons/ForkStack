@@ -6,6 +6,7 @@ import com.example.forkstack.business.validation.RecipeNotFoundException;
 import com.example.forkstack.business.validation.RecipeValidator;
 import com.example.forkstack.business.validation.TagValidator;
 import com.example.forkstack.business.validation.UserValidator;
+import com.example.forkstack.models.Difficulty;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
@@ -13,6 +14,7 @@ import com.example.forkstack.models.TimedInstructionStep;
 import com.example.forkstack.models.dtos.RecipeRequest;
 import com.example.forkstack.persistence.RecipePersistence;
 import com.example.forkstack.persistence.sqlite.RecipeSortType;
+import com.example.forkstack.presentation.RecipeFilter;
 
 import java.util.List;
 import java.util.Set;
@@ -84,7 +86,7 @@ public class RecipeManagerImpl implements RecipeManager {
         Recipe existing = recipePersistence.getRecipeById(req.getUserId(), recipeId);
         if (existing == null) throw new RecipeNotFoundException(ValidationMessages.RECIPE_NOT_FOUND);
 
-        setRecipe(existing, req.getName(), req.getDescription(), req.getServings(), ingredients, steps, imageUri);
+        setRecipe(existing, req.getName(), req.getDescription(), req.getServings(), req.getCalories(), ingredients, steps, imageUri);
 
         existing.setDifficulty(difficultyEstimator.getRecipeDifficulty(existing));
 
@@ -214,24 +216,47 @@ public class RecipeManagerImpl implements RecipeManager {
         return updated;
     }
 
-    public List<Recipe> getRecipes(String userId, String tagFilter, RecipeSortOption sortOption) {
+    public List<Recipe> getRecipes(String userId, RecipeFilter filter, RecipeSortOption sortOption) {
         userValidator.validateUserId(userId);
-        if (tagFilter != null) {
-            tagFilter = tagManager.normalize(tagFilter);
-        }
 
-        List<Recipe> recipes = recipePersistence.getRecipes(userId, tagFilter, mapSortOption(sortOption));
-        ensureDifficulty(recipes);
+        Set<String> tags = extractTags(filter);
+        Difficulty difficulty = extractDifficulty(filter);
+
+        List<Recipe> recipes = recipePersistence.getRecipes(
+                userId,
+                tags,
+                difficulty,
+                mapSortOption(sortOption)
+        );
+
         return recipes;
     }
 
+    private Set<String> extractTags(RecipeFilter filter) {
+        Set<String> tags = null;
+        if (filter != null && !filter.getActiveTags().isEmpty()) {
+            tags = filter.getActiveTags();
+        }
+
+        return tags;
+    }
+
+    private Difficulty extractDifficulty(RecipeFilter filter) {
+        Difficulty difficulty = null;
+        if (filter != null) {
+            difficulty = filter.getDifficulty();
+        }
+
+        return difficulty;
+    }
+
     private void setRecipe(Recipe recipe, String name, String description, double servings,
-                           List<Ingredient> ingredients, List<InstructionStep> steps, String imageUri) {
+                           int calories, List<Ingredient> ingredients, List<InstructionStep> steps, String imageUri) {
         recipe.setName(name.trim());
         recipe.setDescription(description.trim());
         recipe.setServings(servings);
+        recipe.setCalories(calories);
         recipe.setImagePath(imageUri);
-
 
         recipe.clearIngredients();
         populateIngredients(recipe, ingredients);

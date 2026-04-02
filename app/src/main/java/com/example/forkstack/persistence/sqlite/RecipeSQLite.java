@@ -256,20 +256,37 @@ public class RecipeSQLite implements RecipePersistence {
      */
 
     @Override
-    public List<Recipe> getRecipes(String userId, String tagFilter, RecipeSortType sortOption) {
+    public List<Recipe> getRecipes(String userId, Set<String> tags, Difficulty difficulty, RecipeSortType sortOption) {
         SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
-        boolean hasTag = tagFilter != null;
 
-        String query = RecipeSQL.getRecipesQuery(hasTag, sortOption);
-        Object[] args = hasTag ? new Object[]{userId, tagFilter} : new Object[]{userId};
+        boolean hasTag = tags != null && !tags.isEmpty();
+        boolean hasDifficulty = difficulty != null;
+        int tagCount = hasTag ? tags.size() : 0;
 
-        Cursor cursor = db.query(query, args);
-        List<Recipe> recipes = new ArrayList<>();
-        while (cursor.moveToNext()) {
-            recipes.add(mapRecipe(cursor));
+        String query = RecipeSQL.getRecipesQuery(hasTag, hasDifficulty, tagCount, sortOption);
+
+        List<Object> argsList = new ArrayList<>();
+        argsList.add(userId);
+
+        if (hasDifficulty) {
+            argsList.add(difficulty.name());
         }
 
-        cursor.close();
+        if (hasTag) {
+            argsList.addAll(tags);
+        }
+
+        Cursor cursor = db.query(query, argsList.toArray());
+        List<Recipe> recipes = new ArrayList<>();
+
+        try {
+            while (cursor.moveToNext()) {
+                recipes.add(mapRecipe(cursor));
+            }
+        } finally {
+            cursor.close();
+        }
+
         return recipes;
     }
 

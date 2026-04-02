@@ -41,4 +41,8 @@ public final class UIMessages {
     public static final String SORT_VIEWED_OLDEST     = "Least Recently Viewed";
     public static final String SORT_CALORIES_HIGHEST  = "Calories (Highest First)";
     public static final String SORT_CALORIES_LOWEST   = "Calories (Lowest First)";
+
+    public static final String FILTER_BY_TAGS         = "Filter by Tags";
+    public static final String OK                     = "OK";
+    public static final String ALL_DIFFICULTIES       = "All Difficulties";
 }
