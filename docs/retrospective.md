@@ -27,3 +27,5 @@ Finally, we made sure that all screens display the correct image. If a recipe ha
 
 
 ## Velocity Graph
+
+![Velocity Graph](velocity-graph.png)
