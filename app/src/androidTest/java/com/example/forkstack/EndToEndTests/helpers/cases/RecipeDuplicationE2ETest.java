@@ -1,7 +1,7 @@
-package com.example.forkstack.cases;
+package com.example.forkstack.EndToEndTests.helpers.cases;
 
-import com.example.forkstack.helpers.DashboardRobot;
-import com.example.forkstack.helpers.TestUtils;
+import com.example.forkstack.EndToEndTests.helpers.DashboardRobot;
+import com.example.forkstack.EndToEndTests.helpers.TestUtils;
 
 import org.junit.Test;
 

@@ -1,4 +1,4 @@
-package com.example.forkstack.cases;
+package com.example.forkstack.EndToEndTests.helpers.cases;
 
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;

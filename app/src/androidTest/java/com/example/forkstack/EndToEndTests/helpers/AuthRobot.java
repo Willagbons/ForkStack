@@ -1,4 +1,4 @@
-package com.example.forkstack.helpers;
+package com.example.forkstack.EndToEndTests.helpers;
 
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;

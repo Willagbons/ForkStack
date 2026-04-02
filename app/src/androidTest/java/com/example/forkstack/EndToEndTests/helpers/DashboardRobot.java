@@ -1,4 +1,4 @@
-package com.example.forkstack.helpers;
+package com.example.forkstack.EndToEndTests.helpers;
 
 import static androidx.test.espresso.Espresso.onData;
 import static androidx.test.espresso.Espresso.onView;
@@ -18,6 +18,8 @@ import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.hamcrest.CoreMatchers.allOf;
 import static org.hamcrest.CoreMatchers.anything;
+import static org.hamcrest.CoreMatchers.containsString;
+import static org.hamcrest.Matchers.hasToString;
 
 import android.view.View;
 
@@ -100,7 +102,6 @@ public class DashboardRobot {
     }
 
 
-    //edit recipe
 
     public DashboardRobot openFirstRecipe() {
         onView(withId(R.id.recipe_list))
@@ -285,4 +286,50 @@ public class DashboardRobot {
                 ))));
         return this;
     }
+
+    public DashboardRobot openSortMenu() {
+        onView(withId(R.id.sort_button))
+                .perform(click());
+        return this;
+    }
+
+    public DashboardRobot selectSortOption(String optionText) {
+        onData(hasToString(containsString(optionText)))
+                .inRoot(isPlatformPopup())
+                .perform(click());
+        return this;
+    }
+
+    public DashboardRobot assertRecipeAtPosition(int position, String recipeName) {
+
+        onView(withId(R.id.recipe_list))
+                .perform(RecyclerViewActions.scrollToPosition(position));
+
+        onView(withId(R.id.recipe_list))
+                .perform(RecyclerViewActions.actionOnItemAtPosition(
+                        position,
+                        new ViewAction() {
+                            @Override
+                            public Matcher<View> getConstraints() {
+                                return isAssignableFrom(View.class);
+                            }
+
+                            @Override
+                            public String getDescription() {
+                                return "Check item at position";
+                            }
+
+                            @Override
+                            public void perform(UiController uiController, View view) {
+                                if (!hasDescendant(withText(recipeName)).matches(view)) {
+                                    throw new AssertionError("Expected recipe not found at position " + position);
+                                }
+                            }
+                        }
+                ));
+
+        return this;
+    }
+
+
 }

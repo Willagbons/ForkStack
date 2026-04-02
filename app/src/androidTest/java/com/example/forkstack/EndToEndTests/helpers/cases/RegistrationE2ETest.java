@@ -1,9 +1,9 @@
-package com.example.forkstack.cases;
+package com.example.forkstack.EndToEndTests.helpers.cases;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.example.forkstack.helpers.AuthRobot;
-import com.example.forkstack.helpers.TestUtils;
+import com.example.forkstack.EndToEndTests.helpers.AuthRobot;
+import com.example.forkstack.EndToEndTests.helpers.TestUtils;
 import com.example.forkstack.presentation.RegisterActivity;
 
 import org.junit.Test;
