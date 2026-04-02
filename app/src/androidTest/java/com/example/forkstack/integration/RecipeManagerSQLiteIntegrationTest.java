@@ -2,6 +2,7 @@ package com.example.forkstack.integration;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -10,11 +11,16 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.example.forkstack.application.AppServices;
 import com.example.forkstack.application.DatabaseManager;
+import com.example.forkstack.business.constants.RecipeSortOption;
 import com.example.forkstack.business.services.RecipeManager;
 import com.example.forkstack.business.services.UserService;
 import com.example.forkstack.business.validation.RecipeNotFoundException;
 import com.example.forkstack.business.validation.ValidationException;
+import com.example.forkstack.models.Ingredient;
+import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
+import com.example.forkstack.models.TimedInstructionStep;
+import com.example.forkstack.models.Unit;
 import com.example.forkstack.models.User;
 import com.example.forkstack.models.dtos.RecipeRequest;
 import com.example.forkstack.models.dtos.RegisterRequest;
@@ -159,5 +165,222 @@ public class RecipeManagerSQLiteIntegrationTest extends BaseSQLiteIntegrationTes
         Recipe created = recipeManager.createRecipe(req(user.getId(), "Burger", "Big burger", 1.0));
 
         assertThrows(ValidationException.class, () -> recipeManager.addTag(user.getId(), created.getId(), "Not A Real Tag"));
+    }
+
+    @Test
+    public void testIngredientsAndStepsPersist_WhenRecipeCreated_ThenReloadMatchesOriginal() {
+        User user = userService.register(new RegisterRequest("ingsteps", "ingsteps@test.com", "password123"));
+
+        Recipe created = recipeManager.createRecipe(
+                new RecipeRequest(user.getId(), "Pasta Bake", "Cheesy pasta", 4.0, 700),
+                List.of(
+                        new Ingredient("Pasta", 500, Unit.GRAMS),
+                        new Ingredient("Cheese", 200, Unit.GRAMS)
+                ),
+                List.of(
+                        new InstructionStep("Boil pasta"),
+                        new TimedInstructionStep("Bake in oven", 1800)
+                ),
+                null
+        );
+
+        Recipe fetched = recipeManager.getRecipeById(user.getId(), created.getId());
+
+        assertEquals(2, fetched.getIngredients().size());
+
+        assertTrue(fetched.getIngredients().stream().anyMatch(i ->
+                i.getName().equals("Pasta") &&
+                        i.getQuantity() == 500.0 &&
+                        i.getUnit() == Unit.GRAMS
+        ));
+
+        assertTrue(fetched.getIngredients().stream().anyMatch(i ->
+                i.getName().equals("Cheese") &&
+                        i.getQuantity() == 200.0 &&
+                        i.getUnit() == Unit.GRAMS
+        ));
+
+        assertEquals(2, fetched.getSteps().size());
+
+        assertTrue(fetched.getSteps().stream().anyMatch(s ->
+                s.getDescription().equals("Boil pasta")
+        ));
+
+        assertTrue(fetched.getSteps().stream().anyMatch(s ->
+                s.getDescription().equals("Bake in oven") &&
+                        s instanceof TimedInstructionStep &&
+                        ((TimedInstructionStep) s).getSeconds() == 1800
+        ));
+    }
+
+    @Test
+    public void testIngredientsAndStepsPersist_WhenRecipeUpdated_ThenReloadReflectsChanges() {
+        User user = userService.register(new RegisterRequest("updatesteps", "updatesteps@test.com", "password123"));
+
+        Recipe created = recipeManager.createRecipe(
+                new RecipeRequest(user.getId(), "Soup", "Simple soup", 2.0, 200),
+                List.of(
+                        new Ingredient("Water", 500, Unit.MILLILITERS)
+                ),
+                List.of(
+                        new InstructionStep("Boil water")
+                ),
+                null
+        );
+
+        recipeManager.updateRecipe(
+                created.getId(),
+                new RecipeRequest(user.getId(), "Loaded Soup", "Soup with vegetables", 3.0, 350),
+                List.of(
+                        new Ingredient("Water", 750, Unit.MILLILITERS),
+                        new Ingredient("Carrots", 2, Unit.NONE)
+                ),
+                List.of(
+                        new InstructionStep("Prep vegetables"),
+                        new TimedInstructionStep("Simmer", 1200)
+                ),
+                null
+        );
+
+        Recipe fetched = recipeManager.getRecipeById(user.getId(), created.getId());
+
+        assertEquals(2, fetched.getIngredients().size());
+
+        assertTrue(fetched.getIngredients().stream().anyMatch(i ->
+                i.getName().equals("Water") &&
+                        i.getQuantity() == 750.0
+        ));
+
+        assertTrue(fetched.getIngredients().stream().anyMatch(i ->
+                i.getName().equals("Carrots") &&
+                        i.getQuantity() == 2.0
+        ));
+
+        assertEquals(2, fetched.getSteps().size());
+
+        assertTrue(fetched.getSteps().stream().anyMatch(s ->
+                s.getDescription().equals("Prep vegetables")
+        ));
+
+        assertTrue(fetched.getSteps().stream().anyMatch(s ->
+                s.getDescription().equals("Simmer") &&
+                        s instanceof TimedInstructionStep &&
+                        ((TimedInstructionStep) s).getSeconds() == 1200
+        ));
+    }
+
+    @Test
+    public void testImagePathPersists_WhenRecipeCreatedAndUpdated_ThenReloadMatchesSavedImage() {
+        User user = userService.register(new RegisterRequest("imageuser", "imageuser@test.com", "password123"));
+
+        String initialImage = "android.resource://com.example.forkstack/123";
+        String updatedImage = "android.resource://com.example.forkstack/456";
+
+        Recipe created = recipeManager.createRecipe(
+                new RecipeRequest(user.getId(), "Image Recipe", "Has image", 2.0, 100),
+                List.of(),
+                List.of(),
+                initialImage
+        );
+
+        Recipe fetchedAfterCreate = recipeManager.getRecipeById(user.getId(), created.getId());
+        assertEquals(initialImage, fetchedAfterCreate.getImagePath());
+
+        recipeManager.updateRecipe(
+                created.getId(),
+                new RecipeRequest(user.getId(), "Image Recipe Updated", "Has updated image", 2.0, 100),
+                List.of(),
+                List.of(),
+                updatedImage
+        );
+
+        Recipe fetchedAfterUpdate = recipeManager.getRecipeById(user.getId(), created.getId());
+        assertEquals(updatedImage, fetchedAfterUpdate.getImagePath());
+    }
+
+    @Test
+    public void testDuplicateRecipePersists_WhenRecipeDuplicated_ThenDuplicateHasCopiedDataAndDifferentId() {
+        User user = userService.register(new RegisterRequest("dupuser", "dupuser@test.com", "password123"));
+
+        Recipe original = recipeManager.createRecipe(
+                new RecipeRequest(user.getId(), "Original Pasta", "Original recipe", 2.0, 500),
+                List.of(
+                        new Ingredient("Pasta", 200, Unit.GRAMS)
+                ),
+                List.of(
+                        new InstructionStep("Boil pasta"),
+                        new TimedInstructionStep("Cook sauce", 900)
+                ),
+                "android.resource://com.example.forkstack/999"
+        );
+
+        recipeManager.addTag(user.getId(), original.getId(), "Vegetarian");
+
+        Recipe duplicate = recipeManager.duplicateRecipe(user.getId(), original.getId());
+
+        Recipe fetchedDuplicate = recipeManager.getRecipeById(user.getId(), duplicate.getId());
+        Recipe fetchedOriginal = recipeManager.getRecipeById(user.getId(), original.getId());
+
+        assertNotNull(fetchedDuplicate);
+        assertNotEquals(fetchedOriginal.getId(), fetchedDuplicate.getId());
+        assertEquals("Copy of " + fetchedOriginal.getName(), fetchedDuplicate.getName());
+        assertEquals(fetchedOriginal.getDescription(), fetchedDuplicate.getDescription());
+        assertEquals(fetchedOriginal.getServings(), fetchedDuplicate.getServings(), 0.0);
+        assertEquals(fetchedOriginal.getCalories(), fetchedDuplicate.getCalories());
+        assertEquals(fetchedOriginal.getImagePath(), fetchedDuplicate.getImagePath());
+
+        assertEquals(1, fetchedDuplicate.getIngredients().size());
+        assertEquals("Pasta", fetchedDuplicate.getIngredients().get(0).getName());
+
+        assertEquals(2, fetchedDuplicate.getSteps().size());
+        assertTrue(fetchedDuplicate.getSteps().get(1) instanceof TimedInstructionStep);
+
+        assertTrue(fetchedDuplicate.getTagNames().contains("Vegetarian"));
+    }
+
+    @Test
+    public void testGetRecipesSupportsTagFilterAndSorting_WhenRecipesExist_ThenResultsMatchQuery() {
+        User user = userService.register(new RegisterRequest("sortuser", "sortuser@test.com", "password123"));
+
+        Recipe highCal = recipeManager.createRecipe(
+                new RecipeRequest(user.getId(), "Burger", "High calories", 1.0, 900)
+        );
+        Recipe lowCal = recipeManager.createRecipe(
+                new RecipeRequest(user.getId(), "Salad", "Low calories", 1.0, 200)
+        );
+        Recipe midCal = recipeManager.createRecipe(
+                new RecipeRequest(user.getId(), "Pasta", "Medium calories", 1.0, 500)
+        );
+
+        recipeManager.addTag(user.getId(), highCal.getId(), "High-Calorie");
+        recipeManager.addTag(user.getId(), lowCal.getId(), "Vegetarian");
+        recipeManager.addTag(user.getId(), midCal.getId(), "Vegetarian");
+
+        List<Recipe> vegetarianRecipes =
+                recipeManager.getRecipes(user.getId(), "Vegetarian",
+                        RecipeSortOption.CREATED_DESC);
+
+        assertEquals(2, vegetarianRecipes.size());
+        for (Recipe recipe : vegetarianRecipes) {
+            assertTrue(recipe.getTagNames().contains("Vegetarian"));
+        }
+
+        List<Recipe> caloriesAsc =
+                recipeManager.getRecipes(user.getId(), null,
+                        RecipeSortOption.CALORIES_ASC);
+
+        assertEquals(3, caloriesAsc.size());
+        assertEquals("Salad", caloriesAsc.get(0).getName());
+        assertEquals("Pasta", caloriesAsc.get(1).getName());
+        assertEquals("Burger", caloriesAsc.get(2).getName());
+
+        List<Recipe> caloriesDesc =
+                recipeManager.getRecipes(user.getId(), null,
+                        RecipeSortOption.CALORIES_DESC);
+
+        assertEquals(3, caloriesDesc.size());
+        assertEquals("Burger", caloriesDesc.get(0).getName());
+        assertEquals("Pasta", caloriesDesc.get(1).getName());
+        assertEquals("Salad", caloriesDesc.get(2).getName());
     }
 }
