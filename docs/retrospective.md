@@ -26,6 +26,6 @@ Finally, we made sure that all screens display the correct image. If a recipe ha
 - End-to-End tests confirm that the full image upload flow works as expected from the user’s perspective.
 
 
-## Velocity Graph
-
+## Velocity Chart
+We measured our velocity using total hours worked per iteration. Overall, the chart shows that we did a pretty good job managing and delegating tasks across all three iterations, with time spent remaining relatively consistent and close to our estimates in Iterations 1 and 2. In Iteration 3, however, we had to reduced our workload after realizing that some planned features were outside the scope of the course. We moved these items to a “Future” iteration. As a result, the total hours spent in Iteration 3 were lower than in previous iterations.
 ![Velocity Graph](velocity-graph.png)
