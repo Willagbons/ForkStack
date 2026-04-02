@@ -28,7 +28,7 @@ ForkStack is an innovative recipe collection system that lets users create, mana
 
 ## Architecture
 - [Architecture Overview](docs/architecture.md)
-- [Architecture Diagram](docs/architecture-2.png)
+- [Architecture Diagram](docs/architecture-3.png)
 
 ```
 com.example.forkstack
