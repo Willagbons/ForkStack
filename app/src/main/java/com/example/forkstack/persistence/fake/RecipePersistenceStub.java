@@ -85,5 +85,10 @@ public class RecipePersistenceStub implements RecipePersistence{
         return Collections.emptyList();
     }
 
+    @Override
+    public List<Recipe> searchRecipes(String userId, String trim) {
+        return Collections.emptyList();
+    }
+
 
 }

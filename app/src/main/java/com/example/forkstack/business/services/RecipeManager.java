@@ -53,4 +53,6 @@ public interface RecipeManager {
     List<Recipe> getRecipes(String userId, String activeTagFilter, RecipeSortOption currentSort);
 
     Recipe duplicateRecipe(String userId, String recipeId);
+
+    List<Recipe> searchRecipes(String userId, String query);
 }

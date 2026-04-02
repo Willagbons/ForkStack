@@ -246,4 +246,5 @@ public class AppServices {
         manager.addTag(userId, eggs.getId(), "Under 30 Minutes");
         manager.addTag(userId, eggs.getId(), "Low-Fat");
     }
+
 }

@@ -21,4 +21,6 @@ public interface RecipePersistence {
 
 
     List<Recipe> getRecipes(String userId, String tagFilter, RecipeSortType sortOption);
+
+    List<Recipe> searchRecipes(String userId, String trim);
 }
