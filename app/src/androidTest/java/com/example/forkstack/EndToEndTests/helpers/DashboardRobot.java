@@ -113,7 +113,7 @@ public class DashboardRobot {
         onView(withId(R.id.edit_recipe_button))
                 .perform(scrollTo(), click());
 
-        // 🔥 ensure we are now on UPDATE screen
+
         onView(withId(R.id.input_recipe_name))
                 .check(matches(isDisplayed()));
 

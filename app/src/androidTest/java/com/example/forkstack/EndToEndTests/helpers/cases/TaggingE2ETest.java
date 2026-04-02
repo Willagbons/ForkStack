@@ -9,7 +9,7 @@ public class TaggingE2ETest {
     @Test
     public void userCanAddTagToRecipe() {
 
-        String unique = String.valueOf(System.currentTimeMillis());
+        String unique = java.util.UUID.randomUUID().toString().substring(0, 8);
         String username = "user" + unique;
 
         TestUtils.launchLoggedInUser(
