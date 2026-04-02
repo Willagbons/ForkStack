@@ -110,4 +110,10 @@ public class RecipeSQL {
                 return CREATED_AT + " DESC";
         }
     }
+
+    public static String getSearchQuery() {
+        return "SELECT * FROM " + TABLE_NAME + " WHERE "
+                + USER_ID + " = ? AND (LOWER(" + NAME + ") LIKE LOWER(?) OR LOWER("
+                + DESCRIPTION + ") LIKE LOWER(?))";
+    }
 }

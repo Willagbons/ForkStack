@@ -325,4 +325,16 @@ public class RecipeManagerImpl implements RecipeManager {
             ensureDifficulty(recipe);
         }
     }
+
+    public List<Recipe> searchRecipes(String userId, String query) {
+        userValidator.validateUserId(userId);
+
+        if (query == null || query.trim().isEmpty()) {
+            return recipePersistence.getRecipesByUser(userId);
+        }
+
+        List<Recipe> results = recipePersistence.searchRecipes(userId, query.trim());
+        ensureDifficulty(results);
+        return results;
+    }
 }

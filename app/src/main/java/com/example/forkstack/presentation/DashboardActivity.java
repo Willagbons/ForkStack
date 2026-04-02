@@ -41,7 +41,7 @@ public class DashboardActivity extends AppCompatActivity {
 
     private RecipeSortOption currentSort = RecipeSortOption.CREATED_DESC;
 
-
+    private String currentSearchQuery = "";
     private String activeTagFilter = null;
 
     @Override
@@ -131,9 +131,15 @@ public class DashboardActivity extends AppCompatActivity {
 
     private void refreshList() {
         try {
-            currentRecipes = recipeManager.getRecipes(userId, activeTagFilter, currentSort);
-            adapter.clearRecipes();
-            adapter.setRecipes(currentRecipes);
+            List<Recipe> results;
+            if (currentSearchQuery == null || currentSearchQuery.isBlank()) {
+                results = recipeManager.getRecipes(userId, activeTagFilter, currentSort);
+            } else {
+                results = recipeManager.searchRecipes(userId, currentSearchQuery);
+            }
+            currentRecipes = results;
+            adapter.setRecipes(results);
+
         } catch (RecipeNotFoundException e) {
             Toast.makeText(this, UIMessages.ERROR_LOADING_RECIPES, Toast.LENGTH_SHORT).show();
         }

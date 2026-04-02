@@ -299,6 +299,25 @@ public class RecipeSQLite implements RecipePersistence {
         insertTags(recipeId, tags);
     }
 
+    @Override
+    public List<Recipe> searchRecipes(String userId, String query) {
+        SupportSQLiteDatabase db = dbHelper.getReadableDatabase();
+
+        String sql = RecipeSQL.getSearchQuery();
+
+        String likeQuery = "%" + query + "%";
+
+        Cursor cursor = db.query(sql, new Object[]{userId, likeQuery, likeQuery});
+
+        List<Recipe> recipes = new ArrayList<>();
+        while (cursor.moveToNext()) {
+            recipes.add(mapRecipe(cursor));
+        }
+
+        cursor.close();
+        return recipes;
+    }
+
 
 
 }
