@@ -19,8 +19,6 @@ import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.hamcrest.CoreMatchers.allOf;
 import static org.hamcrest.CoreMatchers.anything;
-import static org.hamcrest.CoreMatchers.containsString;
-import static org.hamcrest.Matchers.hasToString;
 
 import android.view.View;
 
@@ -38,6 +36,10 @@ public class DashboardRobot {
     public DashboardRobot clickAddRecipe() {
         onView(withId(R.id.add_recipe_button))
                 .perform(click());
+
+        onView(withId(R.id.input_recipe_name))
+                .check(matches(isDisplayed()));
+
         return this;
     }
 
@@ -68,6 +70,10 @@ public class DashboardRobot {
     public DashboardRobot clickSaveRecipe() {
         onView(withId(R.id.btn_save_recipe))
                 .perform(scrollTo(), click());
+
+        onView(withId(R.id.recipe_list))
+                .check(matches(isDisplayed()));
+
         return this;
     }
 
@@ -78,10 +84,7 @@ public class DashboardRobot {
     }
 
     public DashboardRobot addRecipe(String name, String description, String servings, String calories) {
-
         clickAddRecipe();
-        onView(withId(R.id.input_recipe_name))
-                .check(matches(isDisplayed()));
 
         typeRecipeName(name);
         typeDescription(description);
@@ -94,8 +97,6 @@ public class DashboardRobot {
         fillFirstStep("Mix everything", "60");
 
         clickSaveRecipe();
-        onView(withId(R.id.recipe_list))
-                .check(matches(isDisplayed()));
 
         return this;
     }
@@ -106,18 +107,19 @@ public class DashboardRobot {
         return this;
     }
 
-
-
     public DashboardRobot openFirstRecipe() {
         onView(withId(R.id.recipe_list))
                 .perform(RecyclerViewActions.actionOnItemAtPosition(0, click()));
+
+        onView(withId(R.id.edit_recipe_button))
+                .check(matches(isDisplayed()));
+
         return this;
     }
 
     public DashboardRobot clickEditRecipe() {
         onView(withId(R.id.edit_recipe_button))
                 .perform(scrollTo(), click());
-
 
         onView(withId(R.id.input_recipe_name))
                 .check(matches(isDisplayed()));
@@ -145,10 +147,8 @@ public class DashboardRobot {
         return openFirstRecipe()
                 .clickEditRecipe()
                 .updateRecipeName(newName)
-
                 .fillFirstIngredient("Salt", "2", "g")
                 .fillFirstStep("Updated step", "30")
-
                 .saveEditedRecipe();
     }
 
@@ -156,21 +156,18 @@ public class DashboardRobot {
         onView(withId(R.id.btn_back))
                 .perform(click());
 
-
         onView(withId(R.id.recipe_list))
                 .check(matches(isDisplayed()));
 
         return this;
     }
 
-
     public DashboardRobot fillFirstIngredient(String name, String qty, String unit) {
-
         onView(withId(R.id.ing_name))
-                .perform(scrollTo(), typeText(name), closeSoftKeyboard());
+                .perform(scrollTo(), replaceText(name), closeSoftKeyboard());
 
         onView(withId(R.id.ing_qty))
-                .perform(scrollTo(), typeText(qty), closeSoftKeyboard());
+                .perform(scrollTo(), replaceText(qty), closeSoftKeyboard());
 
         onView(withId(R.id.ing_unit))
                 .perform(scrollTo(), click());
@@ -183,24 +180,19 @@ public class DashboardRobot {
     }
 
     public DashboardRobot fillFirstStep(String desc, String seconds) {
-
         onView(withId(R.id.step_desc))
-                .perform(scrollTo(), typeText(desc), closeSoftKeyboard());
+                .perform(scrollTo(), replaceText(desc), closeSoftKeyboard());
 
         onView(withId(R.id.step_seconds))
-                .perform(scrollTo(), typeText(seconds), closeSoftKeyboard());
+                .perform(scrollTo(), replaceText(seconds), closeSoftKeyboard());
 
         return this;
     }
-
 
     public void assertRecipeNotVisible(String recipeName) {
         onView(withText(recipeName))
                 .check(doesNotExist());
     }
-
-
-
 
     public void openMenuForRecipe(String recipeName) {
         onView(withId(R.id.recipe_list))
@@ -212,7 +204,6 @@ public class DashboardRobot {
 
     public static ViewAction clickChildViewWithId(int id) {
         return new ViewAction() {
-
             @Override
             public Matcher<View> getConstraints() {
                 return isAssignableFrom(View.class);
@@ -233,21 +224,19 @@ public class DashboardRobot {
         };
     }
 
-
     public void deleteRecipeFromMenu() {
-
-
         onData(anything())
                 .inRoot(isPlatformPopup())
                 .atPosition(2)
                 .perform(click());
-
 
         onView(withText("DELETE"))
                 .inRoot(isDialog())
                 .perform(click());
 
         onView(isRoot()).perform(waitFor(300));
+        onView(withId(R.id.recipe_list))
+                .check(matches(isDisplayed()));
     }
 
     public void clickDuplicateFromMenu() {
@@ -257,8 +246,9 @@ public class DashboardRobot {
                 .perform(click());
 
         onView(isRoot()).perform(waitFor(300));
+        onView(withId(R.id.recipe_list))
+                .check(matches(isDisplayed()));
     }
-
 
     public void assertRecipeVisible(String recipeName) {
         onView(withText(recipeName))
@@ -282,12 +272,11 @@ public class DashboardRobot {
                 .perform(scrollTo(), click());
 
         onView(withText(tagName))
+                .check(matches(isDisplayed()))
                 .perform(click());
 
         return this;
     }
-
-
 
     public DashboardRobot verifyRecipeHasTag(String recipeName, String tagName) {
         onView(withId(R.id.recipe_list))
@@ -301,18 +290,25 @@ public class DashboardRobot {
     public DashboardRobot openSortMenu() {
         onView(withId(R.id.sort_button))
                 .perform(click());
+
+        onView(withText("Calories (Highest First)"))
+                .check(matches(isDisplayed()));
+
         return this;
     }
 
     public DashboardRobot selectSortOption(String optionText) {
-        onData(hasToString(containsString(optionText)))
-                .inRoot(isPlatformPopup())
+        onView(withText(optionText))
+                .check(matches(isDisplayed()))
                 .perform(click());
+
+        onView(withId(R.id.recipe_list))
+                .check(matches(isDisplayed()));
+
         return this;
     }
 
     public DashboardRobot assertRecipeAtPosition(int position, String recipeName) {
-
         onView(withId(R.id.recipe_list))
                 .perform(RecyclerViewActions.scrollToPosition(position));
 
@@ -360,6 +356,4 @@ public class DashboardRobot {
             }
         };
     }
-
-
 }
