@@ -1,6 +1,6 @@
 # ForkStack
 
-ForkStack is an innovative recipe collection system with AI-assisted features, designed to streamline cooking, sharing, and managing recipes.
+ForkStack is an innovative recipe collection system that lets users create, manage, and organize their own recipes with ingredients, steps, tags, and images. It also includes features like recipe scaling, duplication, and sorting/filtering. Our goal is to provide a simple and intuitive cooking experience. 
 
 #### Group Members
 
@@ -51,11 +51,31 @@ com.example.forkstack
 ```
 ---
 
-## Dependencies
+## Dependencies & Development Tools
 
+- Android SDK
+    * `compileSdk = 34`
+    * `targetSdk = 34`
+    * `minSdk = 26`
+- Java: JDK 17 or higher 
+- Gradle Wrapper (included)
+- Recommended Emulator: Pixel 9, Android 15 (API level 35)
 
 ---
 
+## Build + Run Instructions
+1. Clone the repository:  
+```bash
+git clone https://code.cs.umanitoba.ca/comp3350-winter2026/A01-G13/
+```
+2. Wait for Gradle sync to complete
+3. Build the app and run on of an emulator or connected device
+
+### Admin Account
+**Username**: dev
+**Password**: password
+
+---
 ## Test Execution Instructions 
 
 ### Unit Tests
