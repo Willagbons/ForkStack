@@ -69,7 +69,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
      * Sets the recipes to be displayed in the adapter.
      * @param newRecipes to set.
      */
-    protected void setRecipes(List<Recipe> newRecipes) {
+    public void setRecipes(List<Recipe> newRecipes) {
         recipes.clear();
         if (newRecipes != null) {
             recipes.addAll(newRecipes);

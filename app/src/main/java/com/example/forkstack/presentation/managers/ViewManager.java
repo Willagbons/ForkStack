@@ -61,7 +61,7 @@ public abstract class ViewManager<T> {
     /**
      * Clears all views in the container.
      */
-    protected void clear() {
+    public void clear() {
         container.removeAllViews();
     }
 }
