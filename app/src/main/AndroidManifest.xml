@@ -10,7 +10,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.ForkStack">
-        <activity android:name=".presentation.RegisterActivity"/>
+        <activity android:name=".presentation.activities.RegisterActivity"/>
         <activity
             android:name=".presentation.MainActivity"
             android:exported="true">
@@ -23,19 +23,19 @@
 
         <!-- Other screens -->
         <activity
-            android:name=".presentation.ViewRecipeActivity"
+            android:name=".presentation.activities.ViewRecipeActivity"
             android:exported="false" />
 
         <activity
-            android:name=".presentation.AddRecipeActivity"
+            android:name=".presentation.activities.AddRecipeActivity"
             android:exported="false" />
 
         <activity
-            android:name=".presentation.EditRecipeActivity"
+            android:name=".presentation.activities.EditRecipeActivity"
             android:exported="false" />
 
         <activity
-            android:name=".presentation.DashboardActivity"
+            android:name=".presentation.activities.DashboardActivity"
             android:exported="false" />
 
     </application>

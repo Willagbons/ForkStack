@@ -13,7 +13,7 @@ import com.example.forkstack.persistence.sql.UserSQL;
 
 public class DatabaseCallback extends SupportSQLiteOpenHelper.Callback {
 
-    private static final int DB_VERSION = 4;
+    private static final int DB_VERSION = 5;
 
     public DatabaseCallback() {
         super(DB_VERSION);
@@ -37,16 +37,9 @@ public class DatabaseCallback extends SupportSQLiteOpenHelper.Callback {
 
     @Override
     public void onUpgrade(@NonNull SupportSQLiteDatabase db, int oldVersion, int newVersion) {
-
-        //Drop tables
-        db.execSQL("DROP TABLE IF EXISTS recipe_tags");
-        db.execSQL("DROP TABLE IF EXISTS tags");
-        db.execSQL("DROP TABLE IF EXISTS instruction_steps");
-        db.execSQL("DROP TABLE IF EXISTS ingredients");
-        db.execSQL("DROP TABLE IF EXISTS recipes");
-        db.execSQL("DROP TABLE IF EXISTS users");
-
-        onCreate(db);
+        if (oldVersion < 5) {
+            db.execSQL("ALTER TABLE recipes ADD COLUMN image_path TEXT");
+        }
     }
 
     private void seedTags(SupportSQLiteDatabase db) {

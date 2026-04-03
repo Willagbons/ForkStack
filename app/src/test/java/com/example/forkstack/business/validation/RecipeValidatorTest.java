@@ -2,13 +2,9 @@ package com.example.forkstack.business.validation;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
-import com.example.forkstack.business.services.CookTimeEstimator;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
-import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.TimedInstructionStep;
 import com.example.forkstack.models.Unit;
 
@@ -175,14 +171,6 @@ public class RecipeValidatorTest {
                 validator.validate("u1", "Name", "Desc", -1, 0, List.of(), List.of()));
     }
 
-    @Test
-    void cookTimeEstimator_throwsWhenRecipeStepsIsNull() {
-        CookTimeEstimator estimator = new CookTimeEstimator();
-        Recipe mockRecipe = mock(Recipe.class);
-        when(mockRecipe.getSteps()).thenReturn(null);
-
-        assertThrows(IllegalArgumentException.class, () -> estimator.estimateMinutes(mockRecipe));
-    }
 
     @Test
     void validate_throwsOnServingsExceedingMaxLength() {

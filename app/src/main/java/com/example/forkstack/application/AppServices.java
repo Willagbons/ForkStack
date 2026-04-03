@@ -1,16 +1,20 @@
 package com.example.forkstack.application;
 
+import com.example.forkstack.R;
 import com.example.forkstack.business.services.RecipeManager;
 import com.example.forkstack.business.services.RecipeManagerImpl;
 import com.example.forkstack.business.services.TagManager;
 import com.example.forkstack.business.services.TagManagerImpl;
 import com.example.forkstack.business.services.UserService;
 import com.example.forkstack.business.services.UserServiceImpl;
+import com.example.forkstack.business.utils.CookTimeEstimator;
+import com.example.forkstack.business.utils.RecipeScaler;
 import com.example.forkstack.business.validation.RecipeValidator;
 import com.example.forkstack.business.validation.TagValidator;
 import com.example.forkstack.business.validation.UserValidator;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
+import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.TimedInstructionStep;
 import com.example.forkstack.models.Unit;
 import com.example.forkstack.models.dtos.RecipeRequest;
@@ -36,11 +40,16 @@ import java.util.List;
  */
 public class AppServices {
     private static UserService userService;
+    private static UserValidator userValidator;
     private static UserPersistence userPersistence;
     private static RecipeManager recipeManager;
+    private static RecipeValidator recipeValidator;
     private static RecipePersistence recipePersistence;
+    private static RecipeScaler recipeScaler;
     private static TagManager tagManager;
+    private static TagValidator tagValidator;
     private static TagPersistence tagPersistence;
+    private static CookTimeEstimator cookTimeEstimator;
 
     private static final boolean USE_STUBS = false;
 
@@ -58,10 +67,19 @@ public class AppServices {
 
     public static UserService getUserService() {
         if (userService == null) {
-            userService = new UserServiceImpl(getUserPersistence(), new UserValidator());
+            userService = new UserServiceImpl(getUserPersistence(), getUserValidator());
         }
         return userService;
     }
+
+    public static UserValidator getUserValidator() {
+        if (userValidator == null) {
+            userValidator = new UserValidator();
+        }
+
+        return userValidator;
+    }
+
     public static RecipePersistence getRecipePersistence() {
         if (recipePersistence == null) {
             if(USE_STUBS){
@@ -86,13 +104,31 @@ public class AppServices {
         if (recipeManager == null) {
             recipeManager = new RecipeManagerImpl(
                     getRecipePersistence(),
-                    new RecipeValidator(),
-                    new UserValidator(),
+                    getRecipeValidator(),
+                    getUserValidator(),
+                    getRecipeScaler(),
+                    getCookTimeEstimator(),
                     getTagManager(),
-                    new TagValidator()
+                    getTagValidator()
             );
         }
         return recipeManager;
+    }
+
+    public static RecipeValidator getRecipeValidator() {
+        if (recipeValidator == null) {
+            recipeValidator = new RecipeValidator();
+        }
+
+        return recipeValidator;
+    }
+
+    public static RecipeScaler getRecipeScaler() {
+        if (recipeScaler == null) {
+            recipeScaler = new RecipeScaler();
+        }
+
+        return recipeScaler;
     }
 
     public static TagPersistence getTagPersistence() {
@@ -107,11 +143,27 @@ public class AppServices {
         return tagPersistence;
     }
 
+    public static TagValidator getTagValidator() {
+        if (tagValidator == null) {
+            tagValidator = new TagValidator();
+        }
+
+        return tagValidator;
+    }
+
     public static TagManager getTagManager() {
         if (tagManager == null) {
             tagManager = new TagManagerImpl(getTagPersistence());
         }
         return tagManager;
+    }
+
+    public static CookTimeEstimator getCookTimeEstimator() {
+        if (cookTimeEstimator == null) {
+            cookTimeEstimator = new CookTimeEstimator();
+        }
+
+        return cookTimeEstimator;
     }
 
     public static void reset() {
@@ -121,6 +173,11 @@ public class AppServices {
         recipePersistence = null;
         tagManager = null;
         tagPersistence = null;
+        recipeScaler = null;
+        cookTimeEstimator = null;
+        userValidator = null;
+        recipeValidator = null;
+        tagValidator = null;
     }
 
     public static void seedSampleRecipesIfEmpty(String userId) {
@@ -128,22 +185,49 @@ public class AppServices {
 
         if (!manager.getRecipesByUser(userId).isEmpty()) return;
 
-        manager.createRecipe(
-                new RecipeRequest(userId, "Pasta Carbonara", "A classic Italian pasta dish", 2, 670),
+        String pastaImage = "android.resource://com.example.forkstack/" + R.drawable.recipe_pasta;
+        String eggsImage = "android.resource://com.example.forkstack/" + R.drawable.recipe_eggs;
+
+        Recipe carbonara = manager.createRecipe(
+                new RecipeRequest(userId, "Pasta Carbonara",
+                        "A refined Roman carbonara using proper emulsification, temperature control, and traditional ingredients",
+                        2, 780),
                 List.of(
-                        new Ingredient("Spaghetti", 200, Unit.GRAMS),
-                        new Ingredient("Eggs", 2, Unit.NONE),
-                        new Ingredient("Parmesan", 100, Unit.GRAMS),
-                        new Ingredient("Bacon", 150, Unit.GRAMS)
+                        new Ingredient("Spaghetti", 220, Unit.GRAMS),
+                        new Ingredient("Guanciale", 180, Unit.GRAMS),
+                        new Ingredient("Egg Yolks", 4, Unit.NONE),
+                        new Ingredient("Whole Egg", 1, Unit.NONE),
+                        new Ingredient("Pecorino Romano", 120, Unit.GRAMS),
+                        new Ingredient("Parmesan", 40, Unit.GRAMS),
+                        new Ingredient("Black Pepper (freshly ground)", 5, Unit.GRAMS),
+                        new Ingredient("Salt", 10, Unit.GRAMS),
+                        new Ingredient("Reserved Pasta Water", 200, Unit.MILLILITERS)
                 ),
                 List.of(
-                        new TimedInstructionStep("Boil pasta until al dente", 600),
-                        new InstructionStep("Fry bacon until crispy"),
-                        new TimedInstructionStep("Mix eggs and parmesan, then combine all ingredients off the heat", 120)
-                )
+                        new InstructionStep("Bring a large pot of salted water to a rolling boil"),
+                        new TimedInstructionStep("Add spaghetti and cook until just under al dente", 540),
+                        new InstructionStep("Cut guanciale into small strips"),
+                        new TimedInstructionStep("Render guanciale slowly in a pan over medium-low heat", 600),
+                        new InstructionStep("Separate egg yolks and combine with whole egg in a bowl"),
+                        new InstructionStep("Finely grate pecorino and parmesan"),
+                        new InstructionStep("Whisk eggs with cheese and black pepper until thick and smooth"),
+                        new InstructionStep("Reserve a cup of pasta water before draining"),
+                        new InstructionStep("Transfer pasta directly into the pan with guanciale"),
+                        new InstructionStep("Toss pasta in the fat to coat evenly"),
+                        new TimedInstructionStep("Remove pan from heat and let cool slightly", 30),
+                        new InstructionStep("Slowly add egg mixture while tossing vigorously"),
+                        new InstructionStep("Gradually add reserved pasta water to emulsify"),
+                        new InstructionStep("Continue tossing until sauce thickens"),
+                        new InstructionStep("Adjust consistency with more pasta water if needed"),
+                        new InstructionStep("Plate immediately and finish with extra pecorino")
+                ),
+                pastaImage
         );
 
-        manager.createRecipe(
+        manager.addTag(userId, carbonara.getId(), "High-Calorie");
+        manager.addTag(userId, carbonara.getId(), "Under 30 Minutes");
+
+        Recipe eggs = manager.createRecipe(
                 new RecipeRequest(userId, "Scrambled Eggs", "Simple and fluffy scrambled eggs", 1, 100),
                 List.of(
                         new Ingredient("Eggs", 3, Unit.NONE),
@@ -154,7 +238,13 @@ public class AppServices {
                         new InstructionStep("Whisk eggs with salt"),
                         new TimedInstructionStep("Melt butter in pan on low heat", 60),
                         new TimedInstructionStep("Add eggs and stir slowly until just set", 180)
-                )
+                ),
+                eggsImage
         );
+
+        manager.addTag(userId, eggs.getId(), "Vegetarian");
+        manager.addTag(userId, eggs.getId(), "Under 30 Minutes");
+        manager.addTag(userId, eggs.getId(), "Low-Fat");
     }
+
 }

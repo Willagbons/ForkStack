@@ -5,13 +5,11 @@ import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.dtos.RecipeRequest;
+import com.example.forkstack.presentation.helpers.RecipeFilter;
 
 import java.util.List;
 import java.util.Set;
 
-/**
- * Manages business logic to Recipe entities
- */
 public interface RecipeManager {
     Recipe createRecipe(RecipeRequest req);
 
@@ -19,11 +17,21 @@ public interface RecipeManager {
                         List<Ingredient> ingredients,
                         List<InstructionStep> steps);
 
+    Recipe createRecipe(RecipeRequest req,
+                        List<Ingredient> ingredients,
+                        List<InstructionStep> steps,
+                        String imageUri);
+
     Recipe updateRecipe(String recipeId, RecipeRequest req);
 
     Recipe updateRecipe(String recipeId, RecipeRequest req,
                         List<Ingredient> ingredients,
                         List<InstructionStep> steps);
+
+    Recipe updateRecipe(String recipeId, RecipeRequest req,
+                        List<Ingredient> ingredients,
+                        List<InstructionStep> steps,
+                        String imageUri);
 
     boolean deleteRecipe(String userId, String recipeId);
 
@@ -43,6 +51,9 @@ public interface RecipeManager {
 
     Recipe syncTags(String userId, String recipeId, Set<String> desiredTagNames);
 
+    List<Recipe> getRecipes(String userId, RecipeFilter filter, RecipeSortOption currentSort);
 
-    List<Recipe> getRecipes(String userId, String activeTagFilter, RecipeSortOption currentSort);
+    Recipe duplicateRecipe(String userId, String recipeId);
+
+    List<Recipe> searchRecipes(String userId, String query);
 }
