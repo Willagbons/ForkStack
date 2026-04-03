@@ -3,11 +3,14 @@ package com.example.forkstack.presentation;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.SearchView;
+import android.widget.PopupMenu;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -22,11 +25,13 @@ import com.example.forkstack.business.services.RecipeManager;
 import com.example.forkstack.business.services.UserService;
 import com.example.forkstack.business.validation.RecipeNotFoundException;
 import com.example.forkstack.business.validation.UserNotFoundException;
+import com.example.forkstack.models.Difficulty;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.presentation.constants.UIMessages;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class DashboardActivity extends AppCompatActivity {
 
@@ -43,7 +48,7 @@ public class DashboardActivity extends AppCompatActivity {
     private RecipeSortOption currentSort = RecipeSortOption.CREATED_DESC;
 
     private String currentSearchQuery = "";
-    private String activeTagFilter = null;
+    private final RecipeFilter filter = new RecipeFilter();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,7 +59,8 @@ public class DashboardActivity extends AppCompatActivity {
         recipeManager = AppServices.getRecipeManager();
         AppServices.seedSampleRecipesIfEmpty(userId); // Initialize sample recipes.
 
-        setupTagFilterSpinner();
+        setupTagFilterSelector();
+        setupDifficultySpinner();
 
         RecyclerView recipeRecyclerView = findViewById(R.id.recipe_list);
         setupRecyclerView(recipeRecyclerView);
@@ -156,7 +162,7 @@ public class DashboardActivity extends AppCompatActivity {
         try {
             List<Recipe> results;
             if (currentSearchQuery == null || currentSearchQuery.isBlank()) {
-                results = recipeManager.getRecipes(userId, activeTagFilter, currentSort);
+                results = recipeManager.getRecipes(userId, filter, currentSort);
             } else {
                 results = recipeManager.searchRecipes(userId, currentSearchQuery);
             }
@@ -208,65 +214,122 @@ public class DashboardActivity extends AppCompatActivity {
     }
 
     private void showSortMenu(android.view.View view) {
-        android.widget.PopupMenu menu = new android.widget.PopupMenu(this, view);
+        PopupMenu menu = new android.widget.PopupMenu(this, view);
 
+        addAllSortOptions(menu);
+
+        menu.setOnMenuItemClickListener(item -> {
+            handleMenuClick(item);
+            return true;
+        });
+        menu.show();
+    }
+
+    private void addAllSortOptions(PopupMenu menu) {
         menu.getMenu().add(UIMessages.SORT_CREATED_NEWEST);
         menu.getMenu().add(UIMessages.SORT_CREATED_OLDEST);
         menu.getMenu().add(UIMessages.SORT_VIEWED_RECENT);
         menu.getMenu().add(UIMessages.SORT_VIEWED_OLDEST);
         menu.getMenu().add(UIMessages.SORT_CALORIES_HIGHEST);
         menu.getMenu().add(UIMessages.SORT_CALORIES_LOWEST);
-
-        menu.setOnMenuItemClickListener(item -> {
-            switch(item.getTitle().toString()) {
-                case UIMessages.SORT_CREATED_NEWEST:
-                    currentSort = RecipeSortOption.CREATED_DESC;
-                    break;
-                case UIMessages.SORT_CREATED_OLDEST:
-                    currentSort = RecipeSortOption.CREATED_ASC;
-                    break;
-                case UIMessages.SORT_VIEWED_RECENT:
-                    currentSort = RecipeSortOption.VIEWED_DESC;
-                    break;
-                case UIMessages.SORT_VIEWED_OLDEST:
-                    currentSort = RecipeSortOption.VIEWED_ASC;
-                    break;
-                case UIMessages.SORT_CALORIES_HIGHEST:
-                    currentSort = RecipeSortOption.CALORIES_DESC;
-                    break;
-                case UIMessages.SORT_CALORIES_LOWEST:
-                    currentSort = RecipeSortOption.CALORIES_ASC;
-                    break;
-            }
-            refreshList();
-            return true;
-        });
-        menu.show();
     }
 
+    private void handleMenuClick(MenuItem item) {
+        switch(Objects.requireNonNull(item.getTitle()).toString()) {
+            case UIMessages.SORT_CREATED_NEWEST:
+                currentSort = RecipeSortOption.CREATED_DESC;
+                break;
+            case UIMessages.SORT_CREATED_OLDEST:
+                currentSort = RecipeSortOption.CREATED_ASC;
+                break;
+            case UIMessages.SORT_VIEWED_RECENT:
+                currentSort = RecipeSortOption.VIEWED_DESC;
+                break;
+            case UIMessages.SORT_VIEWED_OLDEST:
+                currentSort = RecipeSortOption.VIEWED_ASC;
+                break;
+            case UIMessages.SORT_CALORIES_HIGHEST:
+                currentSort = RecipeSortOption.CALORIES_DESC;
+                break;
+            case UIMessages.SORT_CALORIES_LOWEST:
+                currentSort = RecipeSortOption.CALORIES_ASC;
+                break;
+        }
 
-    private void setupTagFilterSpinner() {
-        Spinner spinner = findViewById(R.id.tag_filter_spinner);
+        refreshList();
+    }
 
-        List<String> options = new ArrayList<>();
-        options.add("All");
-        options.addAll(TagCatalog.PREBUILT_TAGS);
+    private void setupTagFilterSelector() {
+        TextView tagSelector = findViewById(R.id.tag_filter_selector);
+
+        String[] allTags = TagCatalog.PREBUILT_TAGS.toArray(new String[0]);
+        boolean[] checkedItems = new boolean[allTags.length];
+
+        tagSelector.setOnClickListener(v -> buildDifficultyAlertDialog(allTags, checkedItems));
+    }
+
+    private void setupDifficultySpinner() {
+        Spinner spinner = findViewById(R.id.difficulty_filter_spinner);
+
+        List<String> options = extractAllDifficultyOptions();
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, options);
-
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinner.setAdapter(adapter);
+
         spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                String selected = parent.getItemAtPosition(position).toString();
-                activeTagFilter = selected.equals("All") ? null : selected;
-                refreshList();
+                handleDifficultySelection(parent, position);
             }
             @Override
             public void onNothingSelected(AdapterView<?> parent) {}
         });
     }
 
+    private void buildDifficultyAlertDialog(String[] allTags, boolean[] checkedItems) {
+        new AlertDialog.Builder(this)
+                .setTitle(UIMessages.FILTER_BY_TAGS)
+                .setMultiChoiceItems(allTags, checkedItems, (dialog, which, isChecked) -> {
+                    checkedItems[which] = isChecked;
+                })
+                .setPositiveButton(UIMessages.OK, (dialog, which) -> {
+                    addAllTagOptions(allTags, checkedItems);
 
+                    refreshList();
+                })
+                .setNegativeButton(UIMessages.BUTTON_CANCEL, null)
+                .show();
+    }
+
+    private void addAllTagOptions(String[] allTags, boolean[] checkedItems) {
+        filter.clearTags();
+
+        for (int i = 0; i < allTags.length; i++) {
+            if (checkedItems[i]) {
+                filter.addTag(allTags[i]);
+            }
+        }
+    }
+
+    private List<String> extractAllDifficultyOptions() {
+        List<String> options = new ArrayList<>();
+        options.add(UIMessages.ALL_DIFFICULTIES);
+        for (Difficulty d : Difficulty.values()) {
+            options.add(d.toString());
+        }
+
+        return options;
+    }
+
+    private void handleDifficultySelection(AdapterView<?> parent, int position) {
+        String selected = parent.getItemAtPosition(position).toString();
+
+        if (selected.equals(UIMessages.ALL_DIFFICULTIES)) {
+            filter.setDifficulty(null);
+        } else {
+            filter.setDifficulty(Difficulty.valueOf(selected.toUpperCase()));
+        }
+        refreshList();
+    }
 }

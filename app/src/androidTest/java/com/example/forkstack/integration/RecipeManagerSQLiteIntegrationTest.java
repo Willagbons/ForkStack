@@ -24,6 +24,7 @@ import com.example.forkstack.models.Unit;
 import com.example.forkstack.models.User;
 import com.example.forkstack.models.dtos.RecipeRequest;
 import com.example.forkstack.models.dtos.RegisterRequest;
+import com.example.forkstack.presentation.RecipeFilter;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -43,38 +44,46 @@ public class RecipeManagerSQLiteIntegrationTest extends BaseSQLiteIntegrationTes
         userService = AppServices.getUserService();
     }
 
-    private static RecipeRequest req(String userId, String name, String description, double servings) {
-        return new RecipeRequest(userId, name, description, servings, 0);
+    private static RecipeRequest req(String userId, String name, String description, double servings, int calories) {
+        return new RecipeRequest(userId, name, description, servings, calories);
     }
 
     @Test
     public void testRecipeSaved_WhenCreateRecipe_ThenCanBeRetrieved() {
         User user = userService.register(new RegisterRequest("will", "will@test.com", "password123"));
-        Recipe created = recipeManager.createRecipe(req(user.getId(), "Pasta", "Pesto Pasta", 2.0));
+        Recipe created = recipeManager.createRecipe(req(user.getId(), "Pasta", "Pesto Pasta", 2.0, 450));
         Recipe fetched = recipeManager.getRecipeById(user.getId(), created.getId());
 
         assertNotNull(fetched);
         assertEquals("Pasta", fetched.getName());
         assertEquals("Pesto Pasta", fetched.getDescription());
-        assertEquals(2.0, fetched.getServings(), 0.0);
+        assertEquals(450, fetched.getCalories());
     }
 
     @Test
     public void testRecipeUpdated_WhenUpdatedRecipe_ThenUpdatedValuesPersist() {
         User user = userService.register(new RegisterRequest("amir", "amir@test.com", "password123"));
-        Recipe created = recipeManager.createRecipe(req(user.getId(), "Soup", "Tomato Soup", 2.0));
-        recipeManager.updateRecipe(created.getId(), req(user.getId(), "Creamy Soup", "Creamy Tomato Soup", 5.0));
+        Recipe created = recipeManager.createRecipe(req(user.getId(), "Soup", "Tomato Soup", 2.0, 200));
+
+        recipeManager.updateRecipe(
+                created.getId(),
+                req(user.getId(), "Creamy Soup", "Creamy Tomato Soup", 5.0, 600),
+                List.of(),
+                List.of(),
+                null
+        );
+
         Recipe fetched = recipeManager.getRecipeById(user.getId(), created.getId());
 
         assertEquals("Creamy Soup", fetched.getName());
-        assertEquals("Creamy Tomato Soup", fetched.getDescription());
+        assertEquals(600, fetched.getCalories());
         assertEquals(5.0, fetched.getServings(), 0.0);
     }
 
     @Test
     public void testRecipeDeleted_WhenDeleteRecipe_ThenRecipeCannotBeFetched() {
         User user = userService.register(new RegisterRequest("hayyan", "hayyan@test.com", "password123"));
-        Recipe created = recipeManager.createRecipe(req(user.getId(), "Toast", "Burnt Toast", 1.0));
+        Recipe created = recipeManager.createRecipe(req(user.getId(), "Toast", "Burnt Toast", 1.0, 150));
 
         assertTrue(recipeManager.deleteRecipe(user.getId(), created.getId()));
         assertThrows(RecipeNotFoundException.class, () -> recipeManager.getRecipeById(user.getId(), created.getId()));
@@ -85,9 +94,9 @@ public class RecipeManagerSQLiteIntegrationTest extends BaseSQLiteIntegrationTes
         User user1 = userService.register(new RegisterRequest("hayyan", "hayyan@test.com", "password123"));
         User user2 = userService.register(new RegisterRequest("amir", "amir@test.com", "password123"));
 
-        recipeManager.createRecipe(req(user1.getId(), "Toast", "Burnt Toast", 1.0));
-        recipeManager.createRecipe(req(user2.getId(), "Soup", "Tomato Soup", 2.0));
-        recipeManager.createRecipe(req(user2.getId(), "Pasta", "Rasta Pasta", 44.0));
+        recipeManager.createRecipe(req(user1.getId(), "Toast", "Burnt Toast", 1.0, 150));
+        recipeManager.createRecipe(req(user2.getId(), "Soup", "Tomato Soup", 2.0, 200));
+        recipeManager.createRecipe(req(user2.getId(), "Pasta", "Rasta Pasta", 44.0, 500));
 
         List<Recipe> user1Recipes = recipeManager.getRecipesByUser(user1.getId());
         List<Recipe> user2Recipes = recipeManager.getRecipesByUser(user2.getId());
@@ -107,7 +116,7 @@ public class RecipeManagerSQLiteIntegrationTest extends BaseSQLiteIntegrationTes
     @Test
     public void testTagsPersist_WhenAddedToRecipe_ThenRetrievedFromSQLite() {
         User user = userService.register(new RegisterRequest("will", "will@test.com", "password123"));
-        Recipe created = recipeManager.createRecipe(req(user.getId(), "Salad", "Fresh salad", 2.0));
+        Recipe created = recipeManager.createRecipe(req(user.getId(), "Salad", "Fresh salad", 2.0, 300));
         recipeManager.addTag(user.getId(), created.getId(), "Vegetarian");
         recipeManager.addTag(user.getId(), created.getId(), "Under 30 Minutes");
         Recipe fetched = recipeManager.getRecipeById(user.getId(), created.getId());
@@ -120,7 +129,7 @@ public class RecipeManagerSQLiteIntegrationTest extends BaseSQLiteIntegrationTes
     @Test
     public void testTagChangesPersist_WhenRemoveAndReplaceTag_ThenSQLiteReflectsChanges() {
         User user = userService.register(new RegisterRequest("will", "will@test.com", "password123"));
-        Recipe created = recipeManager.createRecipe(req(user.getId(), "Wrap", "Quick wrap", 1.0));
+        Recipe created = recipeManager.createRecipe(req(user.getId(), "Wrap", "Quick wrap", 1.0, 400));
         recipeManager.addTag(user.getId(), created.getId(), "Vegetarian");
         recipeManager.addTag(user.getId(), created.getId(), "Under 30 Minutes");
         recipeManager.replaceTag(user.getId(), created.getId(), "Vegetarian", "Vegan");
@@ -136,7 +145,7 @@ public class RecipeManagerSQLiteIntegrationTest extends BaseSQLiteIntegrationTes
     @Test
     public void testRecipePersists_WhenServicesAndDatabaseAreRecreated_ThenRecipeStillExists() {
         User user = userService.register(new RegisterRequest("will", "will@test.com", "password123"));
-        Recipe created = recipeManager.createRecipe(req(user.getId(), "Chili", "Bean chili", 4.0));
+        Recipe created = recipeManager.createRecipe(req(user.getId(), "Chili", "Bean chili", 4.0, 550));
         recipeManager.addTag(user.getId(), created.getId(), "High-Calorie");
         AppServices.reset();
         DatabaseManager.reset();
@@ -154,7 +163,7 @@ public class RecipeManagerSQLiteIntegrationTest extends BaseSQLiteIntegrationTes
     public void testRecipeAccessRejected_WhenWrongUserRequestsRecipe_ThenThrowsNotFound() {
         User user1 = userService.register(new RegisterRequest("hayyan", "hayyan@test.com", "password123"));
         User user2 = userService.register(new RegisterRequest("amir", "amir@test.com", "password123"));
-        Recipe created = recipeManager.createRecipe(req(user1.getId(), "Private Recipe", "Secret", 2.0));
+        Recipe created = recipeManager.createRecipe(req(user1.getId(), "Private Recipe", "Secret", 2.0, 300));
 
         assertThrows(RecipeNotFoundException.class, () -> recipeManager.getRecipeById(user2.getId(), created.getId()));
     }
@@ -162,7 +171,7 @@ public class RecipeManagerSQLiteIntegrationTest extends BaseSQLiteIntegrationTes
     @Test
     public void testInvalidTagRejected_WhenAddTagWithUnknownTag_ThenThrowsValidationException() {
         User user = userService.register(new RegisterRequest("will", "will@test.com", "password123"));
-        Recipe created = recipeManager.createRecipe(req(user.getId(), "Burger", "Big burger", 1.0));
+        Recipe created = recipeManager.createRecipe(req(user.getId(), "Burger", "Big burger", 1.0, 700));
 
         assertThrows(ValidationException.class, () -> recipeManager.addTag(user.getId(), created.getId(), "Not A Real Tag"));
     }
@@ -356,18 +365,21 @@ public class RecipeManagerSQLiteIntegrationTest extends BaseSQLiteIntegrationTes
         recipeManager.addTag(user.getId(), lowCal.getId(), "Vegetarian");
         recipeManager.addTag(user.getId(), midCal.getId(), "Vegetarian");
 
+        RecipeFilter vegetarianFilter = new RecipeFilter();
+        vegetarianFilter.addTag("Vegetarian");
+
         List<Recipe> vegetarianRecipes =
-                recipeManager.getRecipes(user.getId(), "Vegetarian",
-                        RecipeSortOption.CREATED_DESC);
+                recipeManager.getRecipes(user.getId(), vegetarianFilter, RecipeSortOption.CREATED_DESC);
 
         assertEquals(2, vegetarianRecipes.size());
         for (Recipe recipe : vegetarianRecipes) {
             assertTrue(recipe.getTagNames().contains("Vegetarian"));
         }
 
+        RecipeFilter noFilter = new RecipeFilter();
+
         List<Recipe> caloriesAsc =
-                recipeManager.getRecipes(user.getId(), null,
-                        RecipeSortOption.CALORIES_ASC);
+                recipeManager.getRecipes(user.getId(), noFilter, RecipeSortOption.CALORIES_ASC);
 
         assertEquals(3, caloriesAsc.size());
         assertEquals("Salad", caloriesAsc.get(0).getName());
@@ -375,8 +387,7 @@ public class RecipeManagerSQLiteIntegrationTest extends BaseSQLiteIntegrationTes
         assertEquals("Burger", caloriesAsc.get(2).getName());
 
         List<Recipe> caloriesDesc =
-                recipeManager.getRecipes(user.getId(), null,
-                        RecipeSortOption.CALORIES_DESC);
+                recipeManager.getRecipes(user.getId(), noFilter, RecipeSortOption.CALORIES_DESC);
 
         assertEquals(3, caloriesDesc.size());
         assertEquals("Burger", caloriesDesc.get(0).getName());
