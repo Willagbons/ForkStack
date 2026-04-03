@@ -21,18 +21,18 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
-import com.example.forkstack.business.utils.RecipeFormatter;
 import com.example.forkstack.business.services.RecipeManager;
+import com.example.forkstack.business.utils.RecipeFormatter;
 import com.example.forkstack.business.validation.RecipeNotFoundException;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.TimedInstructionStep;
-import com.example.forkstack.presentation.helpers.DifficultyColorMapper;
 import com.example.forkstack.presentation.adapters.StepAdapter;
+import com.example.forkstack.presentation.constants.UIMessages;
+import com.example.forkstack.presentation.helpers.DifficultyColorMapper;
 import com.example.forkstack.presentation.helpers.TagChipHelper;
 import com.example.forkstack.presentation.helpers.TimerDialogFragment;
 import com.example.forkstack.presentation.helpers.WrappingRecyclerView;
-import com.example.forkstack.presentation.constants.UIMessages;
 import com.google.android.flexbox.FlexboxLayout;
 
 public class ViewRecipeActivity extends AppCompatActivity {

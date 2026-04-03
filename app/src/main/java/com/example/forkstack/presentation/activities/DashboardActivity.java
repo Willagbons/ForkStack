@@ -28,8 +28,8 @@ import com.example.forkstack.business.validation.UserNotFoundException;
 import com.example.forkstack.models.Difficulty;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.presentation.adapters.RecipeAdapter;
-import com.example.forkstack.presentation.helpers.RecipeFilter;
 import com.example.forkstack.presentation.constants.UIMessages;
+import com.example.forkstack.presentation.helpers.RecipeFilter;
 
 import java.util.ArrayList;
 import java.util.List;
