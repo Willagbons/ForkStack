@@ -17,7 +17,7 @@ public class RegistrationE2ETest {
     public void userCanRegister_successfully() {
 
         TestUtils.launchFresh(RegisterActivity.class);
-        String unique = String.valueOf(System.currentTimeMillis());
+        String unique = java.util.UUID.randomUUID().toString().substring(0, 8);
 
         new AuthRobot()
                 .register("user" + unique, unique + "@test.com", "password123")
@@ -29,7 +29,7 @@ public class RegistrationE2ETest {
 
         TestUtils.launchFresh(RegisterActivity.class);
 
-        String unique = String.valueOf(System.currentTimeMillis());
+        String unique = java.util.UUID.randomUUID().toString().substring(0, 8);
         String username = "user" + unique;
         String password = "password123";
 

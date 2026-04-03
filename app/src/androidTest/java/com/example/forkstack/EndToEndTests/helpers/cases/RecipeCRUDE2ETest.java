@@ -9,7 +9,7 @@ public class RecipeCRUDE2ETest {
     @Test
     public void userCanAddRecipe() {
 
-        String unique = String.valueOf(System.currentTimeMillis());
+        String unique = java.util.UUID.randomUUID().toString().substring(0, 8);
         String username = "user" + unique;
 
         TestUtils.launchLoggedInUser(
@@ -29,7 +29,7 @@ public class RecipeCRUDE2ETest {
     @Test
     public void userCanEditRecipe() {
 
-        String unique = String.valueOf(System.currentTimeMillis());
+        String unique = java.util.UUID.randomUUID().toString().substring(0, 8);
         String username = "user" + unique;
 
         TestUtils.launchLoggedInUser(
@@ -56,7 +56,7 @@ public class RecipeCRUDE2ETest {
     @Test
     public void userCanDeleteDefaultRecipe() {
 
-        String unique = String.valueOf(System.currentTimeMillis());
+        String unique = java.util.UUID.randomUUID().toString().substring(0, 8);
 
         TestUtils.launchLoggedInUser(
                 "user" + unique,
