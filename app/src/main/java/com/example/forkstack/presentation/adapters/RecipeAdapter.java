@@ -1,4 +1,4 @@
-package com.example.forkstack.presentation;
+package com.example.forkstack.presentation.adapters;
 
 import android.net.Uri;
 import android.view.LayoutInflater;
@@ -19,6 +19,8 @@ import com.example.forkstack.business.services.RecipeFormatter;
 import com.example.forkstack.models.Difficulty;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.presentation.constants.UIMessages;
+import com.example.forkstack.presentation.helpers.DifficultyColorMapper;
+import com.example.forkstack.presentation.helpers.TagChipHelper;
 import com.google.android.flexbox.FlexboxLayout;
 
 import java.util.ArrayList;

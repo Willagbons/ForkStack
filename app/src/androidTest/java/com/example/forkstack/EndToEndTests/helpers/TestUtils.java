@@ -7,7 +7,7 @@ import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
 
 import com.example.forkstack.application.DatabaseManager;
-import com.example.forkstack.presentation.RegisterActivity;
+import com.example.forkstack.presentation.activities.RegisterActivity;
 
 public class TestUtils {
 

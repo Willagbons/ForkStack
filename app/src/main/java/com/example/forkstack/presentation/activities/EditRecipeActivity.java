@@ -1,4 +1,4 @@
-package com.example.forkstack.presentation;
+package com.example.forkstack.presentation.activities;
 
 import com.example.forkstack.R;
 import com.example.forkstack.business.constants.ValidationMessages;

@@ -24,7 +24,7 @@ import com.example.forkstack.models.Unit;
 import com.example.forkstack.models.User;
 import com.example.forkstack.models.dtos.RecipeRequest;
 import com.example.forkstack.models.dtos.RegisterRequest;
-import com.example.forkstack.presentation.RecipeFilter;
+import com.example.forkstack.presentation.helpers.RecipeFilter;
 
 import org.junit.Before;
 import org.junit.Test;
