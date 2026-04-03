@@ -8,10 +8,12 @@ import com.example.forkstack.business.constants.RecipeSortOption;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.dtos.RecipeRequest;
 import com.example.forkstack.persistence.sqlite.RecipeSortType;
+import com.example.forkstack.presentation.RecipeFilter;
 
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Set;
 
 public class RecipeManagerUtilityTest extends RecipeManagerMockitoTestSupport {
 
@@ -20,110 +22,114 @@ public class RecipeManagerUtilityTest extends RecipeManagerMockitoTestSupport {
     }
 
     @Test
-    void getRecipes_whenTagFilterIsNull_passesNullToPersistence() {
+    void getRecipes_whenFilterIsEmpty_passesNullsToPersistence() {
         RecipeManagerImpl manager = makeManager();
         List<Recipe> recipes = List.of(makeRecipe("Pasta"));
+        RecipeFilter filter = new RecipeFilter();
 
-        when(recipePersistence.getRecipes("u1", null, RecipeSortType.CREATED_DESC))
+        when(recipePersistence.getRecipes("u1", null, null, RecipeSortType.CREATED_DESC))
                 .thenReturn(recipes);
 
-        List<Recipe> result = manager.getRecipes("u1", null, RecipeSortOption.CREATED_DESC);
+        List<Recipe> result = manager.getRecipes("u1", filter, RecipeSortOption.CREATED_DESC);
 
         assertEquals(1, result.size());
         assertEquals("Pasta", result.get(0).getName());
 
         verify(userValidator).validateUserId("u1");
-        verify(recipePersistence).getRecipes("u1", null, RecipeSortType.CREATED_DESC);
+        verify(recipePersistence).getRecipes("u1", null, null, RecipeSortType.CREATED_DESC);
     }
 
     @Test
-    void getRecipes_whenTagFilterIsPresent_normalizesAndPassesTagToPersistence() {
+    void getRecipes_whenTagsArePresent_passesTagsToPersistence() {
         RecipeManagerImpl manager = makeManager();
         List<Recipe> recipes = List.of(makeRecipe("Soup"));
+        RecipeFilter filter = new RecipeFilter();
+        filter.addTag("Vegetarian");
 
-        when(tagManager.normalize("  Vegetarian  ")).thenReturn("Vegetarian");
-        when(recipePersistence.getRecipes("u1", "Vegetarian", RecipeSortType.CREATED_ASC))
+        when(recipePersistence.getRecipes("u1", Set.of("Vegetarian"), null, RecipeSortType.CREATED_ASC))
                 .thenReturn(recipes);
 
-        List<Recipe> result = manager.getRecipes("u1", "  Vegetarian  ", RecipeSortOption.CREATED_ASC);
+        List<Recipe> result = manager.getRecipes("u1", filter, RecipeSortOption.CREATED_ASC);
 
         assertEquals(1, result.size());
-        assertEquals("Soup", result.get(0).getName());
-
-        verify(userValidator).validateUserId("u1");
-        verify(tagManager).normalize("  Vegetarian  ");
-        verify(recipePersistence).getRecipes("u1", "Vegetarian", RecipeSortType.CREATED_ASC);
+        verify(recipePersistence).getRecipes("u1", Set.of("Vegetarian"), null, RecipeSortType.CREATED_ASC);
     }
 
     @Test
     void getRecipes_mapsCreatedAscCorrectly() {
         RecipeManagerImpl manager = makeManager();
+        RecipeFilter filter = new RecipeFilter();
 
-        when(recipePersistence.getRecipes("u1", null, RecipeSortType.CREATED_ASC))
+        when(recipePersistence.getRecipes("u1", null, null, RecipeSortType.CREATED_ASC))
                 .thenReturn(List.of());
 
-        manager.getRecipes("u1", null, RecipeSortOption.CREATED_ASC);
+        manager.getRecipes("u1", filter, RecipeSortOption.CREATED_ASC);
 
-        verify(recipePersistence).getRecipes("u1", null, RecipeSortType.CREATED_ASC);
+        verify(recipePersistence).getRecipes("u1", null, null, RecipeSortType.CREATED_ASC);
     }
 
     @Test
     void getRecipes_mapsCreatedDescCorrectly() {
         RecipeManagerImpl manager = makeManager();
+        RecipeFilter filter = new RecipeFilter();
 
-        when(recipePersistence.getRecipes("u1", null, RecipeSortType.CREATED_DESC))
+        when(recipePersistence.getRecipes("u1", null, null, RecipeSortType.CREATED_DESC))
                 .thenReturn(List.of());
 
-        manager.getRecipes("u1", null, RecipeSortOption.CREATED_DESC);
+        manager.getRecipes("u1", filter, RecipeSortOption.CREATED_DESC);
 
-        verify(recipePersistence).getRecipes("u1", null, RecipeSortType.CREATED_DESC);
+        verify(recipePersistence).getRecipes("u1", null, null, RecipeSortType.CREATED_DESC);
     }
 
     @Test
     void getRecipes_mapsViewedAscCorrectly() {
         RecipeManagerImpl manager = makeManager();
+        RecipeFilter filter = new RecipeFilter();
 
-        when(recipePersistence.getRecipes("u1", null, RecipeSortType.VIEWED_ASC))
+        when(recipePersistence.getRecipes("u1", null, null, RecipeSortType.VIEWED_ASC))
                 .thenReturn(List.of());
 
-        manager.getRecipes("u1", null, RecipeSortOption.VIEWED_ASC);
+        manager.getRecipes("u1", filter, RecipeSortOption.VIEWED_ASC);
 
-        verify(recipePersistence).getRecipes("u1", null, RecipeSortType.VIEWED_ASC);
+        verify(recipePersistence).getRecipes("u1", null, null, RecipeSortType.VIEWED_ASC);
     }
 
     @Test
     void getRecipes_mapsViewedDescCorrectly() {
         RecipeManagerImpl manager = makeManager();
+        RecipeFilter filter = new RecipeFilter();
 
-        when(recipePersistence.getRecipes("u1", null, RecipeSortType.VIEWED_DESC))
+        when(recipePersistence.getRecipes("u1", null, null, RecipeSortType.VIEWED_DESC))
                 .thenReturn(List.of());
 
-        manager.getRecipes("u1", null, RecipeSortOption.VIEWED_DESC);
+        manager.getRecipes("u1", filter, RecipeSortOption.VIEWED_DESC);
 
-        verify(recipePersistence).getRecipes("u1", null, RecipeSortType.VIEWED_DESC);
+        verify(recipePersistence).getRecipes("u1", null, null, RecipeSortType.VIEWED_DESC);
     }
 
     @Test
     void getRecipes_mapsCaloriesAscCorrectly() {
         RecipeManagerImpl manager = makeManager();
+        RecipeFilter filter = new RecipeFilter();
 
-        when(recipePersistence.getRecipes("u1", null, RecipeSortType.CALORIES_ASC))
+        when(recipePersistence.getRecipes("u1", null, null, RecipeSortType.CALORIES_ASC))
                 .thenReturn(List.of());
 
-        manager.getRecipes("u1", null, RecipeSortOption.CALORIES_ASC);
+        manager.getRecipes("u1", filter, RecipeSortOption.CALORIES_ASC);
 
-        verify(recipePersistence).getRecipes("u1", null, RecipeSortType.CALORIES_ASC);
+        verify(recipePersistence).getRecipes("u1", null, null, RecipeSortType.CALORIES_ASC);
     }
 
     @Test
     void getRecipes_mapsCaloriesDescCorrectly() {
         RecipeManagerImpl manager = makeManager();
+        RecipeFilter filter = new RecipeFilter();
 
-        when(recipePersistence.getRecipes("u1", null, RecipeSortType.CALORIES_DESC))
+        when(recipePersistence.getRecipes("u1", null, null, RecipeSortType.CALORIES_DESC))
                 .thenReturn(List.of());
 
-        manager.getRecipes("u1", null, RecipeSortOption.CALORIES_DESC);
+        manager.getRecipes("u1", filter, RecipeSortOption.CALORIES_DESC);
 
-        verify(recipePersistence).getRecipes("u1", null, RecipeSortType.CALORIES_DESC);
+        verify(recipePersistence).getRecipes("u1", null, null, RecipeSortType.CALORIES_DESC);
     }
 }
