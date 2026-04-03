@@ -1,4 +1,4 @@
-package com.example.forkstack.presentation;
+package com.example.forkstack.presentation.adapters;
 
 import android.net.Uri;
 import android.view.LayoutInflater;
@@ -15,10 +15,12 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.forkstack.R;
-import com.example.forkstack.business.services.RecipeFormatter;
+import com.example.forkstack.business.utils.RecipeFormatter;
 import com.example.forkstack.models.Difficulty;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.presentation.constants.UIMessages;
+import com.example.forkstack.presentation.helpers.DifficultyColorMapper;
+import com.example.forkstack.presentation.helpers.TagChipHelper;
 import com.google.android.flexbox.FlexboxLayout;
 
 import java.util.ArrayList;
@@ -67,7 +69,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
      * Sets the recipes to be displayed in the adapter.
      * @param newRecipes to set.
      */
-    protected void setRecipes(List<Recipe> newRecipes) {
+    public void setRecipes(List<Recipe> newRecipes) {
         recipes.clear();
         if (newRecipes != null) {
             recipes.addAll(newRecipes);

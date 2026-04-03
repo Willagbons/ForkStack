@@ -1,14 +1,14 @@
 package com.example.forkstack.application;
 
 import com.example.forkstack.R;
-import com.example.forkstack.business.services.CookTimeEstimator;
 import com.example.forkstack.business.services.RecipeManager;
 import com.example.forkstack.business.services.RecipeManagerImpl;
-import com.example.forkstack.business.services.RecipeScaler;
 import com.example.forkstack.business.services.TagManager;
 import com.example.forkstack.business.services.TagManagerImpl;
 import com.example.forkstack.business.services.UserService;
 import com.example.forkstack.business.services.UserServiceImpl;
+import com.example.forkstack.business.utils.CookTimeEstimator;
+import com.example.forkstack.business.utils.RecipeScaler;
 import com.example.forkstack.business.validation.RecipeValidator;
 import com.example.forkstack.business.validation.TagValidator;
 import com.example.forkstack.business.validation.UserValidator;

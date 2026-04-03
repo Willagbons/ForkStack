@@ -4,7 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.example.forkstack.EndToEndTests.helpers.AuthRobot;
 import com.example.forkstack.EndToEndTests.helpers.TestUtils;
-import com.example.forkstack.presentation.RegisterActivity;
+import com.example.forkstack.presentation.activities.RegisterActivity;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;

@@ -1,4 +1,4 @@
-package com.example.forkstack.presentation;
+package com.example.forkstack.presentation.helpers;
 
 import android.app.AlertDialog;
 import android.app.Dialog;

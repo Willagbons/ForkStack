@@ -1,4 +1,4 @@
-package com.example.forkstack.presentation;
+package com.example.forkstack.presentation.adapters;
 
 import android.view.LayoutInflater;
 import android.view.View;
