@@ -2,7 +2,7 @@ package com.example.forkstack.presentation.activities;
 
 import com.example.forkstack.R;
 import com.example.forkstack.business.constants.ValidationMessages;
-import com.example.forkstack.business.services.RecipeFormatter;
+import com.example.forkstack.business.utils.RecipeFormatter;
 import com.example.forkstack.business.validation.RecipeNotFoundException;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;

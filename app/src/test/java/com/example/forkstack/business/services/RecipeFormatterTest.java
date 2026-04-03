@@ -2,6 +2,7 @@ package com.example.forkstack.business.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.example.forkstack.business.utils.RecipeFormatter;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.Unit;
 

@@ -7,7 +7,7 @@ import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.forkstack.R;
-import com.example.forkstack.business.services.RecipeFormatter;
+import com.example.forkstack.business.utils.RecipeFormatter;
 import com.example.forkstack.models.TimedInstructionStep;
 
 public class TimedStepViewHolder extends RecyclerView.ViewHolder {

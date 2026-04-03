@@ -15,7 +15,7 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.forkstack.R;
-import com.example.forkstack.business.services.RecipeFormatter;
+import com.example.forkstack.business.utils.RecipeFormatter;
 import com.example.forkstack.models.Difficulty;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.presentation.constants.UIMessages;

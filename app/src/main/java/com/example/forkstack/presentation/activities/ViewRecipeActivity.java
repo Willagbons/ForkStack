@@ -21,7 +21,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.forkstack.R;
 import com.example.forkstack.application.AppServices;
-import com.example.forkstack.business.services.RecipeFormatter;
+import com.example.forkstack.business.utils.RecipeFormatter;
 import com.example.forkstack.business.services.RecipeManager;
 import com.example.forkstack.business.validation.RecipeNotFoundException;
 import com.example.forkstack.models.Ingredient;
