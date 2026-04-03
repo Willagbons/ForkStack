@@ -3,6 +3,8 @@ package com.example.forkstack.business.services;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.example.forkstack.business.utils.ServingScaler;
+
 import org.junit.jupiter.api.Test;
 /**
  * Unit tests for {@link ServingScaler}.

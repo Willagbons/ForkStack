@@ -3,6 +3,7 @@ package com.example.forkstack.business.services;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 
+import com.example.forkstack.business.utils.RecipeScaler;
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;

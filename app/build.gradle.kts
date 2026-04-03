@@ -44,6 +44,7 @@ dependencies {
 
     implementation(libs.appcompat)
     implementation(libs.material)
+    implementation(libs.ext.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
     testImplementation("org.junit.jupiter:junit-jupiter-api:5.10.0")
@@ -54,5 +55,8 @@ dependencies {
     implementation("androidx.sqlite:sqlite-framework:2.4.0")
     testImplementation("org.mockito:mockito-core:5.12.0")
     implementation("com.google.android.flexbox:flexbox:3.0.0")
+    androidTestImplementation("androidx.test:core:1.5.0")
+    androidTestImplementation("androidx.test.espresso:espresso-contrib:3.5.1")
+    androidTestImplementation("org.hamcrest:hamcrest:2.2")
 }
 

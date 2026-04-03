@@ -56,6 +56,7 @@
     <string name="hint_username">Username</string>
     <string name="hint_email">example@email.com</string>
     <string name="hint_password">Password</string>
+    <string name="hint_select_tags">Filter by Tags</string>
 
     <!-- Placeholders -->
     <string name="placeholder_title">Title</string>

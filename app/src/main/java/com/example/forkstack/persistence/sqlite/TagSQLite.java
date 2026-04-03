@@ -34,7 +34,7 @@ public class TagSQLite implements TagPersistence {
 
         while (cursor.moveToNext()) {
             String name = cursor.getString(
-                    cursor.getColumnIndexOrThrow("name")
+                    cursor.getColumnIndexOrThrow(TagSQL.NAME)
             );
             tags.add(new Tag(name));
         }
