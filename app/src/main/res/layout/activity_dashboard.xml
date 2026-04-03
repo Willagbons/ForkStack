@@ -25,10 +25,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:iconifiedByDefault="false"
-                android:queryHint="Search Recipes..."
-
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"/>
+                android:queryHint="Search Recipes..." />
             <ImageButton
                 android:id="@+id/sort_button"
                 android:layout_width="48dp"
