@@ -54,22 +54,15 @@ public class UserSQLite implements UserPersistence {
         );
     }
 
-
-
     @Override
     public User getUserById(String id) {
         return getSingleUser(UserSQL.GET_BY_ID, new Object[]{id});
     }
 
-
-
     @Override
     public User getUserByUsername(String username) {
         return getSingleUser(UserSQL.GET_BY_USERNAME, new Object[]{username});
     }
-
-
-
 
     @Override
     public User getUserByEmail(String email) {
@@ -101,23 +94,23 @@ public class UserSQLite implements UserPersistence {
      */
     private User mapUser(Cursor cursor) {
         String id = cursor.getString(
-                cursor.getColumnIndexOrThrow("id")
+                cursor.getColumnIndexOrThrow(UserSQL.ID)
         );
 
         String username = cursor.getString(
-                cursor.getColumnIndexOrThrow("username")
+                cursor.getColumnIndexOrThrow(UserSQL.USERNAME)
         );
 
         String email = cursor.getString(
-                cursor.getColumnIndexOrThrow("email")
+                cursor.getColumnIndexOrThrow(UserSQL.EMAIL)
         );
 
         String password = cursor.getString(
-                cursor.getColumnIndexOrThrow("password")
+                cursor.getColumnIndexOrThrow(UserSQL.PASSWORD)
         );
 
         boolean isLoggedIn = cursor.getInt(
-                cursor.getColumnIndexOrThrow("is_logged_in")
+                cursor.getColumnIndexOrThrow(UserSQL.IS_LOGGED_IN)
         ) == 1;
 
         return new User(id, username, email, password, isLoggedIn);

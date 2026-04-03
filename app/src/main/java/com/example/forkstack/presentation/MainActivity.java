@@ -7,6 +7,7 @@ import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.forkstack.application.DatabaseManager;
+import com.example.forkstack.presentation.activities.RegisterActivity;
 
 public class MainActivity extends AppCompatActivity {
     @Override

@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-public class RecipeManagerCRUDTest extends RecipeManagerTest {
+public class RecipeManagerCRUDTest extends RecipeManagerStubTestSupport {
 
     @Test
     void getRecipesByUserRejectsNullUserId() {

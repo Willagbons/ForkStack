@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-public class RecipeManagerImageTest extends RecipeManagerTest {
+public class RecipeManagerImageTest extends RecipeManagerStubTestSupport {
 
     @Test
     void createRecipeWithImageUriStoresImagePath() {

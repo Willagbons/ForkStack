@@ -7,6 +7,8 @@ import com.example.forkstack.business.services.TagManager;
 import com.example.forkstack.business.services.TagManagerImpl;
 import com.example.forkstack.business.services.UserService;
 import com.example.forkstack.business.services.UserServiceImpl;
+import com.example.forkstack.business.utils.CookTimeEstimator;
+import com.example.forkstack.business.utils.RecipeScaler;
 import com.example.forkstack.business.validation.RecipeValidator;
 import com.example.forkstack.business.validation.TagValidator;
 import com.example.forkstack.business.validation.UserValidator;
@@ -43,9 +45,11 @@ public class AppServices {
     private static RecipeManager recipeManager;
     private static RecipeValidator recipeValidator;
     private static RecipePersistence recipePersistence;
+    private static RecipeScaler recipeScaler;
     private static TagManager tagManager;
     private static TagValidator tagValidator;
     private static TagPersistence tagPersistence;
+    private static CookTimeEstimator cookTimeEstimator;
 
     private static final boolean USE_STUBS = false;
 
@@ -63,7 +67,7 @@ public class AppServices {
 
     public static UserService getUserService() {
         if (userService == null) {
-            userService = new UserServiceImpl(getUserPersistence(), new UserValidator());
+            userService = new UserServiceImpl(getUserPersistence(), getUserValidator());
         }
         return userService;
     }
@@ -102,6 +106,8 @@ public class AppServices {
                     getRecipePersistence(),
                     getRecipeValidator(),
                     getUserValidator(),
+                    getRecipeScaler(),
+                    getCookTimeEstimator(),
                     getTagManager(),
                     getTagValidator()
             );
@@ -115,6 +121,14 @@ public class AppServices {
         }
 
         return recipeValidator;
+    }
+
+    public static RecipeScaler getRecipeScaler() {
+        if (recipeScaler == null) {
+            recipeScaler = new RecipeScaler();
+        }
+
+        return recipeScaler;
     }
 
     public static TagPersistence getTagPersistence() {
@@ -144,6 +158,14 @@ public class AppServices {
         return tagManager;
     }
 
+    public static CookTimeEstimator getCookTimeEstimator() {
+        if (cookTimeEstimator == null) {
+            cookTimeEstimator = new CookTimeEstimator();
+        }
+
+        return cookTimeEstimator;
+    }
+
     public static void reset() {
         userService = null;
         userPersistence = null;
@@ -151,6 +173,11 @@ public class AppServices {
         recipePersistence = null;
         tagManager = null;
         tagPersistence = null;
+        recipeScaler = null;
+        cookTimeEstimator = null;
+        userValidator = null;
+        recipeValidator = null;
+        tagValidator = null;
     }
 
     public static void seedSampleRecipesIfEmpty(String userId) {
@@ -219,4 +246,5 @@ public class AppServices {
         manager.addTag(userId, eggs.getId(), "Under 30 Minutes");
         manager.addTag(userId, eggs.getId(), "Low-Fat");
     }
+
 }

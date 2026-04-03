@@ -5,6 +5,7 @@ import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.dtos.RecipeRequest;
+import com.example.forkstack.presentation.helpers.RecipeFilter;
 
 import java.util.List;
 import java.util.Set;
@@ -50,7 +51,9 @@ public interface RecipeManager {
 
     Recipe syncTags(String userId, String recipeId, Set<String> desiredTagNames);
 
-    List<Recipe> getRecipes(String userId, String activeTagFilter, RecipeSortOption currentSort);
+    List<Recipe> getRecipes(String userId, RecipeFilter filter, RecipeSortOption currentSort);
 
     Recipe duplicateRecipe(String userId, String recipeId);
+
+    List<Recipe> searchRecipes(String userId, String query);
 }

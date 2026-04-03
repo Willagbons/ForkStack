@@ -74,10 +74,10 @@ public class  InstructionStepSQLite implements InstructionStepPersistence {
 
     //maps from database to an actual object, adjusting for time conversions as well if it's a timed step.
     private InstructionStep mapStep(Cursor cursor) {
-        String id = cursor.getString(cursor.getColumnIndexOrThrow("id"));
-        String description = cursor.getString(cursor.getColumnIndexOrThrow("description"));
+        String id = cursor.getString(cursor.getColumnIndexOrThrow(InstructionStepSQL.ID));
+        String description = cursor.getString(cursor.getColumnIndexOrThrow(InstructionStepSQL.DESCRIPTION));
 
-        int secondsIndex = cursor.getColumnIndexOrThrow("seconds");
+        int secondsIndex = cursor.getColumnIndexOrThrow(InstructionStepSQL.SECONDS);
 
         if (cursor.isNull(secondsIndex)) {
             return new InstructionStep(id, description);
