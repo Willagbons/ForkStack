@@ -8,7 +8,7 @@ import com.example.forkstack.business.constants.RecipeSortOption;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.dtos.RecipeRequest;
 import com.example.forkstack.persistence.sqlite.RecipeSortType;
-import com.example.forkstack.presentation.RecipeFilter;
+import com.example.forkstack.presentation.helpers.RecipeFilter;
 
 import org.junit.jupiter.api.Test;
 

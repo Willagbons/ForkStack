@@ -2,6 +2,9 @@ package com.example.forkstack.business.services;
 
 import com.example.forkstack.business.constants.RecipeSortOption;
 import com.example.forkstack.business.constants.ValidationMessages;
+import com.example.forkstack.business.utils.CookTimeEstimator;
+import com.example.forkstack.business.utils.DifficultyEstimator;
+import com.example.forkstack.business.utils.RecipeScaler;
 import com.example.forkstack.business.validation.RecipeNotFoundException;
 import com.example.forkstack.business.validation.RecipeValidator;
 import com.example.forkstack.business.validation.TagValidator;
@@ -14,7 +17,7 @@ import com.example.forkstack.models.TimedInstructionStep;
 import com.example.forkstack.models.dtos.RecipeRequest;
 import com.example.forkstack.persistence.RecipePersistence;
 import com.example.forkstack.persistence.sqlite.RecipeSortType;
-import com.example.forkstack.presentation.RecipeFilter;
+import com.example.forkstack.presentation.helpers.RecipeFilter;
 
 import java.util.List;
 import java.util.Set;

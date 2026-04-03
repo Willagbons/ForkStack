@@ -5,7 +5,7 @@ import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.InstructionStep;
 import com.example.forkstack.models.Recipe;
 import com.example.forkstack.models.dtos.RecipeRequest;
-import com.example.forkstack.presentation.RecipeFilter;
+import com.example.forkstack.presentation.helpers.RecipeFilter;
 
 import java.util.List;
 import java.util.Set;

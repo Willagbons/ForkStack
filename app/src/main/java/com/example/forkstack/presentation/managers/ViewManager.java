@@ -1,4 +1,4 @@
-package com.example.forkstack.presentation;
+package com.example.forkstack.presentation.managers;
 
 import android.content.Context;
 import android.view.LayoutInflater;
@@ -61,7 +61,7 @@ public abstract class ViewManager<T> {
     /**
      * Clears all views in the container.
      */
-    protected void clear() {
+    public void clear() {
         container.removeAllViews();
     }
 }

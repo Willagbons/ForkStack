@@ -1,4 +1,4 @@
-package com.example.forkstack.presentation;
+package com.example.forkstack.presentation.helpers;
 
 import com.example.forkstack.models.Difficulty;
 

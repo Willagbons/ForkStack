@@ -1,4 +1,4 @@
-package com.example.forkstack.presentation;
+package com.example.forkstack.presentation.activities;
 
 import android.app.AlertDialog;
 import android.content.Intent;

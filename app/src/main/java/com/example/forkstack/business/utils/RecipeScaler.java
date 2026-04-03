@@ -1,4 +1,4 @@
-package com.example.forkstack.business.services;
+package com.example.forkstack.business.utils;
 
 import com.example.forkstack.models.Ingredient;
 import com.example.forkstack.models.Recipe;
