@@ -19,10 +19,16 @@
                 android:layout_width="64dp"
                 android:layout_height="64dp"
                 android:src="@drawable/forkstack_logo"/>
-            <Space
+            <SearchView
+                android:id="@+id/search_view"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"/>
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:iconifiedByDefault="false"
+                android:queryHint="Search Recipes..."
+
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"/>
             <ImageButton
                 android:id="@+id/sort_button"
                 android:layout_width="48dp"

@@ -7,6 +7,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.SearchView;
 import android.widget.PopupMenu;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -63,7 +64,29 @@ public class DashboardActivity extends AppCompatActivity {
 
         RecyclerView recipeRecyclerView = findViewById(R.id.recipe_list);
         setupRecyclerView(recipeRecyclerView);
+
+        setupSearchView();
         setupEventListeners();
+    }
+
+    private void setupSearchView() {
+        SearchView searchView = findViewById(R.id.search_view);
+
+        searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                currentSearchQuery = query;
+                refreshList();
+                return true;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                currentSearchQuery = newText;
+                refreshList();
+                return true;
+            }
+        });
     }
 
     @Override
