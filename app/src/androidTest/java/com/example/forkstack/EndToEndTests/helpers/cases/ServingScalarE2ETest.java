@@ -9,7 +9,7 @@ public class ServingScalarE2ETest {
     @Test
     public void userCanScaleRecipeServings() {
 
-        String unique = String.valueOf(System.currentTimeMillis());
+        String unique = java.util.UUID.randomUUID().toString().substring(0, 8);
 
         TestUtils.launchLoggedInUser(
                 "user" + unique,

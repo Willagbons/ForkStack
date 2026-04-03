@@ -3,7 +3,7 @@ package com.example.forkstack.EndToEndTests.helpers;
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
-import static androidx.test.espresso.action.ViewActions.typeText;
+import static androidx.test.espresso.action.ViewActions.replaceText;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
@@ -13,14 +13,15 @@ import com.example.forkstack.R;
 public class AuthRobot {
 
     public AuthRobot register(String username, String email, String password) {
+
         onView(withId(R.id.register_username_field))
-                .perform(typeText(username), closeSoftKeyboard());
+                .perform(click(), replaceText(username), closeSoftKeyboard());
 
         onView(withId(R.id.register_email_field))
-                .perform(typeText(email), closeSoftKeyboard());
+                .perform(click(), replaceText(email), closeSoftKeyboard());
 
         onView(withId(R.id.register_password_field))
-                .perform(typeText(password), closeSoftKeyboard());
+                .perform(click(), replaceText(password), closeSoftKeyboard());
 
         onView(withId(R.id.register_button))
                 .perform(click());
@@ -28,12 +29,15 @@ public class AuthRobot {
         return this;
     }
 
+
+
     public AuthRobot login(String username, String password) {
+
         onView(withId(R.id.login_username_field))
-                .perform(typeText(username), closeSoftKeyboard());
+                .perform(click(), replaceText(username), closeSoftKeyboard());
 
         onView(withId(R.id.login_password_field))
-                .perform(typeText(password), closeSoftKeyboard());
+                .perform(click(), replaceText(password), closeSoftKeyboard());
 
         onView(withId(R.id.login_button))
                 .perform(click());
