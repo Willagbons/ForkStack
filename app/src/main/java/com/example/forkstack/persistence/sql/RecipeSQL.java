@@ -77,7 +77,7 @@ public class RecipeSQL {
 
 
     public static String getRecipesQuery(boolean hasTagFilter, boolean hasDifficultyFilter, int tagCount, RecipeSortType sortOption) {
-        StringBuilder query = new StringBuilder("SELECT r.* FROM " + TABLE_NAME + " r");
+        StringBuilder query = new StringBuilder("SELECT DISTINCT r.* FROM " + TABLE_NAME + " r");
 
         if (hasTagFilter) {
             query.append(" JOIN ").append(TagSQL.RECIPE_TAGS_TABLE).append(" rt ")
@@ -124,7 +124,7 @@ public class RecipeSQL {
     }
 
     public static String getSearchQuery() {
-        return "SELECT * FROM " + TABLE_NAME + " WHERE "
+        return "SELECT DISTINCT * FROM " + TABLE_NAME + " WHERE "
                 + USER_ID + " = ? AND (LOWER(" + NAME + ") LIKE LOWER(?) OR LOWER("
                 + DESCRIPTION + ") LIKE LOWER(?))";
     }
