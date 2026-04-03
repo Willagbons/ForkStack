@@ -356,4 +356,56 @@ public class DashboardRobot {
             }
         };
     }
+
+
+
+    public DashboardRobot confirmFilter() {
+        onView(withText("OK"))
+                .inRoot(isDialog())
+                .perform(click());
+        return this;
+    }
+
+    public DashboardRobot selectTagInFilter(String tag) {
+        onView(withText(tag))
+                .inRoot(isDialog())
+                .perform(click());
+        return this;
+    }
+
+    public DashboardRobot openTagFilter() {
+        onView(withId(R.id.tag_filter_selector))
+                .perform(click());
+        return this;
+    }
+
+    public DashboardRobot addTagToRecipe(String recipeName, String tag) {
+
+
+        onView(withId(R.id.recipe_list))
+                .perform(RecyclerViewActions.actionOnItem(
+                        hasDescendant(withText(recipeName)),
+                        click()
+                ));
+
+
+        onView(withId(R.id.edit_recipe_button))
+                .check(matches(isDisplayed()));
+
+
+        clickEditRecipe();
+
+
+        addTag(tag);
+
+
+        clickSaveRecipe();
+
+
+        backToDashboard();
+
+        return this;
+    }
+
+
 }
