@@ -6,7 +6,7 @@ export default function Header() {
 		<header className='flex justify-between items-center border-b-gray-200 border-b-2 px-48 py-4'>
 			<div className='flex gap-4'>
 				<img src={logo} style={{ width: 24 }} />
-				<h2>ForkStack</h2>
+				<h3>ForkStack</h3>
 			</div>
 			<nav>
 				<Link to='/' className='hover:text-gray-500 mx-2'>

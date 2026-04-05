@@ -4,18 +4,6 @@ export default function Development() {
 			<h2 className='text-3xl font-bold'>Development Reflection</h2>
 
 			<section className='space-y-3'>
-				<h3 className='text-xl font-semibold'>Overview</h3>
-				<p>
-					ForkStack is a recipe collection app built to make managing a personal cookbook simple and
-					offline. The core idea from Iteration 0 was to give users a clean way to store, organize,
-					and browse recipes with features like tagging, filtering, sorting, and difficulty
-					estimation. Most of that vision made it into the final product. CRUD operations,
-					duplication, tag filtering, sorting by time and calories, and difficulty estimation all
-					work as intended. The one feature that did not land was AI integration.
-				</p>
-			</section>
-
-			<section className='space-y-3'>
 				<h3 className='text-xl font-semibold'>AI Integration</h3>
 				<p>
 					The AI plan went through a few versions. Early on the goal was to hook into an external
