@@ -11,7 +11,9 @@ import duplication from "../assets/duplication.jpg"
 export default function Features() {
 	return (
 		<div className='flex flex-col bg-gray-800 rounded-2xl p-4 text-white gap-2'>
-			<h3 className='bg-gray-700 rounded-full px-4 py-1 w-fit'>Features</h3>
+			<h2 className='text-sm font-semibold border border-gray-600 text-gray-300 px-3 py-1 rounded-full w-fit tracking-widest uppercase'>
+				Features
+			</h2>
 			<div className='grid grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-4'>
 				<FeatureCard
 					title='Manual CRUD'
