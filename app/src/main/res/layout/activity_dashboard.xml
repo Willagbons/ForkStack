@@ -70,4 +70,18 @@
         app:elevation="0dp"
         app:pressedTranslationZ="0dp" />
 
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/ai_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginBottom="16dp"
+        android:layout_marginEnd="80dp"
+        android:contentDescription="Add Recipe"
+        android:src="@drawable/ic_android_24"
+        app:backgroundTint="@color/primary"
+        app:tint="@color/white"
+        app:elevation="0dp"
+        app:pressedTranslationZ="0dp" />
+
 </FrameLayout>

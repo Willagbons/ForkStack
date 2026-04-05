@@ -1,7 +1,7 @@
 export default function Team() {
 	return (
 		<div className='flex flex-col gap-2 bg-gray-800 rounded-2xl p-4 text-white'>
-			<h3>Team</h3>
+			<h3 className='bg-gray-700 rounded-full px-4 py-1 w-fit'>Team</h3>
 			<table className='table-auto bg-gray-700 w-full rounded-2xl overflow-hidden'>
 				<thead>
 					<tr>

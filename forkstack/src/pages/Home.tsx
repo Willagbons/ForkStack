@@ -1,3 +1,4 @@
+import Demo from "../components/Demo"
 import Features from "../components/Features"
 import Hero from "../components/Hero"
 import Overview from "../components/Overview"
@@ -9,6 +10,7 @@ export default function Home() {
 			<Hero />
 			<Overview />
 			<Features />
+			<Demo />
 			<Team />
 		</div>
 	)

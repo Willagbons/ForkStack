@@ -1,7 +1,7 @@
 export default function Overview() {
 	return (
 		<div className='flex flex-col bg-gray-800 rounded-2xl p-4 text-white gap-2'>
-			<h3>Overview</h3>
+			<h3 className='bg-gray-700 rounded-full px-4 py-1 w-fit'>Overview</h3>
 			<p>
 				<strong>Vision</strong> ForkStack is a personal recipe management app that replaces informal
 				methods like handwritten notes, screenshots, and bookmarked pages with a centralized,
